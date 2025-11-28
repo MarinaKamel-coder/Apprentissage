@@ -1,16 +1,41 @@
-# React + Vite
+### Architecture 📚 de dossier backend:
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+backend___
 
-Currently, two official plugins are available:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+* Préparé par : Diana, Cloutier
 
-## React Compiler
+### Architecture 📚 de dossier frontend:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-## Expanding the ESLint configuration
+frontend____
+            |_ /node_modules
+            |   |_ ...
+            |_ /public
+            |   |_ vite.svg
+            |_ /src                                     // code source
+            |   |_ /assets
+            |   |       |_ react.svg
+            |   |_ /pages                               // organise les pages .jsx dans des sous-dossiers
+            |   |       |_index                         // contient les pages .jsx pour la page index
+            |   |       |_student                       // contient des sous-dossier pour les pages principal de cote Apprenti
+            |   |               |_./...
+            |   |       |_teacher                       // contient des sous-dossier pour les pages principal de cote Enseignant
+            |   |               |_./...                  
+            |   |_ /style                               // dossier pour les fichiers de style CSS 
+            |           |_ style.css
+            |   |_ App.jsx
+            |   |_ main.jsx
+            |
+            |_ .gitignore
+            |_ eslint.config.js
+            |_ index.html
+            |_ package.lock.json
+            |_ package.json
+            |_ README.md                                // Documentation 
+            |_ vite.config.js
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+* Préparé par : Marina, Kamel
+                Mohamed Massinissa, Ziane
+
+
