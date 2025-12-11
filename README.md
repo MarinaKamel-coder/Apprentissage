@@ -55,6 +55,7 @@ backend
 *Préparé par :* 
 **Mohamed Massinissa Ziane**
 
+
 ---
 
 ### Architecture 📚 du dossier frontend
@@ -96,6 +97,7 @@ frontend
 **Marina Kamel**  
 **Mohamed Massinissa Ziane**
 
+=======
 ---
 ---
 
@@ -110,6 +112,7 @@ frontend
 - Connexion (Sign in)
 
 ## TO-DO Sprint 2 :
+
 
 
 
