@@ -36,7 +36,7 @@ export const signup = async (req: Request, res: Response) => {
     const hashedPassword = await hashPassword(password);
 
     const user = await prisma.user.create({
-        data: { firstName, lastName, email, password: hashedPassweord, role},
+    data: { firstName, lastName, email, password: hashedPassword, role },
     });
 
     // TODO: Integrate Stack Auth 
