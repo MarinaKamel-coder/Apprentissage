@@ -1,10 +1,59 @@
+# Titre de l'Application
+Plateforme Web Étudiant / Enseignant
+
+## Slogan
+Apprentissage simplifié et suivi facile pour étudiants et enseignants
+
+---
+
+## Fonctions de Base
+- **L’étudiant reçoit du contenu** : Les étudiants peuvent consulter les cours, les quiz et les contenus liés  
+- **L’enseignant propose du contenu** : Les enseignants peuvent créer et partager des cours, des quiz et gérer les classes  
+- **Inclusion de quiz** : Les enseignants peuvent ajouter des quiz aux leçons, les étudiants peuvent les compléter  
+- **Suivi de progression** : Suivi de la progression des étudiants et des résultats aux quiz  
+- **Lien de contenu** : Les leçons et quiz peuvent être liés pour former un cours complet  
+
+---
+
+## Portée du Projet : Ce sur quoi nous allons travailler
+
+### Backend
+**Étape 1 : Authentification**
+- Inscription pour étudiants et enseignants  
+- Connexion avec email/mot de passe  
+- Vérification JWT pour le contrôle d’accès  
+
+
+**Étapes futures**
+...
+
+### Frontend
+**Étape 1 : Interface de base**
+- Pages de connexion et d’inscription  
+
+**Étapes futures**
+...
+
+---
+
+## Structure des Dossiers
+
 ### Architecture 📚 du dossier backend
 
 backend  
 │  
-└── ...
+├── src/  
+│   ├── controllers/     # Gestion de la logique métier (auth, etc.)  
+│   ├── middlewares/     # Fonctions intermédiaires (authentification, autorisation)  
+│   ├── prisma/          # Client Prisma / connexion à la base de données  
+│   ├── routes/          # Définition des routes Express  
+│   ├── types/           # Types personnalisés pour TypeScript  
+│   └── utils/           # Fonctions utilitaires (hash, JWT, etc.)  
+│  
+├── tests/               # Tests automatisés pour le backend  
 
-*Préparé par :* **Diana Cloutier**
+*Préparé par :* 
+**Mohamed Massinissa Ziane**
 
 ---
 
@@ -46,6 +95,22 @@ frontend
 *Préparé par :*  
 **Marina Kamel**  
 **Mohamed Massinissa Ziane**
+
+---
+---
+
+## Notes
+- Le README évoluera au fur et à mesure du développement  
+- Le dossier `test/` contiendra les fichiers `.test.ts` sont des placeholders pour les tests automatisés du backend  
+- Postman peut être utilisé pour les tests manuels des API  
+---
+
+## TO-DO Sprint 1 :
+- Inscription (Sign up)  
+- Connexion (Sign in)
+
+## TO-DO Sprint 2 :
+
 
 
 
