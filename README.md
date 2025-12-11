@@ -1,8 +1,8 @@
 # Titre de l'Application
-Plateforme Web Étudiant / Enseignant
+Plateforme Web Étudiant / Enseignant (ApprentiSsage)
 
 ## Slogan
-Apprentissage simplifié et suivi facile pour étudiants et enseignants
+Votre apprentissage nous tient à cœur
 
 ---
 
