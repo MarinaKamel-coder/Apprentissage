@@ -2,11 +2,14 @@
   "compilerOptions": {
     "module": "esnext",
     "target": "ES2023",
-    "moduleResolution": "bundler",
-    "types": ["node"],
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "types": ["node", "jest"],
+    "outDir": "dist",
     "sourceMap": true,
     "declaration": true,
     "declarationMap": true,
+
 
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
@@ -16,6 +19,7 @@
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
-    "skipLibCheck": true,
-  }
+    "skipLibCheck": true
+  },
+    "include": ["src/**/*.ts", "tests/**/*.ts"]
 }
