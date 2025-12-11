@@ -1,3 +1,7 @@
+import { Request, Response } from 'express';
+import prisma from '../prisma/client';
+import { hashPassword, comparePassword } from '../utils/passwords';
+
 /**
  * TODO:
  * - Gérer l'inscription des utilisateurs (hash mot de passe)
@@ -5,3 +9,48 @@
  * - Gérer le refresh token
  * - Gérer la déconnexion
  */
+
+// Sign up
+export const signup = async (req: Request, res: Response) => {
+  const { firstName, lastName, email, password, role } = req.body;
+
+  try {
+    const existingUser = await prisma.user.findUnique({where: { email }});
+    if (existingUser) {
+        return res.status(400).json({ message: 'Email deja utilise' });
+    }
+
+    const hashedPassweord = await hashPassword(password);
+
+    const user = await prisma.user.create({
+        data: { firstName, lastName, email, password: hashedPassweord, role},
+    });
+
+    // stack auth 
+
+    return res.status(201).json({ user});
+    } catch (error) {
+        return res.status(500).json({ message: 'Signup failed', error });
+    }
+
+};
+
+// Log in 
+export const login = async (req: Request, res: Response) => {
+    const { email, password } = req.body;
+
+    try {
+        const user = await prisma.user.findUnique({ where: { email } });
+        if (!user) return res.status(404).json({ message: 'User not found' });
+
+        const validPassword = await comparePassword(password, user.password);
+        if (!validPassword)
+        return res.status(401).json({ message: 'Invalid credentials' });
+
+        // Here you can use Stack Auth to create a session / token
+        // For now, just return the user
+        return res.status(200).json({ user });
+    } catch (error) {
+        return res.status(500).json({ message: 'Login failed', error });
+    }
+};
