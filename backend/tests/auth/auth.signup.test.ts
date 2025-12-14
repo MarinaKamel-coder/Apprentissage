@@ -2,61 +2,66 @@ import request from 'supertest';
 import app from '../../src/app';
 import prisma from '../../src/prisma/client';
 
-describe('Signup API', () => {
-  it('should create a new user (201)', async () => {
+describe('Tests Signup', () => {
+  it('Doit créer un utilisateur avec succès', async () => {
     const res = await request(app)
       .post('/auth/signup')
       .send({
-        firstName: 'Test',
-        lastName: 'User',
-        email: 'signup@test.com',
-        password: 'pass123',
-        role: true, // teacher
+        firstName: 'Dominic',
+        lastName: 'Lemay',
+        email: `dominiclemay+${Date.now()}@example.com`, // unique email
+        password: 'password123',
+        role: false, // étudiant
       });
 
-    expect(res.status).toBe(201);
-    expect(res.body.user.email).toBe('signup@test.com');
-
-    // Ensure password is hashed
-    const dbUser = await prisma.user.findUnique({
-      where: { email: 'signup@test.com' },
-    });
-
-    expect(dbUser?.password).not.toBe('pass123');
+    expect(res.statusCode).toBe(201);
+    expect(res.body.user.email).toContain('dominiclemay');
+    expect(res.body.user.role).toBe(false);
+    expect(res.body.user).not.toHaveProperty('password'); // on ne renvoie pas le mot de passe
   });
 
-  it('should not allow duplicate email (400)', async () => {
+  it('Doit échouer si email déjà utilisé', async () => {
+    const email = `dominiclemay+duplicate@example.com`;
+
+    // Crée un utilisateur existant
     await prisma.user.create({
       data: {
-        firstName: 'A',
-        lastName: 'B',
-        email: 'dupe@test.com',
-        password: 'hashed',
-        role: false,
+        firstName: 'Dominic',
+        lastName: 'Lemay',
+        email,
+        password: 'hashedpassword',
+        role: true,
       },
     });
 
     const res = await request(app)
       .post('/auth/signup')
       .send({
-        firstName: 'Test',
-        lastName: 'Dup',
-        email: 'dupe@test.com',
-        password: 'pass123',
-        role: false,
+        firstName: 'Dominic',
+        lastName: 'Lemay',
+        email,
+        password: 'password123',
+        role: true,
       });
 
-    expect(res.status).toBe(400);
+    expect(res.statusCode).toBe(400);
     expect(res.body.message).toBe('Email already used');
   });
 
-  it('should fail if missing fields (400)', async () => {
+  it('Doit échouer si champs manquants', async () => {
     const res = await request(app)
       .post('/auth/signup')
       .send({
-        email: 'missing@test.com'
+        // no lastName
+        firstName: 'Dominic',
+        email: `dominiclemay+missing@example.com`,
+        password: 'password123',
+        role: false,
       });
 
-    expect(res.status).toBe(400);
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body.message).toBe('Champs requis manquants');
   });
 });
+

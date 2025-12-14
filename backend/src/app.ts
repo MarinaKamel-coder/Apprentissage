@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import authRoutes from './routes/auth.routes';
-
+import testRoutes from './routes/test.routes';
 const app = express();
 /**
  * TODO:
@@ -14,6 +14,8 @@ const app = express();
 // Middlewares globaux
 app.use(cors());          // Autoriser les requêtes cross-origin (frontend)
 app.use(express.json());  
+
+app.use('/test', testRoutes);
 
 // Routes
 app.use('/auth', authRoutes); // Routes pour l'authentification

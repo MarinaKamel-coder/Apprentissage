@@ -61,30 +61,39 @@ interface LoginRequest {
  * À terme :
  * - Stack Auth prendra en charge la gestion du token
  */
-
 // Sign up
 export const signup = async (req: Request, res: Response) => {
   const { firstName, lastName, email, password, role } = req.body;
 
+  // Vérifier que tous les champs obligatoires sont présents
+  if (!firstName || !lastName || !email || !password || role === undefined) {
+    return res.status(400).json({ message: 'Champs requis manquants' });
+  }
+
   try {
-    const existingUser = await prisma.user.findUnique({where: { email }});
+    // Vérifier si un utilisateur avec le même email existe déjà
+    const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) {
-        return res.status(400).json({ message: 'Email already used' });
+      return res.status(400).json({ message: 'Email already used' }); //bruh
     }
 
+    // Hasher le mot de passe avant de le stocker
     const hashedPassword = await hashPassword(password);
 
+    // Créer l'utilisateur dans la base de données
     const user = await prisma.user.create({
-    data: { firstName, lastName, email, password: hashedPassword, role },
+      data: { firstName, lastName, email, password: hashedPassword, role },
     });
 
-    // JWT 
+    // Supprimer le mot de passe de l'objet retourné pour ne pas l'exposer
+    const { password: _, ...userWithoutPassword } = user;
 
-    return res.status(201).json({ user});
-    } catch (error) {
-        return res.status(500).json({ message: 'Signup failed', error });
-    }
-
+    // Retourner l'utilisateur créé (sans le mot de passe)
+    return res.status(201).json({ user: userWithoutPassword });
+  } catch (error) {
+    // En cas d'erreur inattendue, retourner un code 500
+    return res.status(500).json({ message: 'Échec de l\'inscription', error });
+  }
 };
 /**
  * LOG IN
@@ -101,23 +110,32 @@ export const signup = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body;
 
+  // Validation des champs manquants
+  if (!email || !password) {
+    return res.status(400).json({ message: 'Email et mot de passe requis' });
+  }
+
   try {
+    // On cherche l'utilisateur dans la base de données par son email
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
 
     const validPassword = await comparePassword(password, user.password);
+    // Si le mot de passe est incorrect, on renvoie un 401 (Unauthorized)
     if (!validPassword) {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
+    // Si tout est correct, on génère un JWT pour l'utilisateur
     const token = generateToken({
       id: user.id,
       email: user.email,
       role: user.role,
     });
 
+    // On renvoie les informations de l'utilisateur (sans le mot de passe) et le token JWT
     return res.status(200).json({
       user: {
         id: user.id,
@@ -127,6 +145,7 @@ export const login = async (req: Request, res: Response) => {
       token,
     });
   } catch (error) {
+    // En cas d'erreur inattendue (ex : problème Prisma), on renvoie un 500
     return res.status(500).json({ message: 'Login failed', error });
   }
 };
