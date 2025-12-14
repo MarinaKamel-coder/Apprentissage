@@ -13,7 +13,6 @@ export const hashPassword = async (password: string): Promise<string> => {
 };
 
 // comparaison de passwords
-
 export const comparePassword = async (password: string, hash: string): Promise<boolean> => {
   return await bcrypt.compare(password, hash);
 };

@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import prisma from '../prisma/client';
 import { hashPassword, comparePassword } from '../utils/passwords';
+import { generateToken } from '../utils/jwt';
 /**
  * Auth Controller
  * ----------------
@@ -14,9 +15,6 @@ import { hashPassword, comparePassword } from '../utils/passwords';
  * - Prisma → accès à la base de données
  * - utils/passwords → hash et comparaison des mots de passe
  *
- * NOTE :
- * - L'intégration finale de Stack Auth remplacera partiellement la logique JWT classique
- */
 
 /**
  * TODO:
@@ -41,7 +39,7 @@ interface SignupRequest {
   lastName: string;
   email: string;
   password: string;
-  role: boolean; // true = teacher, false = student
+  role: boolean; 
 }
 
 
@@ -80,7 +78,7 @@ export const signup = async (req: Request, res: Response) => {
     data: { firstName, lastName, email, password: hashedPassword, role },
     });
 
-    // TODO: Integrate Stack Auth 
+    // JWT 
 
     return res.status(201).json({ user});
     } catch (error) {
@@ -96,26 +94,41 @@ export const signup = async (req: Request, res: Response) => {
  * - Retourne l'utilisateur si valide
  *
  * À terme :
- * - Retourner un token (Stack Auth)
+ * -  genere un token
  */
 
 // Log in 
 export const login = async (req: Request, res: Response) => {
-    const { email, password } = req.body;
+  const { email, password } = req.body;
 
-    try {
-        const user = await prisma.user.findUnique({ where: { email } });
-        if (!user) return res.status(404).json({ message: 'User not found' });
-
-        const validPassword = await comparePassword(password, user.password);
-        if (!validPassword)
-        return res.status(401).json({ message: 'Invalid credentials' });
-
-
-        return res.status(200).json({ user });
-    } catch (error) {
-        return res.status(500).json({ message: 'Login failed', error });
+  try {
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
     }
+
+    const validPassword = await comparePassword(password, user.password);
+    if (!validPassword) {
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+
+    const token = generateToken({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    });
+
+    return res.status(200).json({
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+      },
+      token,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Login failed', error });
+  }
 };
 
 /**
