@@ -10,12 +10,12 @@ sans devoir tester manuellement chaque endpoint avec Postman.
 
 Dans ce projet :
 - **Postman** est utilisé pour les tests manuels
-- **Jest** est utilisé pour les tests automatisés côté backend
+- **Jest** est utilisé pour les tests automatisés 
 
 ---
 
 ## Pourquoi Jest ?
-- Compatible avec Node.js et TypeScript
+- Compatible avec Node.js et TypeScript 
 - Très utilisé avec Express
 - Permet de tester :
   - les contrôleurs
@@ -67,10 +67,12 @@ afterAll(async () => {
 
 ## Structure des tests
 
-Exemples :
-- `auth.test.ts` → tests d’inscription et de connexion
-- `middleware.test.ts` → tests des middlewares d’authentification
-- `prisma.test.ts` → tests de connexion à la base de données
+| Fichier              | Description                                                              |
+| -------------------- | ------------------------------------------------------------------------ |
+| `auth.test.ts`       | Tests d’inscription et de connexion (signup/login)                       |
+| `auth.jwt.test.ts`   | Tests de génération et vérification du JWT                               |
+| `middleware.test.ts` | Tests pour les middlewares d’auth (authMiddleware, roleMiddleware, etc.) |
+| `prisma.test.ts`     | Tests de connexion et requêtes Prisma                                    |
 
 > Les fichiers `.test.ts` peuvent exister même sans tests complets au début.
 > Ils servent de **repères pour le développement futur**.
@@ -85,6 +87,10 @@ Exemples :
 ```bash
 npm test
 ```
+* Pour exécuter un seul fichier :
+```bash
+npx jest tests/auth/auth.signup.test.ts
+```
 
 ## Problèmes rencontrés et solutions
 
@@ -92,11 +98,11 @@ npm test
 
 **Causes possibles :**
 - Mauvais nom de fichier  
-- Mauvais dossier  
+- Jest mal configuré ou dossier test non inclus.
 
 **Solutions :**
 - Vérifier que le fichier se termine bien par `.test.ts`
-- Vérifier que Jest est bien installé dans le backend
+- Vérifier que Jest est bien installé dans le backend `ts-jest`
 
 ---
 
@@ -107,7 +113,7 @@ npm test
 
 **Solutions :**
 - Utiliser `ts-jest`
-- Vérifier que le fichier `tsconfig.json` est correctement configuré
+- Vérifier tsconfig.json (inclure `"tests"` ou `"**/*.test.ts"`).
 
 ---
 
@@ -120,7 +126,7 @@ npm test
 **À surveiller :**
 - Ne jamais supprimer ou modifier des données réelles via les tests
 - Prévoir une base de test ou des mocks ultérieurement
-
+- Toujours deleteMany() avant les tests et $disconnect() après.
 ---
 
 ### 4. Conflits entre Postman et Jest
@@ -135,7 +141,9 @@ Ils sont **complémentaires**, pas concurrents.
 
 ## Bonnes pratiques à respecter
 
-- Commencer par documenter avant d’écrire les tests
-- Tester une seule chose par test
-- Ne pas tester toute l’application d’un coup
-- Ajouter les tests progressivement
+- Tester une seule fonctionnalité par test (ex. signup, login, token JWT).
+- Créer des données isolées pour chaque test (beforeEach).
+- Nettoyer les données après les tests (afterAll).
+- Documenter les tests avant de les écrire.
+- Ajouter les tests progressivement au fur et à mesure du développement.
+- Vérifier que les endpoints renvoient bien les bons codes HTTP et messages d’erreur.
