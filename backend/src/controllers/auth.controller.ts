@@ -150,25 +150,25 @@ export const login = async (req: Request, res: Response) => {
   }
 };
 
-/**
- * REFRESH TOKEN
- * -------------
- * Endpoint placeholder.
- * Sera géré par Stack Auth.
- */
+// /**
+//  * REFRESH TOKEN
+//  * -------------
+//  * Endpoint placeholder.
+//  * Sera géré par Stack Auth.
+//  */
 
-export const refreshToken = async (req: Request, res: Response) => {
-  return res.status(200).json({ message: 'Refresh token endpoint (Stack Auth)' });
-};
+// export const refreshToken = async (req: Request, res: Response) => {
+//   return res.status(200).json({ message: 'Refresh token endpoint (Stack Auth)' });
+// };
 
 
-/**
- * LOGOUT
- * ------
- * Endpoint placeholder.
- * La déconnexion sera principalement côté client (suppression du token/session).
- */
+// /**
+//  * LOGOUT
+//  * ------
+//  * Endpoint placeholder.
+//  * La déconnexion sera principalement côté client (suppression du token/session).
+//  */
 
-export const logout = async (req: Request, res: Response) => {
-  return res.status(200).json({ message: 'Logout endpoint (Stack Auth)' });
-};
+// export const logout = async (req: Request, res: Response) => {
+//   return res.status(200).json({ message: 'Logout endpoint (Stack Auth)' });
+// };
