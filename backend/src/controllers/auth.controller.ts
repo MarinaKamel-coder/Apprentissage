@@ -1,6 +1,22 @@
 import type { Request, Response } from 'express';
 import prisma from '../prisma/client';
 import { hashPassword, comparePassword } from '../utils/passwords';
+/**
+ * Auth Controller
+ * ----------------
+ * Ce fichier contient toute la logique liée à l'authentification :
+ * - Inscription (sign up)
+ * - Connexion (sign in)
+ * - Rafraîchissement de session
+ * - Déconnexion
+ *
+ * Le contrôleur communique avec :
+ * - Prisma → accès à la base de données
+ * - utils/passwords → hash et comparaison des mots de passe
+ *
+ * NOTE :
+ * - L'intégration finale de Stack Auth remplacera partiellement la logique JWT classique
+ */
 
 /**
  * TODO:
@@ -9,7 +25,17 @@ import { hashPassword, comparePassword } from '../utils/passwords';
  * - Gérer le refresh token
  * - Gérer la déconnexion
  */
-// TypeScript interface sign in 
+
+
+/**
+ * Interface TypeScript pour la requête d'inscription
+ * Sert à documenter les champs attendus lors du sign up
+ *
+ * role:
+ * - true  → enseignant
+ * - false → étudiant
+ */
+
 interface SignupRequest {
   firstName: string;
   lastName: string;
@@ -17,11 +43,26 @@ interface SignupRequest {
   password: string;
   role: boolean; // true = teacher, false = student
 }
-// TypeScript interface log in
+
+
+/**
+ * Interface TypeScript pour la requête de connexion
+ */
 interface LoginRequest {
   email: string;
   password: string;
 }
+
+/**
+ * SIGN UP
+ * -------
+ * - Vérifie si l'email existe déjà
+ * - Hash le mot de passe avant stockage
+ * - Crée l'utilisateur en base de données
+ *
+ * À terme :
+ * - Stack Auth prendra en charge la gestion du token
+ */
 
 // Sign up
 export const signup = async (req: Request, res: Response) => {
@@ -47,6 +88,16 @@ export const signup = async (req: Request, res: Response) => {
     }
 
 };
+/**
+ * LOG IN
+ * ------
+ * - Vérifie l'existence de l'utilisateur
+ * - Compare le mot de passe hashé
+ * - Retourne l'utilisateur si valide
+ *
+ * À terme :
+ * - Retourner un token (Stack Auth)
+ */
 
 // Log in 
 export const login = async (req: Request, res: Response) => {
@@ -67,10 +118,24 @@ export const login = async (req: Request, res: Response) => {
     }
 };
 
+/**
+ * REFRESH TOKEN
+ * -------------
+ * Endpoint placeholder.
+ * Sera géré par Stack Auth.
+ */
 
 export const refreshToken = async (req: Request, res: Response) => {
   return res.status(200).json({ message: 'Refresh token endpoint (Stack Auth)' });
 };
+
+
+/**
+ * LOGOUT
+ * ------
+ * Endpoint placeholder.
+ * La déconnexion sera principalement côté client (suppression du token/session).
+ */
 
 export const logout = async (req: Request, res: Response) => {
   return res.status(200).json({ message: 'Logout endpoint (Stack Auth)' });

@@ -1,6 +1,6 @@
 import request from 'supertest';
-import app from '../src/server';   // no .js
-import prisma from '../src/prisma/client'; // no .js
+import app from '../../src/server';   // no .js
+import prisma from '../../src/prisma/client'; // no .js
 
 describe('Auth API', () => {
   it('should return 200 on POST /auth/signup', async () => {
