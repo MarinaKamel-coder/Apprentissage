@@ -1,5 +1,5 @@
 import request from 'supertest';
-import app from '../../src/server';   // no .js
+import app from '../../src/app';   // no .js
 import prisma from '../../src/prisma/client'; // no .js
 
 describe('Auth API', () => {
