@@ -1,6 +1,6 @@
 import { PrismaNeon } from '@prisma/adapter-neon';
-import { PrismaClient } from "../generated/prisma/client";
-import dotenv from "dotenv";
+import { PrismaClient } from '../generated/prisma/client'; // notice .js at runtime
+import dotenv from 'dotenv';
  
 dotenv.config();
  

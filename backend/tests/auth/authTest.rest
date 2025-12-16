@@ -1,0 +1,68 @@
+### Sign Up - Successful
+POST http://localhost:3000/auth/signup
+Content-Type: application/json
+
+{
+  "firstName": "Alice",
+  "lastName": "Student",
+  "email": "alice@student.com",
+  "password": "password123",
+  "role": false
+}
+
+### Sign Up - Email already exists
+POST http://localhost:3000/auth/signup
+Content-Type: application/json
+
+{
+  "firstName": "Alice",
+  "lastName": "Student",
+  "email": "alice@student.com",
+  "password": "password123",
+  "role": false
+}
+
+### Login - Successful
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@student.com",
+  "password": "password123"
+}
+
+### Login - Wrong password
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "alice@student.com",
+  "password": "wrongpass"
+}
+
+### Login - Non-existent user
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "bob@student.com",
+  "password": "password123"
+}
+
+### Refresh Token
+POST http://localhost:3000/auth/refresh
+Content-Type: application/json
+
+{
+  "token": "your-refresh-token-here"
+}
+
+
+### Logout
+POST http://localhost:3000/auth/logout
+Content-Type: application/json
+
+{
+  "token": "your-access-token-here"
+}
+
