@@ -1,0 +1,232 @@
+:root{
+  --green: rgb(45,170,105);
+  --mint: rgb(206,243,228);
+  --mint2: rgb(215,242,227);
+  --border: rgb(120,120,120);
+  --err: rgb(170,60,60);
+}
+
+.page{
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #fff;
+}
+
+/* HEADER */
+.header{
+  height: 70px;
+  background: var(--green);
+  display:flex;
+  align-items:center;
+  padding: 0 18px;
+  gap: 18px;
+}
+
+.brand{
+  min-width: 220px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+.brandA{ color:#fff; }
+.brandB{ color: rgb(25,80,50); }
+
+.searchWrap{ flex:1; display:flex; justify-content:center; }
+.searchBox{
+  width: 220px;
+  height: 26px;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding: 0 8px;
+  border: 1px solid rgb(220,220,220);
+}
+.searchIcon{ font-size: 12px; opacity:.6; }
+.searchBox input{
+  border:none; outline:none; width:100%; font-size: 12px;
+}
+
+.topRight{ display:flex; align-items:center; gap:10px; }
+.iconBtn{
+  width: 34px; height: 26px;
+  background:#fff; border: none; cursor:pointer;
+}
+.toggle{
+  width: 42px; height: 18px;
+  background:#000;
+  border-radius: 20px;
+  position: relative;
+}
+.knob{
+  position:absolute;
+  width: 14px; height: 14px;
+  background:#fff; border-radius:50%;
+  top:2px; left:24px;
+}
+.topBtn{
+  height: 34px;
+  padding: 0 14px;
+  background:#000;
+  color:#fff;
+  border:none;
+  cursor:pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* MAIN */
+.main{
+  display:flex;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 30px 55px 10px;
+  align-items:flex-start;
+}
+
+.sideTitle{
+  font-size: 12px;
+  color: #444;
+  margin: 0 0 8px 0;
+}
+.rightTitle{ text-align:left; }
+
+.grid3{
+  width: 260px;
+  height: 260px;
+  border: 2px solid var(--border);
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  background:#fff;
+}
+.cell{
+  border: 1px solid var(--border);
+}
+
+/* CENTER LOGIN */
+.center{ position: relative; width: 460px; }
+.tab{
+  width: 130px;
+  height: 38px;
+  background: var(--green);
+  color: #fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size: 12px;
+  font-weight: 700;
+  margin-left: 10px;
+}
+
+.loginBox{
+  width: 420px;
+  height: 265px;
+  background: var(--mint);
+  border: 2px solid var(--border);
+  margin-left: 10px;
+  padding-top: 48px;
+  display:flex;
+  justify-content:center;
+}
+
+.form{
+  width: 250px;           /* champs plus petits comme la maquette */
+}
+
+.block{ margin-bottom: 18px; }
+
+.label{
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.inputRow{
+  position: relative;
+  height: 22px;
+}
+.input{
+  width: 100%;
+  height: 22px;
+  border: 1px solid var(--border);
+  outline:none;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.inputRow.err .input{ border-color: var(--err); }
+
+.errDot{
+  position:absolute;
+  right: 4px;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--err);
+  color:#fff;
+  font-size: 11px;
+  font-weight: 800;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.errText{
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--err);
+}
+
+.connect{
+  width: 75px;
+  height: 34px;
+  background: var(--green);
+  color:#fff;
+  border: 2px solid rgb(20,90,55);
+  font-size: 12px;
+  font-weight: 700;
+  display:block;
+  margin: 10px auto 0;
+  cursor:pointer;
+}
+
+/* FOOTER */
+.footer{
+  margin-top: 25px;
+  background: var(--mint2);
+  border-top: 1px solid rgb(190,220,205);
+  padding: 6px 0 18px;
+}
+
+.navBar{
+  width: 520px;
+  margin: 0 auto;
+  background: var(--green);
+  height: 20px;
+  display:flex;
+  align-items:center;
+  justify-content: space-around;
+}
+
+.navBar button{
+  background: transparent;
+  border:none;
+  color:#fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor:pointer;
+}
+
+.socialWrap{ display:flex; justify-content:center; margin-top: 12px; }
+.socialBox{
+  width: 520px;
+  height: 40px;
+  background:#fff;
+  border: 2px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size: 11px;
+  color:#444;
+}
