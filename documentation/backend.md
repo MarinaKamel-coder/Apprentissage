@@ -21,7 +21,7 @@ Fonctionnalités actuellement documentées :
 
 
 ---
-* fichier `utils/passwords.ts` :
+* fichier `backend\src\utils\passwords.ts` :
 
 Ce fichier contient les fonctions utilitaires liées à la sécurité des mots de passe.
 
@@ -44,11 +44,21 @@ Ce fichier contient les fonctions utilitaires liées à la sécurité des mots d
  @returns Promise<boolean> - true si correspondance, false sinon
 ---
 
+* fichier `backend\src\utils\jwt.ts` :
+
+Ce fichier contient les fonctions utililitaires repsonsables de la gestion des tokens (JWT).
+
+`generateToken()` - crée un JWT contenant les infornations de l'utilisateur
+`verifyToken()` - vérifie que le token est valide, et signé avec le secret de l'application. 
+
+
+
 ### Évolutions prévues (Sprint 1 → Sprint 2)
 
-- Intégration de Stack Auth
-- Gestion des tokens / sessions
-- Ajout du refresh token
+- Intégration de Stack Auth (CANCELLED)
+- Gestion des tokens / sessions (JWT)
 - Sécurisation des routes via middleware
+- Gestion des autorisations CRUD 
+- 
 
 
