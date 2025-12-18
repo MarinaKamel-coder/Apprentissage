@@ -23,13 +23,21 @@ Votre apprentissage nous tient à cœur
 - Connexion avec email/mot de passe  
 - Vérification JWT pour le contrôle d’accès  
 
+**Étape 1 : Autorisation**
+- 
 
 **Étapes futures**
 ...
 
 ### Frontend
-**Étape 1 : Interface de base**
-- Pages de connexion et d’inscription  
+**Étape 1 : page d'index**
+- Page d'index
+
+**Étapes futures**
+...
+
+
+
 
 **Étapes futures**
 ...
@@ -102,7 +110,7 @@ frontend
 ---
 
 ## Notes
-- Le README évoluera au fur et à mesure du développement  
+- Tout fichier .md qui sert à la documentation évoluera au fur et à mesure du développement  
 - Le dossier `test/` contiendra les fichiers `.test.ts` sont des placeholders pour les tests automatisés du backend  
 - Postman peut être utilisé pour les tests manuels des API  
 ---
@@ -112,7 +120,8 @@ frontend
 - Connexion (Sign in)
 
 ## TO-DO Sprint 2 :
-
+- Autorisations => Admin : CRUD *, Teacher : CRUD son contenu, Student : restricted 
+- Page d'index => Tendances, Student/Teacher : login/Signup, Commentaires positifs
 
 
 
