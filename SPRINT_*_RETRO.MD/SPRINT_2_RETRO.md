@@ -9,3 +9,5 @@
 
 ## Le compte-rendu de la santé de l'équipe et du déroulement des cérémonies SCRUM :
     Malheureusement je n'ai pas repondu au attente de mon role de ScrumMaster cette semmaine. Malgre le fait que j'ai ete arreter (Malade) l'equipe a grandement avance. La communication entre chaque membre semble excellente. J'ai eu droit a une remise a niveau plour savoir ou en etait chaque membre de l'equipe et les attentes qu'il avait en vers moi pour la fin de ce srpint. Pour leurs parts tout les autre membre on grandement avance. Nos 2 develloppers devrait maitre en production d'ici la fin du present sprint une premier verison du frontend de notre App avec deja quelque fonctioannalites en place. 
+
+    Nos objectif de ce sprint on ete remplis. Nous avons eu un premier visuel son rendu dnas le main nous serons pret a reprendre en force au retour de la pause.
