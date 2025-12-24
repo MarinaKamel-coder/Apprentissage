@@ -19,8 +19,14 @@ model User {
   lastName  String
   email     String   @unique
   password  String
-  role      Boolean  // true = teacher, false = student
+  role      Role     @default(etudiant)
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  modifiedAt DateTime @updatedAt
+}
+
+enum Role {
+  etudiant
+  enseignant
+  admin
 }
 
