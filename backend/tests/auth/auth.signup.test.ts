@@ -12,44 +12,38 @@ import app from '../../src/app';
 import prisma from '../../src/prisma/client';
 
 describe('Tests Signup', () => {
-  // Test création réussie d'un utilisateur
+  // Création réussie d'un utilisateur
   it('Doit créer un utilisateur avec succès', async () => {
     const res = await request(app)
       .post('/auth/signup')
       .send({
         firstName: 'Dominic',
         lastName: 'Lemay',
-        email: `dominiclemay+${Date.now()}@example.com`, // email unique pour éviter les doublons
+        email: `dominiclemay+${Date.now()}@example.com`, // email unique
         password: 'password123',
-        role: false, // étudiant
+        role: 'etudiant', // rôle string
       });
 
-    // Vérifie que le statut HTTP est 201 (créé)
     expect(res.statusCode).toBe(201);
-    // Vérifie que l'email contient 'dominiclemay'
     expect(res.body.user.email).toContain('dominiclemay');
-    // Vérifie que le rôle est correct
-    expect(res.body.user.role).toBe(false);
-    // Vérifie que le mot de passe n'est pas renvoyé dans la réponse
+    expect(res.body.user.role).toBe('etudiant');
     expect(res.body.user).not.toHaveProperty('password');
   });
 
-  // Test échec si l'email est déjà utilisé
+  // Échec si l'email est déjà utilisé
   it('Doit échouer si email déjà utilisé', async () => {
     const email = `dominiclemay+duplicate@example.com`;
 
-    // Création d'un utilisateur existant avec le même email
     await prisma.user.create({
       data: {
         firstName: 'Dominic',
         lastName: 'Lemay',
         email,
         password: 'hashedpassword',
-        role: true,
+        role: 'enseignant',
       },
     });
 
-    // Tentative de création d'un utilisateur avec le même email
     const res = await request(app)
       .post('/auth/signup')
       .send({
@@ -57,32 +51,26 @@ describe('Tests Signup', () => {
         lastName: 'Lemay',
         email,
         password: 'password123',
-        role: true,
+        role: 'enseignant',
       });
 
-    // Vérifie que le statut HTTP est 400 (requête invalide)
     expect(res.statusCode).toBe(400);
-    // Vérifie que le message d'erreur est correct
-    expect(res.body.message).toBe('Email already used');
+    expect(res.body.message).toBe('Email déjà utilisé');
   });
 
-  // Test échec si des champs requis sont manquants
+  // Échec si des champs requis sont manquants
   it('Doit échouer si champs manquants', async () => {
     const res = await request(app)
       .post('/auth/signup')
       .send({
-        // lastName manquant
         firstName: 'Dominic',
+        // lastName manquant
         email: `dominiclemay+missing@example.com`,
         password: 'password123',
-        role: false,
+        role: 'etudiant',
       });
 
-    // Vérifie que le statut HTTP est 400 (requête invalide)
     expect(res.statusCode).toBe(400);
-    // Vérifie que le message d'erreur correspond aux champs manquants
     expect(res.body.message).toBe('Champs requis manquants');
   });
 });
-
-

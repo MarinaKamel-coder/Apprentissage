@@ -10,7 +10,7 @@ declare module 'express-serve-static-core' {
     user?: {
       id: string;
       email: string;
-      role: boolean;
+      role: Role;
     } | User;
   }
 }
