@@ -14,7 +14,7 @@ export const signup = async (req: Request<{}, {}, SignupRequest>, res: Response)
   const { firstName, lastName, email, password, role } = req.body;
 
   if (!firstName || !lastName || !email || !password || !role) {
-    return res.status(400).json({ message: 'Tous les champs sont requis' });
+    return res.status(400).json({ message: 'Champs requis manquants' });
   }
 
   try {
@@ -53,12 +53,12 @@ export const login = async (req: Request<{}, {}, LoginRequest>, res: Response) =
   try {
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
-      return res.status(404).json({ message: 'Utilisateur non trouvé' });
+      return res.status(404).json({ message: "Utilisateur introuvable" });
     }
 
     const validPassword = await comparePassword(password, user.password);
     if (!validPassword) {
-      return res.status(401).json({ message: 'Identifiants invalides' });
+      return res.status(401).json({ message: 'Mot de passe incorrect' });
     }
 
     const token = generateToken({
