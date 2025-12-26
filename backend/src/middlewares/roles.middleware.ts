@@ -8,7 +8,7 @@ export function requireRole(...roles: Role[]) {
     }
 
     const userRole = typeof req.user.role === "boolean"
-      ? (req.user.role ? "enseignant" : "etudiant") // fallback si boolean traîne encore
+      ? (req.user.role ? "enseignant" : "etudiant") 
       : req.user.role;
 
     if (!roles.includes(userRole as Role)) {
