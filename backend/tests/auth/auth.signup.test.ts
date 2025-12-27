@@ -21,7 +21,7 @@ describe('Tests Signup', () => {
         lastName: 'Lemay',
         email: `dominiclemay+${Date.now()}@example.com`, // email unique
         password: 'password123',
-        role: 'etudiant', // rôle string
+        role: 'etudiant',
       });
 
     expect(res.statusCode).toBe(201);
@@ -34,21 +34,23 @@ describe('Tests Signup', () => {
   it('Doit échouer si email déjà utilisé', async () => {
     const email = `dominiclemay+duplicate@example.com`;
 
-    await prisma.user.create({
-      data: {
-        firstName: 'Dominic',
-        lastName: 'Lemay',
-        email,
-        password: 'hashedpassword',
-        role: 'enseignant',
-      },
-    });
-
-    const res = await request(app)
+    // Créer le premier utilisateur via le endpoint
+    await request(app)
       .post('/auth/signup')
       .send({
         firstName: 'Dominic',
         lastName: 'Lemay',
+        email,
+        password: 'password123',
+        role: 'enseignant',
+      });
+
+    // Essayer de créer un deuxième utilisateur avec le même email
+    const res = await request(app)
+      .post('/auth/signup')
+      .send({
+        firstName: 'Dominic2',
+        lastName: 'Lemay2',
         email,
         password: 'password123',
         role: 'enseignant',
@@ -72,5 +74,13 @@ describe('Tests Signup', () => {
 
     expect(res.statusCode).toBe(400);
     expect(res.body.message).toBe('Champs requis manquants');
+  });
+
+  // Nettoyage après tous les tests
+  afterAll(async () => {
+    await prisma.user.deleteMany({
+      where: { email: { contains: 'dominiclemay' } },
+    });
+    await prisma.$disconnect();
   });
 });

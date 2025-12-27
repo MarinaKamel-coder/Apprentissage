@@ -2,30 +2,6 @@ import type { Request, Response } from "express";
 import prisma from "../prisma/client.js";
 import { Role } from "../generated/prisma/client.js";
 
-// Lire toutes les formations
-export async function getAllFormations(req: Request, res: Response) {
-  const formations = await prisma.formation.findMany({
-    include: { lecons: { include: { sections: true, quizzes: true } } },
-  });
-  res.status(200).json(formations);
-}
-
-// Lire une leçon par ID
-export async function getLeconById(req: Request, res: Response) {
-  const id = req.params.id as string;
-
-  const lecon = await prisma.lecons.findUnique({
-    where: { id },
-    include: { sections: true, quizzes: true },
-  });
-
-  if (!lecon) {
-    return res.status(404).json({ message: "Leçon introuvable." });
-  }
-
-  res.json(lecon);
-}
-
 // Créer une formation → enseignant ou admin seulement
 export async function createFormation(req: Request, res: Response) {
   const { title, description } = req.body;
@@ -44,6 +20,62 @@ export async function createFormation(req: Request, res: Response) {
 
   res.status(201).json({ formation, message: "Formation créée avec succès." });
 }
+
+// Lire une formation par ID
+export async function getFormationById(req: Request, res: Response) {
+  const { id } = req.params;
+
+  if (!id) {
+    return res.status(400).json({ message: "ID requis" });
+  }
+
+  const formation = await prisma.formation.findUnique({
+    where: { id },
+    include: { lecons: { include: { sections: true, quizzes: true } } },
+  });
+
+  if (!formation) {
+    return res.status(404).json({ message: "Formation introuvable" });
+  }
+
+  res.status(200).json({ ...formation });
+}
+
+
+// Lire toutes les formations
+export async function getAllFormations(req: Request, res: Response) {
+  const formations = await prisma.formation.findMany({
+    include: { lecons: { include: { sections: true, quizzes: true } } },
+  });
+  res.status(200).json(formations);
+}
+
+// Lire une leçon par ID
+export async function getLeconById(req: Request, res: Response) {
+  const id = req.params.id as string; // forcer en string
+
+  if (!id) {
+    return res.status(400).json({ message: 'ID requis' });
+  }
+
+  try {
+    const lecon = await prisma.lecons.findUnique({
+      where: { id },
+      include: { sections: true, quizzes: true },
+    });
+
+    if (!lecon) {
+      return res.status(404).json({ message: 'Leçon introuvable' });
+    }
+
+    res.status(200).json(lecon); 
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Erreur serveur' });
+  }
+}
+
+
 
 // Ajouter une leçon à une formation → enseignant ou admin seulement
 export async function createLecon(req: Request, res: Response) {

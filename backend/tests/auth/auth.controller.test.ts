@@ -1,6 +1,7 @@
 import request from 'supertest';
 import app from '../../src/app';
 import prisma from '../../src/prisma/client';
+import { Role } from '../../src/generated/prisma/client';
 
 // Données utilisateur pour les tests
 const testUser = {
@@ -8,18 +9,24 @@ const testUser = {
   lastName: 'Doe',
   email: 'test@example.com',
   password: 'Password123!',
-  role: 'etudiant', // rôle étudiant (string)
+  role: Role.etudiant, // rôle étudiant via l'enum Prisma
 };
 
 describe('Tests Auth Controller', () => {
   beforeAll(async () => {
-    // Nettoyer les utilisateurs avant les tests
-    await prisma.user.deleteMany();
+    // Nettoyer les tables dépendantes avant les tests pour éviter les erreurs de FK
+    await prisma.section.deleteMany();
+    await prisma.lecons.deleteMany();
+    await prisma.formation.deleteMany();
+    await prisma.user.deleteMany({ where: { email: testUser.email } });
   });
 
   afterAll(async () => {
-    // Nettoyer et fermer la connexion Prisma après les tests
-    await prisma.user.deleteMany();
+    // Nettoyer les tables après les tests
+    await prisma.section.deleteMany();
+    await prisma.lecons.deleteMany();
+    await prisma.formation.deleteMany();
+    await prisma.user.deleteMany({ where: { email: testUser.email } });
     await prisma.$disconnect();
   });
 
@@ -31,7 +38,7 @@ describe('Tests Auth Controller', () => {
     
     expect(res.statusCode).toBe(201);
     expect(res.body.user.email).toBe(testUser.email);
-    expect(res.body.user.role).toBe(testUser.role); // vérifier le rôle
+    expect(res.body.user.role).toBe(testUser.role);
   });
 
   // Test pour vérifier qu'un email déjà utilisé renvoie une erreur
@@ -41,9 +48,10 @@ describe('Tests Auth Controller', () => {
       .send(testUser);
 
     expect(res.statusCode).toBe(400);
-    expect(res.body.message).toBe('Email déjà utilisé'); // message en français
+    expect(res.body.message).toBe('Email déjà utilisé');
   });
 });
+
 
 
 

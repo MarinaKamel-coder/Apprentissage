@@ -3,6 +3,7 @@ import { requireRole } from "../middlewares/roles.middleware.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 import { Role } from "../generated/prisma/client.js";
 
+
 import {
   getAllFormations,
   getLeconById,

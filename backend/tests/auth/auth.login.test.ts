@@ -2,10 +2,10 @@
  * tests/auth/auth.login.test.ts
  *
  * Tests pour vérifier le fonctionnement du login
- * - Connexion réussie avec email et mot de passe corrects
+ * - Connexion réussie avec email et mot de passe correct
  * - Échec avec mot de passe incorrect
  * - Échec si utilisateur inexistant
- * - Échec si champs manquants
+ * - Échec si champs requis manquants
  */
 
 import request from 'supertest';
@@ -14,46 +14,52 @@ import prisma from '../../src/prisma/client';
 import { hashPassword } from '../../src/utils/passwords';
 
 describe('Tests Login', () => {
-  beforeAll(async () => {
-    await prisma.user.deleteMany();
+  const testEmail = `dominiclemay+${Date.now()}@example.com`;
+  let testPassword = 'password123';
 
-    const hashed = await hashPassword('password123');
+  // Création d'un utilisateur avant les tests
+  beforeAll(async () => {
+    const hashed = await hashPassword(testPassword);
     await prisma.user.create({
       data: {
         firstName: 'Dominic',
         lastName: 'Lemay',
-        email: 'dominiclemay@example.com',
+        email: testEmail,
         password: hashed,
         role: 'etudiant', // rôle string
       },
     });
   });
 
+  // Nettoyage après les tests
   afterAll(async () => {
-    await prisma.user.deleteMany();
+    await prisma.user.deleteMany({ where: { email: testEmail } });
     await prisma.$disconnect();
   });
 
+  // Connexion réussie
   it('Doit se connecter avec succès et recevoir un token', async () => {
     const res = await request(app)
       .post('/auth/login')
-      .send({ email: 'dominiclemay@example.com', password: 'password123' });
+      .send({ email: testEmail, password: testPassword });
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.user.email).toBe('dominiclemay@example.com');
+    expect(res.body.user.email).toBe(testEmail);
     expect(res.body.user.role).toBe('etudiant');
     expect(res.body.token).toBeDefined();
   });
 
+  // Échec mot de passe incorrect
   it('Doit échouer avec mot de passe incorrect', async () => {
     const res = await request(app)
       .post('/auth/login')
-      .send({ email: 'dominiclemay@example.com', password: 'wrongpassword' });
+      .send({ email: testEmail, password: 'wrongpassword' });
 
     expect(res.statusCode).toBe(401);
     expect(res.body.message).toBe('Mot de passe incorrect');
   });
 
+  // Échec utilisateur inexistant
   it('Doit échouer si utilisateur inexistant', async () => {
     const res = await request(app)
       .post('/auth/login')
@@ -63,8 +69,11 @@ describe('Tests Login', () => {
     expect(res.body.message).toBe('Utilisateur introuvable');
   });
 
+  // Échec champs requis manquants
   it('Doit échouer si champs manquants', async () => {
-    const res = await request(app).post('/auth/login').send({ email: '', password: '' });
+    const res = await request(app)
+      .post('/auth/login')
+      .send({ email: '', password: '' });
 
     expect(res.statusCode).toBe(400);
     expect(res.body.message).toBe('Email et mot de passe requis');
