@@ -1,18 +1,20 @@
 import type { Request, Response, NextFunction } from 'express';
-import type { Role } from '../generated/prisma/client.js';
+import type { User } from '../generated/prisma/client.js';
 
-export function requireRole(...roles: Role[]) {
+export function requireRole(...roles: User['role'][]) {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user) {
-      return res.status(401).json({ message: "Non authentifié — token invalide ou absent" });
+      return res.status(401).json({
+        message: "Non authentifié — token JWT invalide ou absent."
+      });
     }
 
-    const userRole = typeof req.user.role === "boolean"
-      ? (req.user.role ? "enseignant" : "etudiant") 
-      : req.user.role;
+    const userRole = req.user.role;
 
-    if (!roles.includes(userRole as Role)) {
-      return res.status(403).json({ message: "Accès refusé — permissions insuffisantes" });
+    if (!roles.includes(userRole)) {
+      return res.status(403).json({
+        message: "Accès refusé — permissions insuffisantes pour accéder à cette ressource."
+      });
     }
 
     next();

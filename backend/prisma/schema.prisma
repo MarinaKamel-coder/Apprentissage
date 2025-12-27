@@ -20,9 +20,9 @@ model User {
   firstName  String
   lastName   String
   role       Role         @default(etudiant)
-  formations Formations[] // un teacher peut créer plusieurs formations
+  formations Formation[] // un teacher peut créer plusieurs formations
   createdAt  DateTime     @default(now())
-  MoidifiedAt  DateTime     @updatedAt
+  modifiedAt  DateTime     @updatedAt
 }
 
 enum Role {
@@ -31,7 +31,7 @@ enum Role {
   etudiant
 }
 
-model Formations {
+model Formation {
   id         String   @id @default(cuid())
   title      String
   description String?
@@ -46,7 +46,7 @@ model Lecons {
   id          String     @id @default(cuid())
   title       String
   category    String
-  formation   Formations? @relation(fields: [formationId], references: [id])
+  formation   Formation? @relation(fields: [formationId], references: [id])
   formationId String?
   sections    Section[]
   quizzes     Quiz[]
