@@ -53,11 +53,60 @@ Ce fichier contient les fonctions utililitaires repsonsables de la gestion des t
 
 
 
-### Évolutions prévues (Sprint 1 → Sprint 2)
+## Évolutions prévues (Sprint 1 → Sprint 2)
 
 - Intégration de Stack Auth (CANCELLED)
 - Gestion des tokens / sessions (JWT)
 - Sécurisation des routes via middleware
 - Gestion des autorisations CRUD 
 
+## Sprint 3 :
+# Users & Authorization : 1
+* fichier `controllers/users.controller.ts` :
 
+Ce fichier contient la logique liée à la gestion des utilisateurs et à leur **autorisation** dans l’application.
+
+Fonctionnalités actuellement implémentées :
+- Récupération de la liste des utilisateurs (`getAllUsers`)
+- Récupération d’un utilisateur par ID (`getUserById`)
+- Mise à jour du rôle d’un utilisateur (`updateUserRole`)
+- Suppression d’un utilisateur (`deleteUser`)
+
+> **Note**
+> L’implémentation actuelle utilise **rôles basiques** (`admin`, `enseignant`, `etudiant`) pour contrôler l’accès aux routes et actions.  
+> La vérification des permissions est effectuée via le **middleware `auth.middleware.ts`**, qui vérifie le rôle de l’utilisateur connecté.
+
+---
+* fichier `middlewares/auth.middleware.ts` et `middlewares/auth.roles.ts` :
+
+Ce middleware gère l’autorisation et la sécurisation des routes.
+
+Fonctionnalités actuelles :
+- Vérification du JWT dans les headers (`Authorization`)
+- Extraction de l’utilisateur connecté depuis le token
+- Vérification que l’utilisateur a le rôle nécessaire pour accéder à la route
+
+> **Note**
+> Cette structure permet d’avoir des vérifications simples de rôle (ex. seulement `admin` peut supprimer un utilisateur).
+
+---
+* fichiers `routes/users.routes.ts` :
+
+Ce fichier définit les routes utilisateurs sécurisées :
+
+- `GET /users` → accessible aux `admin` et `enseignant`
+- `GET /users/:id` → accessible à tous utilisateurs authentifiés
+- `PATCH /users/:id/role` → accessible seulement aux `admin`
+- `DELETE /users/:id` → accessible seulement aux `admin`
+
+> **Note**
+> Ces routes permettent de tester la gestion basique des permissions et autorisations avant de passer à un système CRUD plus fin.
+
+---
+
+### Évolutions prévues (Sprint 3 → Sprint 4)
+
+- Passage à un **système de permissions CRUD** par entité (ex. `lecons:create`, `section:update`)  
+- Séparation claire des rôles et permissions : `admin`, `enseignant`, `etudiant`  
+- Gestion des autorisations fines pour chaque route / action  
+- Intégration d’un tableau de **règles ACL** pour faciliter la maintenance des permissions
