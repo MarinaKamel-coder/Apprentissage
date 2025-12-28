@@ -59,6 +59,5 @@ Ce fichier contient les fonctions utililitaires repsonsables de la gestion des t
 - Gestion des tokens / sessions (JWT)
 - Sécurisation des routes via middleware
 - Gestion des autorisations CRUD 
-- 
 
 

@@ -8,11 +8,11 @@ describe('Leçon Controller', () => {
   let formationId: string;
   let leconId: string;
 
-  // Création d'un enseignant et d'une formation avant les tests
   beforeAll(async () => {
+    // Créer un enseignant unique
     const teacher = await prisma.user.create({
       data: {
-        email: `teacher2+${Date.now()}@example.com`, // email unique
+        email: `teacher2+${Date.now()}@example.com`,
         password: 'password123',
         firstName: 'Teacher2',
         lastName: 'Test',
@@ -21,28 +21,35 @@ describe('Leçon Controller', () => {
     });
     teacherId = teacher.id;
 
+    // Créer une formation liée à cet enseignant
     const formation = await prisma.formation.create({
-      data: { title: 'Formation 2', description: 'Desc', teacherId }
+      data: {
+        title: `Formation 2 ${Date.now()}`,
+        description: 'Desc',
+        teacherId,
+      },
     });
     formationId = formation.id;
   });
 
-  // Nettoyage après les tests
   afterAll(async () => {
-    // Supprimer les sections puis les leçons pour éviter FK constraint
-    await prisma.section.deleteMany({});
-    if (formationId) {
-      await prisma.lecons.deleteMany({ where: { formationId } });
-      await prisma.formation.deleteMany({ where: { id: formationId } }); // deleteMany pour ne pas planter si déjà supprimé
-    }
-    if (teacherId) {
-      await prisma.user.deleteMany({ where: { id: teacherId } }); // deleteMany pour sécurité
-    }
+    // Supprimer les sections d’abord pour respecter les FK
+    if (leconId) await prisma.section.deleteMany({ where: { leconId } });
+
+    // Supprimer les leçons
+    if (formationId) await prisma.lecons.deleteMany({ where: { formationId } });
+
+    // Supprimer la formation et l’enseignant
+    if (formationId) await prisma.formation.deleteMany({ where: { id: formationId } });
+    if (teacherId) await prisma.user.deleteMany({ where: { id: teacherId } });
+
     await prisma.$disconnect();
   });
 
   it('Doit créer une leçon', async () => {
-    // Création directe via Prisma pour garantir l'ID
+    // Vérifier que formationId est défini
+    if (!formationId) throw new Error('formationId non défini');
+
     const lecon = await prisma.lecons.create({
       data: { title: 'Leçon Test', category: 'Math', formationId },
     });
@@ -53,6 +60,8 @@ describe('Leçon Controller', () => {
   });
 
   it('Doit retourner une leçon par ID', async () => {
+    if (!leconId) throw new Error('leconId non défini');
+
     const req: any = { params: { id: leconId } };
     const res: any = { status: vi.fn(() => res), json: vi.fn() };
 
