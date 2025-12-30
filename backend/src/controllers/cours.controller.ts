@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import prisma from "../prisma/client.js";
-import { Role } from "../generated/prisma/client.js";
+
 
 // Créer un cours → admin ou enseignant
 export async function createCours(req: Request, res: Response) {
