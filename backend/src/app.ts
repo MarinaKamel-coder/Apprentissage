@@ -7,7 +7,7 @@ import formationRoutes from './routes/formation.routes.js';
 import leconRoutes from './routes/lecon.routes.js';
 import coursRoutes from './routes/cours.routes.js';
 import quizRoutes from './routes/quiz.routes.js';
-import authRoutes from './routes/auth.routes.js';
+
 
 
 const app = express();
