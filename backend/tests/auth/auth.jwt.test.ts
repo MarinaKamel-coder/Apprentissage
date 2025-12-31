@@ -22,18 +22,18 @@ const testUser = {
 
 let token: string;
 
-// Nettoyage avant et après tests
+// Nettoyage avant tests
 beforeAll(async () => {
-  // Supprimer les tables enfants en premier pour éviter les FK constraints
-  await prisma.section.deleteMany({});
-  await prisma.lecons.deleteMany({});
+  await prisma.lecon.deleteMany({});
+  await prisma.cours.deleteMany({});
   await prisma.formation.deleteMany({});
   await prisma.user.deleteMany({ where: { email: testUser.email } });
 });
 
+// Nettoyage après tests
 afterAll(async () => {
-  await prisma.section.deleteMany({});
-  await prisma.lecons.deleteMany({});
+  await prisma.lecon.deleteMany({});
+  await prisma.cours.deleteMany({});
   await prisma.formation.deleteMany({});
   await prisma.user.deleteMany({ where: { email: testUser.email } });
   await prisma.$disconnect();
@@ -47,43 +47,59 @@ testRouter.get('/protected-route', authMiddleware, (req, res) => {
 app.use('/test', testRouter);
 
 describe('JWT Authentication', () => {
-  // Test pour vérifier l'inscription
   it('Doit s\'inscrire correctement et retourner l\'utilisateur', async () => {
-    const res = await request(app)
-      .post('/auth/signup')
-      .send(testUser);
+    const res = await request(app).post('/auth/signup').send(testUser);
 
-    expect(res.statusCode).toBe(201);
-    expect(res.body.user.email).toBe(testUser.email);
-    expect(res.body.user.role).toBe(testUser.role);
+    try {
+      expect(res.statusCode).toBe(201);
+      expect(res.body.user.email).toBe(testUser.email);
+      expect(res.body.user.role).toBe(testUser.role);
+    } catch (err) {
+      console.error("Échec test signup JWT :", err);
+      throw err;
+    }
   });
 
-  // Test pour vérifier la connexion et la génération du token
   it('Doit se connecter et recevoir un token JWT', async () => {
     const res = await request(app)
       .post('/auth/login')
       .send({ email: testUser.email, password: testUser.password });
 
-    expect(res.statusCode).toBe(200);
-    token = res.body.token;
-    expect(token).toBeDefined();
+    try {
+      expect(res.statusCode).toBe(200);
+      token = res.body.token;
+      expect(token).toBeDefined();
+    } catch (err) {
+      console.error("Échec test login JWT :", err);
+      throw err;
+    }
   });
 
-  // Test pour vérifier l'accès refusé sans token
   it('Doit refuser l\'accès à une route protégée sans token', async () => {
     const res = await request(app).get('/test/protected-route');
-    expect(res.statusCode).toBe(401);
+
+    try {
+      expect(res.statusCode).toBe(401);
+    } catch (err) {
+      console.error("Échec test accès sans token :", err);
+      throw err;
+    }
   });
 
-  // Test pour vérifier l'accès autorisé avec token
   it('Doit autoriser l\'accès à une route protégée avec token', async () => {
     const res = await request(app)
       .get('/test/protected-route')
       .set('Authorization', `Bearer ${token}`);
 
-    expect(res.statusCode).toBe(200);
-    expect(res.body.message).toBe('Accès autorisé');
+    try {
+      expect(res.statusCode).toBe(200);
+      expect(res.body.message).toBe('Accès autorisé');
+    } catch (err) {
+      console.error("Échec test accès avec token :", err);
+      throw err;
+    }
   });
 });
+
 
 

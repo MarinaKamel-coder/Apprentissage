@@ -38,6 +38,19 @@ export async function createQuestion(req: Request, res: Response) {
   }
 }
 
+// Lire toutes les questions
+export async function getAllQuestions(req: Request, res: Response) {
+  try {
+    const questions = await prisma.question.findMany({
+      include: { quiz: true }, // inclut le quiz associé si nécessaire
+    });
+    res.status(200).json(questions);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Erreur serveur lors de la récupération des questions." });
+  }
+}
+
 // Lire une question par ID
 export async function getQuestionById(req: Request, res: Response) {
   const { id } = req.params;
