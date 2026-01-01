@@ -14,7 +14,7 @@ const router = Router();
 router.get("/", getAllCours);
 router.get("/:id", getCoursById);
 
-// Protégé → enseignant ou admin
+// Protégé → enseignant ou admin (authMiddleware sera exécuté avant)
 router.post("/", requireRole("enseignant", "admin"), createCours);
 router.put("/:id", requireRole("enseignant", "admin"), updateCours);
 router.delete("/:id", requireRole("enseignant", "admin"), deleteCours);

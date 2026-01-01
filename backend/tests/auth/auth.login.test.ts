@@ -12,21 +12,26 @@ import request from 'supertest';
 import app from '../../src/app';
 import prisma from '../../src/prisma/client';
 import { hashPassword } from '../../src/utils/passwords';
+import { Role } from '../../src/generated/prisma/client';
 
 describe('Tests Login', () => {
   const testEmail = `dominiclemay+${Date.now()}@example.com`;
-  let testPassword = 'password123';
+  const testPassword = 'password123';
 
   // Création d'un utilisateur avant les tests
   beforeAll(async () => {
     const hashed = await hashPassword(testPassword);
+
+    // Supprimer l'utilisateur si déjà présent pour éviter conflit unique
+    await prisma.user.deleteMany({ where: { email: testEmail } });
+
     await prisma.user.create({
       data: {
         firstName: 'Dominic',
         lastName: 'Lemay',
         email: testEmail,
         password: hashed,
-        role: 'etudiant', // rôle string
+        role: Role.etudiant, // Utilisation de l'enum Role
       },
     });
   });
@@ -59,7 +64,7 @@ describe('Tests Login', () => {
     expect(res.body.message).toBe('Mot de passe incorrect');
   });
 
-  // Échec utilisateur inexistant
+  // Échec utilisateur inexistan
   it('Doit échouer si utilisateur inexistant', async () => {
     const res = await request(app)
       .post('/auth/login')

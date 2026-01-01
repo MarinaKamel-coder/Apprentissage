@@ -7,28 +7,30 @@ import formationRoutes from './routes/formation.routes.js';
 import leconRoutes from './routes/lecon.routes.js';
 import coursRoutes from './routes/cours.routes.js';
 import quizRoutes from './routes/quiz.routes.js';
-
-
+import { authMiddleware } from './middlewares/auth.middleware.js';
 
 const app = express();
 
 // =======================
 // Middlewares globaux
 // =======================
-app.use(cors());          // Autoriser les requêtes cross-origin (frontend)
-app.use(express.json());  
+app.use(cors());
+app.use(express.json());
 
 // =======================
-// Routes
+// Routes publiques
 // =======================
-app.use('/test', testRoutes);
-app.use('/auth', authRoutes);
-app.use('/users', userRoutes);
-app.use('/formations', formationRoutes);
-app.use('/lecons', leconRoutes);
-app.use('/cours', coursRoutes);
-app.use('/quiz', quizRoutes);
-app.use('/auth', authRoutes);
+app.use('/auth', authRoutes); 
+app.use('/test', testRoutes); 
+
+// =======================
+// Routes protégées → JWT requis
+// =======================
+app.use('/users', authMiddleware, userRoutes);
+app.use('/formations', authMiddleware, formationRoutes);
+app.use('/lecons', authMiddleware, leconRoutes);
+app.use('/cours', authMiddleware, coursRoutes);
+app.use('/quiz', authMiddleware, quizRoutes);
 
 // =======================
 // Middleware pour gérer les routes non trouvées

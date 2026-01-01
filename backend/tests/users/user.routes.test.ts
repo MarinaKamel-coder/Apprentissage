@@ -10,11 +10,16 @@ describe('User Routes', () => {
   let adminId: string;
 
   beforeAll(async () => {
-    // Création d'un utilisateur admin pour les tests
+    // Nettoyage pour éviter les conflits d'emails uniques
+    await prisma.user.deleteMany({
+      where: { email: { in: ['admin@example.com', 'testuser@example.com'] } }
+    });
+
+    // Création de l'admin
     const admin = await prisma.user.create({
       data: {
         email: 'admin@example.com',
-        password: 'password123', // 
+        password: 'password123',
         firstName: 'Admin',
         lastName: 'Test',
         role: 'admin',
@@ -22,31 +27,32 @@ describe('User Routes', () => {
     });
     adminId = admin.id;
 
-    // Création d'un utilisateur étudiant pour GET /users/:id
+    // Création d'un étudiant test
     const testUser = await prisma.user.create({
       data: {
         email: 'testuser@example.com',
         password: 'password123',
         firstName: 'Test',
         lastName: 'User',
-        role: 'etudiant',
+        role: 'enseignant', // ou 'etudiant' selon ton enum Prisma exact
       },
     });
     testUserId = testUser.id;
 
-    // Générer un JWT valide pour l'admin
+    // Génération d’un JWT valide
     adminToken = 'Bearer ' + jwt.sign(
-      { id: adminId, role: 'admin' },
-      process.env.JWT_SECRET || 'secret', 
+      { id: adminId, email: admin.email, role: admin.role },
+      process.env.JWT_SECRET || 'dev_secret',
       { expiresIn: '1h' }
     );
   });
 
   afterAll(async () => {
-    // Nettoyage de la base
+    // Nettoyage après tests
     await prisma.user.deleteMany({
-      where: { email: { in: ['admin@example.com', 'testuser@example.com'] } },
+      where: { email: { in: ['admin@example.com', 'testuser@example.com'] } }
     });
+    await prisma.$disconnect();
   });
 
   it('GET /users should return 200 for admin', async () => {

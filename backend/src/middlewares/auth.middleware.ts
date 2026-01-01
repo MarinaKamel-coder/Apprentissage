@@ -22,8 +22,9 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction) 
   const token = authHeader.split(' ')[1]; // Bearer <token>
   if (!token) return res.status(401).json({ message: 'Token manquant' });
 
+
   try {
-    const payload = verifyToken(token) as { id: string; email: string; role: Role };
+    const payload = verifyToken(token) as { id: string; email: string; role: Role};
     req.user = payload; // maintenant req.user.role correspond à l'enum Prisma
     next();
   } catch (err) {
