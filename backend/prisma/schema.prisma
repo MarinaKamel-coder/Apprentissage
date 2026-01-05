@@ -14,12 +14,61 @@ datasource db {
 }
 
 model User {
+  id         String       @id @default(cuid())
+  email      String       @unique
+  password   String
+  firstName  String
+  lastName   String
+  role       Role         @default(etudiant)
+  formations Formation[] // un teacher peut créer plusieurs formations
+  createdAt  DateTime     @default(now())
+  modifiedAt  DateTime     @updatedAt
+}
+
+enum Role {
+  admin
+  enseignant
+  etudiant
+}
+
+model Formation {
+  id         String   @id @default(cuid())
+  title      String
+  description String?
+  teacher    User     @relation(fields: [teacherId], references: [id])
+  teacherId  String
+  lecons     Lecons[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Lecons {
+  id          String     @id @default(cuid())
+  title       String
+  category    String
+  formation   Formation? @relation(fields: [formationId], references: [id])
+  formationId String?
+  sections    Section[]
+  quizzes     Quiz[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Section {
   id        String   @id @default(cuid())
-  firstName String
-  lastName  String
-  email     String   @unique
-  password  String
-  role      Boolean  // true = teacher, false = student
+  title     String
+  content   String
+  lecon     Lecons   @relation(fields: [leconId], references: [id])
+  leconId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Quiz {
+  id        String   @id @default(cuid())
+  title     String
+  lecon     Lecons   @relation(fields: [leconId], references: [id])
+  leconId   String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

@@ -7,7 +7,7 @@ Content-Type: application/json
   "lastName": "Student",
   "email": "alice@student.com",
   "password": "password123",
-  "role": false
+  "role": "etudiant"
 }
 
 ### Sign Up - Email already exists
@@ -19,7 +19,7 @@ Content-Type: application/json
   "lastName": "Student",
   "email": "alice@student.com",
   "password": "password123",
-  "role": false
+  "role": "etudiant"
 }
 
 ### Login - Successful
@@ -37,7 +37,7 @@ Content-Type: application/json
 
 {
   "email": "alice@student.com",
-  "password": "wrongpass"
+  "password": "motdepasseincorrect"
 }
 
 ### Login - Non-existent user
@@ -54,15 +54,13 @@ POST http://localhost:3000/auth/refresh
 Content-Type: application/json
 
 {
-  "token": "your-refresh-token-here"
+  "token": "votre-refresh-token-ici"
 }
-
 
 ### Logout
 POST http://localhost:3000/auth/logout
 Content-Type: application/json
 
 {
-  "token": "your-access-token-here"
+  "token": "votre-access-token-ici"
 }
-

@@ -1,6 +1,7 @@
 import request from 'supertest';
 import app from '../../src/app';
 import prisma from '../../src/prisma/client';
+import { Role } from '../../src/generated/prisma/client';
 
 // Données utilisateur pour les tests
 const testUser = {
@@ -8,35 +9,49 @@ const testUser = {
   lastName: 'Doe',
   email: 'test@example.com',
   password: 'Password123!',
-  role: false, // rôle étudiant
+  role: Role.etudiant, // rôle étudiant via l'enum Prisma
 };
 
 describe('Tests Auth Controller', () => {
+  beforeAll(async () => {
+    // Nettoyer les tables dépendantes avant les tests pour éviter les erreurs de FK
+    await prisma.section.deleteMany();
+    await prisma.lecons.deleteMany();
+    await prisma.formation.deleteMany();
+    await prisma.user.deleteMany({ where: { email: testUser.email } });
+  });
+
+  afterAll(async () => {
+    // Nettoyer les tables après les tests
+    await prisma.section.deleteMany();
+    await prisma.lecons.deleteMany();
+    await prisma.formation.deleteMany();
+    await prisma.user.deleteMany({ where: { email: testUser.email } });
+    await prisma.$disconnect();
+  });
+
   // Test pour vérifier que l'inscription fonctionne correctement
   it('Doit s\'inscrire correctement', async () => {
     const res = await request(app)
-      .post('/auth/signup')  // Appel à la route signup
-      .send(testUser);       // Envoi des données utilisateur
+      .post('/auth/signup')
+      .send(testUser);
     
-    // Vérifie que le statut HTTP est 201 (créé)
     expect(res.statusCode).toBe(201);
-    // Vérifie que l'email renvoyé correspond à l'email envoyé
     expect(res.body.user.email).toBe(testUser.email);
+    expect(res.body.user.role).toBe(testUser.role);
   });
 
   // Test pour vérifier qu'un email déjà utilisé renvoie une erreur
   it('Doit renvoyer 400 pour signup avec email existant', async () => {
-    // On tente de créer le même utilisateur à nouveau
     const res = await request(app)
       .post('/auth/signup')
       .send(testUser);
 
-    // Vérifie que le statut HTTP est 400 (mauvaise requête)
     expect(res.statusCode).toBe(400);
-    // Vérifie que le message d'erreur correspond à l'email déjà utilisé
-    expect(res.body.message).toBe('Email already used');
+    expect(res.body.message).toBe('Email déjà utilisé');
   });
 });
+
 
 
 
