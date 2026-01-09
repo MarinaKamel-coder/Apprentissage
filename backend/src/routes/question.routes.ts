@@ -9,6 +9,7 @@ import {
   createQuestion,
   updateQuestion,
   deleteQuestion,
+  getQuestionsByQuiz
 } from "../controllers/question.controller.js";
 
 const router = Router();
@@ -16,6 +17,7 @@ const router = Router();
 // Routes publiques
 router.get("/", getAllQuestions);       // Lire toutes les questions
 router.get("/:id", getQuestionById);    // Lire une question spécifique
+router.get("/quiz/:quizId", getQuestionsByQuiz);
 
 // Routes protégées → enseignants ou admin seulement
 router.post(
