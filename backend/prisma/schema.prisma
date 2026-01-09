@@ -24,6 +24,7 @@ model User {
   formations Formation[]
   cours      Cours[]     @relation("TeacherCours") // ajouté relation inverse
   lecons     Lecon[]     @relation("TeacherLecon") // ajouté relation inverse
+  quizzes    Quiz[] // un utilisateur peut avoir plusieurs quiz
 
   createdAt  DateTime @default(now())
   modifiedAt DateTime @updatedAt
@@ -100,6 +101,9 @@ model Quiz {
   id          String  @id @default(cuid())
   title       String
   description String?
+
+  teacherId String
+  teacher   User   @relation(fields: [teacherId], references: [id])
 
   lecon Lecon? @relation("LeconQuiz") // opposé pour Lecon.quiz
 

@@ -30,7 +30,7 @@ app.use('/users', authMiddleware, userRoutes);
 app.use('/formations', authMiddleware, formationRoutes);
 app.use('/lecons', authMiddleware, leconRoutes);
 app.use('/cours', authMiddleware, coursRoutes);
-app.use('/quiz', authMiddleware, quizRoutes);
+app.use("/quiz", quizRoutes);
 
 // =======================
 // Middleware pour gérer les routes non trouvées

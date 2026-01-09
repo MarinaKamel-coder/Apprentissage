@@ -15,6 +15,17 @@ Dans ce projet :
 * **Vitest** est utilisé pour les tests automatisés
 
 ---
+## Utilisation de Vitest (principe général)
+
+1. Écrire un fichier `*.test.ts`
+2. Importer la fonction ou l’endpoint à tester
+
+* Pour exécuter un fichier  :
+
+exemple: 
+```bash
+npx vitest run tests/auth/auth.signup.test.ts
+```
 
 ## Pourquoi Vitest ?
 
@@ -89,24 +100,6 @@ afterAll(async () => {
 
 > Les fichiers `.test.ts` peuvent exister même sans tests complets au début.
 > Ils servent de **repères pour le développement futur**.
-
----
-
-## Utilisation de Vitest (principe général)
-
-1. Écrire un fichier `*.test.ts`
-2. Importer la fonction ou l’endpoint à tester
-3. Lancer les tests avec :
-
-```bash
-npx vitest run
-```
-
-* Pour exécuter un seul fichier :
-
-```bash
-npx vitest run tests/auth/auth.signup.test.ts
-```
 
 ---
 

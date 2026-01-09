@@ -5,7 +5,6 @@ import { Role } from "../generated/prisma/client.js";
 
 import {
   getQuizById,
-  getAllQuizzes,
   createQuiz,
   updateQuiz,
   deleteQuiz,
@@ -14,7 +13,7 @@ import {
 const router = Router();
 
 // Routes publiques
-router.get("/", getAllQuizzes);       // Lire tous les quiz
+
 router.get("/:id", getQuizById);      // Lire un quiz spécifique
 
 // Routes protégées → enseignants ou admin seulement

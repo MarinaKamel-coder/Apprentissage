@@ -6,24 +6,43 @@ export async function createQuiz(req: Request, res: Response) {
   const { title, description, leconId } = req.body;
 
   if (!req.user) return res.status(401).json({ message: "Non authentifié." });
+
   if (!["admin", "enseignant"].includes(req.user.role))
     return res.status(403).json({ message: "Accès refusé — rôle non autorisé." });
-  if (!title || typeof title !== "string") return res.status(400).json({ message: "Le titre est requis." });
-  if (!leconId || typeof leconId !== "string") return res.status(400).json({ message: "Leçon requise." });
+  
+  if (!title || typeof title !== "string")
+    return res.status(400).json({ message: "Le titre est requis." });
+  if (!leconId || typeof leconId !== "string")
+    return res.status(400).json({ message: "Leçon requise." });
 
   try {
+    // Vérifie qu'un quiz n'existe pas déjà pour cette leçon
+    const existingQuiz = await prisma.quiz.findFirst({
+      where: { lecon: { id: leconId } },
+    });
+
+    if (existingQuiz)
+      return res.status(400).json({
+        message: "Un quiz existe déjà pour cette leçon.",
+      });
+
     const quiz = await prisma.quiz.create({
       data: {
         title,
         description: description ?? null,
-        lecon: { connect: { id: leconId } }, // associe quiz à la leçon
+        teacher: { connect: { id: req.user.id } },
+        lecon: { connect: { id: leconId } },
       },
+      include: { lecon: true, questions: true, teacher: true },
     });
 
-    res.status(201).json({ quiz, message: "Quiz créé avec succès." });
+    return res.status(201).json({ quiz, message: "Quiz créé avec succès." });
   } catch (error: any) {
     console.error(error);
-    res.status(500).json({ message: "Erreur lors de la création du quiz.", details: error.message });
+    return res.status(500).json({
+      message: "Erreur lors de la création du quiz.",
+      details: error.message,
+    });
   }
 }
 
@@ -35,29 +54,15 @@ export async function getQuizById(req: Request, res: Response) {
   try {
     const quiz = await prisma.quiz.findUnique({
       where: { id },
-      include: { lecon: true, questions: true },
+      include: { lecon: true, questions: true, teacher: true },
     });
 
     if (!quiz) return res.status(404).json({ message: "Quiz introuvable." });
 
-    res.status(200).json(quiz);
+    return res.status(200).json(quiz);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Erreur serveur." });
-  }
-}
-
-// Lire tous les quiz
-export async function getAllQuizzes(req: Request, res: Response) {
-  try {
-    const quizzes = await prisma.quiz.findMany({
-      include: { lecon: true, questions: true },
-    });
-
-    res.status(200).json(quizzes);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Erreur serveur." });
+    return res.status(500).json({ message: "Erreur serveur." });
   }
 }
 
@@ -72,32 +77,33 @@ export async function updateQuiz(req: Request, res: Response) {
     return res.status(403).json({ message: "Accès refusé — rôle non autorisé." });
 
   try {
-    const quizExist = await prisma.quiz.findUnique({
+    const quiz = await prisma.quiz.findUnique({
       where: { id },
       include: { lecon: true },
     });
 
-    if (!quizExist) return res.status(404).json({ message: "Quiz introuvable." });
+    if (!quiz) return res.status(404).json({ message: "Quiz introuvable." });
 
-    // Vérifie que l'enseignant est le créateur de la leçon associée
     if (req.user.role === "enseignant") {
-        if (!quizExist.lecon) return res.status(400).json({ message: "Quiz non attaché à une leçon." });
-        if (quizExist.lecon.teacherId !== req.user.id)
-            return res.status(403).json({ message: "Accès refusé — vous n’êtes pas le créateur de ce quiz." });
+      if (!quiz.lecon)
+        return res.status(400).json({ message: "Quiz non attaché à une leçon." });
+      if (quiz.lecon.teacherId !== req.user.id)
+        return res.status(403).json({ message: "Accès refusé — vous n’êtes pas le créateur." });
     }
 
-    const quiz = await prisma.quiz.update({
+    const updatedQuiz = await prisma.quiz.update({
       where: { id },
       data: {
-        title,
-        description,
+        title: title ?? quiz.title,
+        description: description ?? quiz.description,
       },
+      include: { lecon: true, questions: true, teacher: true },
     });
 
-    res.status(200).json({ quiz, message: "Quiz mis à jour avec succès." });
+    return res.status(200).json({ quiz: updatedQuiz, message: "Quiz mis à jour avec succès." });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Erreur lors de la mise à jour du quiz." });
+    return res.status(500).json({ message: "Erreur lors de la mise à jour." });
   }
 }
 
@@ -111,24 +117,24 @@ export async function deleteQuiz(req: Request, res: Response) {
     return res.status(403).json({ message: "Accès refusé — rôle non autorisé." });
 
   try {
-    const quizExist = await prisma.quiz.findUnique({
+    const quiz = await prisma.quiz.findUnique({
       where: { id },
       include: { lecon: true },
     });
 
-    if (!quizExist) return res.status(404).json({ message: "Quiz introuvable." });
+    if (!quiz) return res.status(404).json({ message: "Quiz introuvable." });
 
     if (req.user.role === "enseignant") {
-      if (!quizExist.lecon)
+      if (!quiz.lecon)
         return res.status(400).json({ message: "Quiz non attaché à une leçon." });
-      if (quizExist.lecon.teacherId !== req.user.id)
-        return res.status(403).json({ message: "Accès refusé — vous n’êtes pas le créateur de ce quiz." });
+      if (quiz.lecon.teacherId !== req.user.id)
+        return res.status(403).json({ message: "Accès refusé — vous n’êtes pas le créateur." });
     }
 
     await prisma.quiz.delete({ where: { id } });
-    res.status(200).json({ message: "Quiz supprimé avec succès." });
+    return res.status(200).json({ message: "Quiz supprimé avec succès." });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Erreur lors de la suppression du quiz." });
+    return res.status(500).json({ message: "Erreur lors de la suppression." });
   }
 }
