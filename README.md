@@ -119,9 +119,12 @@ frontend
 - Inscription (Sign up)  
 - Connexion (Sign in)
 
-## TO-DO Sprint 2/3/4 :
+## TO-DO Sprint 2/3/4/5 :
 - Autorisations => Admin : CRUD *, Teacher : CRUD son contenu, Student : restricted 
 - Page d'index => Tendances, Student/Teacher : login/Signup, Commentaires positifs
+
+
+
 
 
 

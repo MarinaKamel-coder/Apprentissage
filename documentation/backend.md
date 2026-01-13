@@ -1,5 +1,5 @@
-## Sprint 1 :
-# Authentification :1
+# Sprint 1 - 2:
+### Authentification :
 * fichier `controllers/auth.controller.ts` :
 
 Ce fichier contient la logique principale liée à l’authentification des utilisateurs.
@@ -31,17 +31,18 @@ Ce fichier contient les fonctions utilitaires liées à la sécurité des mots d
  Le hash est stocké dans la base de données à la place du mot de passe en clair.
  Le paramètre saltRounds définit la complexité du hash (plus grand = plus sûr mais plus lent).
  
- @param password - mot de passe en clair fourni par l'utilisateur
- @returns Promise<string> - le mot de passe hashé
+ ```@param password - mot de passe en clair fourni par l'utilisateur```
+ ```@returns Promise<string> - le mot de passe hashé```
 ---
     * comparePassword
 ---
  Fonction pour comparer un mot de passe fourni par l'utilisateur avec le hash stocké.
  Retourne true si le mot de passe correspond, false sinon.
- 
+ ```
  @param password - mot de passe en clair fourni par l'utilisateur
  @param hash - hash stocké dans la base de données
  @returns Promise<boolean> - true si correspondance, false sinon
+ ```
 ---
 
 * fichier `backend\src\utils\jwt.ts` :
@@ -60,8 +61,8 @@ Ce fichier contient les fonctions utililitaires repsonsables de la gestion des t
 - Sécurisation des routes via middleware
 - Gestion des autorisations CRUD 
 
-## Sprint 3 :
-# Users & Authorization : 1
+# Sprint 3 :
+### Users & Authorization : 1
 * fichier `controllers/users.controller.ts` :
 
 Ce fichier contient la logique liée à la gestion des utilisateurs et à leur **autorisation** dans l’application.
@@ -109,4 +110,126 @@ Ce fichier définit les routes utilisateurs sécurisées :
 - Passage à un **système de permissions CRUD** par entité (ex. `lecons:create`, `section:update`)  
 - Séparation claire des rôles et permissions : `admin`, `enseignant`, `etudiant`  
 - Gestion des autorisations fines pour chaque route / action  
-- Intégration d’un tableau de **règles ACL** pour faciliter la maintenance des permissions
+
+# Sprint 4–5 :
+### Content Management & Full CRUD Architecture
+
+#### fichiers `controllers/*.controller.ts`
+
+Durant les sprints 4 et 5, le backend a été étendu pour gérer **l’ensemble du contenu pédagogique** via une architecture CRUD complète et cohérente.
+
+Les contrôleurs ont été **séparés par domaine** afin de respecter une structure claire, modulaire et maintenable.
+
+Contrôleurs implémentés :
+- `cours.controller.ts`
+- `formation.controller.ts`
+- `lecon.controller.ts`
+- `quiz.controller.ts`
+- `question.controller.ts`
+- `user.controller.ts`
+
+---
+
+### Gestion des formations (`formation.controller.ts`)
+Fonctionnalités implémentées :
+- Création d’une formation
+- Lecture de toutes les formations et par ID
+- Mise à jour d’une formation
+- Suppression d’une formation
+- Vérification des permissions (enseignant / admin)
+
+---
+
+### Gestion des cours (`cours.controller.ts`)
+Fonctionnalités implémentées :
+- Création d’un cours lié à une formation
+- Lecture de tous les cours et par ID
+- Mise à jour d’un cours
+- Suppression d’un cours
+- Vérification de l’existence de la formation parente
+
+> **Note**  
+> Un cours ne peut exister que s’il est rattaché à une formation valide.
+
+---
+
+### Gestion des leçons (`lecon.controller.ts`)
+Fonctionnalités implémentées :
+- Création d’une leçon liée à un cours
+- Lecture de toutes les leçons et par ID
+- Mise à jour d’une leçon
+- Suppression d’une leçon
+- Vérification de la hiérarchie **Formation → Cours → Leçon**
+
+---
+
+### Gestion des quizzes (`quiz.controller.ts`)
+Fonctionnalités implémentées :
+- Création d’un quiz lié à une leçon
+- Lecture d’un quiz par ID
+- Mise à jour d’un quiz par le propriétaire ou un admin
+- Suppression d’un quiz par le propriétaire ou un admin
+- Vérification que seul l’enseignant créateur peut modifier le quiz
+
+---
+
+### Gestion des questions (`question.controller.ts`)
+Fonctionnalités implémentées :
+- Création de questions liées à un quiz
+- Lecture de toutes les questions
+- Lecture d’une question par ID
+- Lecture des questions d’un quiz
+- Mise à jour d’une question
+- Suppression d’une question
+- Vérification des permissions enseignant / admin
+
+---
+
+### Gestion des utilisateurs (`user.controller.ts`)
+Fonctionnalités implémentées :
+- Lecture de la liste des utilisateurs
+- Lecture d’un utilisateur par ID
+- Mise à jour du rôle d’un utilisateur
+- Suppression d’un utilisateur
+- Sécurisation des routes via rôles (`admin`, `enseignant`, `etudiant`)
+
+---
+
+### Structure hiérarchique du contenu
+Le système respecte strictement la hiérarchie suivante :
+```
+Formation
+└── Cours
+└── Leçon
+└── Quiz
+└── Question
+```
+
+Chaque niveau vérifie l’existence du niveau parent avant toute création ou modification.
+
+---
+
+### Sécurité & autorisation
+- Utilisation du middleware `authMiddleware`
+- Gestion des permissions via `requireRole`
+- Protection des routes sensibles (création, mise à jour, suppression)
+- Vérification de la propriété des ressources (quiz et questions)
+
+---
+
+### Mise à jour de la base de données
+- Modèles Prisma mis à jour pour refléter la hiérarchie complète
+- Relations et clés étrangères vérifiées
+- Contraintes d’intégrité respectées
+- Migrations testées et validées
+
+---
+
+### Tests automatisés
+- Tests unitaires (Vitest) et d’intégration pour **tous les CRUD**
+- Vérification des rôles et permissions
+- Vérification de la cohérence des relations
+- Nettoyage contrôlé de la base de données après tests
+
+> **Note**  
+> Tous les tests passent avec succès , confirmant la stabilité du backend avec l’architecture mise en place.
