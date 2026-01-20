@@ -20,7 +20,6 @@ export function SignUpForm({ userType, onSwitch, onSuccess }: Props) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (password !== confirmPassword) {
       setError('Les mots de passe ne correspondent pas');
       return;
@@ -75,7 +74,7 @@ export function SignUpForm({ userType, onSwitch, onSuccess }: Props) {
       </div>
 
       <button type="submit">S'inscrire</button>
-      <p>Déjà un compte ? <span onClick={onSwitch}>Se connecter</span></p>
+      <p className= "finForm">Déjà un compte ? <span className='echangeCompte' onClick={onSwitch}>Se connecter</span></p>
     </form>
   );
 }
