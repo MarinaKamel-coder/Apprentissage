@@ -4,7 +4,6 @@ import { signIn } from '../services/api';
 import type { User } from '../types/user';
 import { Role } from '../types/role'; 
 
-
 interface Props {
   userType: 'student' | 'teacher';
   onSwitch: () => void;
@@ -15,42 +14,76 @@ export function SignInForm({ userType, onSwitch, onSuccess }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
+
     try {
+      // 1. Appel de la fonction signIn du service API.
+      // Cette fonction stocke déjà l'objet complet {user, token} dans le localStorage.
       const user = await signIn({ email, password });
+
+      // 2. Détermination du rôle attendu selon l'onglet sélectionné (Étudiant ou Enseignant).
       const expectedRole = userType === 'student' ? Role.ETUDIANT : Role.ENSEIGNANT;
-      // Vérifier si le rôle retourné par l'API correspond
+
+      // 3. Vérification de la cohérence du rôle retourné par la base de données.
       if (user.role !== expectedRole) {
         setError(`Accès refusé. Ce compte appartient à un ${user.role}.`);
+        setLoading(false);
         return; 
       }
-      localStorage.setItem('user', JSON.stringify(user));
+
+      // 4. Succès : On déclenche la suite (redirection vers le dashboard).
       onSuccess(user);
-    } catch {
-      setError('Email ou mot de passe incorrect');
+    } catch (err: any) {
+      setError(err.message || 'Email ou mot de passe incorrect');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <form className="auth-form" onSubmit={handleSubmit}>
-      <h2>Connexion</h2>
-      {error && <div className="error">{error}</div>}
+      <h2 className={`titleName ${userType === 'student' ? 'student-text' : 'teacher-text'}`}>
+        Connexion {userType === 'teacher' ? 'Enseignant' : 'Étudiant'}
+      </h2>
+      
+      {error && <div className="error" ></div>}
 
       <div className="input-group">
-        <Mail />
-        <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
+        <Mail size={20} />
+        <input 
+          type="email" 
+          placeholder="Email" 
+          value={email} 
+          onChange={e => setEmail(e.target.value)} 
+          required 
+          disabled={loading}
+        />
       </div>
 
       <div className="input-group">
-        <Lock />
-        <input type="password" placeholder="Mot de passe" value={password} onChange={e => setPassword(e.target.value)} required />
+        <Lock size={20} />
+        <input 
+          type="password" 
+          placeholder="Mot de passe" 
+          value={password} 
+          onChange={e => setPassword(e.target.value)} 
+          required 
+          disabled={loading}
+        />
       </div>
 
-      <button type="submit">Se connecter</button>
-      <p>Pas encore de compte ? <span onClick={onSwitch}>Créer un compte</span></p>
+      <button type="submit" disabled={loading}>
+        {loading ? 'Connexion...' : 'Se connecter'}
+      </button>
+
+      <p className= "finForm">
+        Pas encore de compte ? <span className='echangeCompte' onClick={onSwitch} >Créer un compte</span>
+      </p>
     </form>
   );
 }

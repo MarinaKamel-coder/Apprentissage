@@ -6,6 +6,7 @@ import testRoutes from './routes/test.routes';
 import formationRoutes from './routes/formation.routes.js';
 import leconRoutes from './routes/lecon.routes.js';
 import coursRoutes from './routes/cours.routes.js';
+import categorieRoutes from "./routes/categorie.routes.js";
 import quizRoutes from './routes/quiz.routes.js';
 import { authMiddleware } from './middlewares/auth.middleware.js';
 import questionRoutes from './routes/question.routes';
@@ -31,6 +32,7 @@ app.use('/users', authMiddleware, userRoutes);
 app.use('/formations', authMiddleware, formationRoutes);
 app.use('/lecons', authMiddleware, leconRoutes);
 app.use('/cours', authMiddleware, coursRoutes);
+app.use("/categories", authMiddleware, categorieRoutes);
 app.use("/quiz", quizRoutes);
 app.use('/questions', questionRoutes);
 

@@ -4,9 +4,12 @@ import type { Cours } from "./cours";
 export interface Formation {
     id: string;
     title: string;
-    description: string;
-    categoryId: Categorie['id'];
-    cours: Cours['id'];
+    description: string | null;
+    // Prisma utilise ce nom pour la relation Many-to-Many
+    inheritedCategories: Categorie[]; 
+    // Le backend renvoie les objets cours complets (pas juste l'ID)
+    cours: Cours[]; 
+    teacherId: string;
     createdAt: string;
     modifiedAt: string;
 }
