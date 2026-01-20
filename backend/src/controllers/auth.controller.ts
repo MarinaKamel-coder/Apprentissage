@@ -70,6 +70,7 @@ export const login = async (req: Request<{}, {}, LoginRequest>, res: Response) =
     return res.status(200).json({
       user: {
         id: user.id,
+        firstName: user.firstName,
         email: user.email,
         role: user.role,
       },
