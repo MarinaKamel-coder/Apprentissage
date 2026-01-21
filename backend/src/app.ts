@@ -30,10 +30,13 @@ app.use('/test', testRoutes);
 // Routes protégées → JWT requis
 // =======================
 app.use('/users', authMiddleware, userRoutes);
-app.use('/formations', authMiddleware, formationRoutes);
-app.use('/lecons', authMiddleware, leconRoutes);
-app.use('/cours', authMiddleware, coursRoutes);
-app.use("/categories", authMiddleware, categorieRoutes);
+app.use('/formations', formationRoutes);
+
+app.use('/lecons', leconRoutes);
+app.use('/cours', coursRoutes);
+app.use("/categories", categorieRoutes);
+
+// Quiz, questions, reponses
 app.use("/quiz", quizRoutes);
 app.use('/questions', questionRoutes);
 app.use('/reponses', reponseRoutes);

@@ -16,7 +16,7 @@ export async function createCours(req: Request, res: Response) {
   }
 
   try {
-    const cours = await prisma.cour.create({
+    const cours = await prisma.cours.create({
       data: {
         title,
         description,
