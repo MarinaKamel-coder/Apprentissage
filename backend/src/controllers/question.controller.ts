@@ -55,8 +55,9 @@ export async function createQuestion(req: Request, res: Response) {
 
 //Lire les questions pas quiz
 export async function getQuestionsByQuiz(req: Request, res: Response) {
-
+  
   const { quizId } = req.params;
+
   if (!quizId)
     return res.status(400).json({ message: "quizId requis." });
 
