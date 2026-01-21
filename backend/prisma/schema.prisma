@@ -112,13 +112,20 @@ model Quiz {
   createdAt  DateTime @default(now())
   modifiedAt DateTime @updatedAt
 }
-
 model Question {
-  id      String   @id @default(cuid())
+  id      String    @id @default(cuid())
   text    String
-  options String[]
-  answer  String
+  options Reponse[]
 
   quizId String
   quiz   Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+}
+
+model Reponse {
+  id           String  @id @default(cuid())
+  text         String
+  bonneReponse Boolean
+
+  question   Question @relation(fields: [questionID], references: [id], onDelete: Cascade)
+  questionID String
 }
