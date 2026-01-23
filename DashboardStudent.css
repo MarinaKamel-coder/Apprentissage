@@ -1,0 +1,141 @@
+/* Dashboard.css */
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+}
+
+/* THEMES */
+:root {
+  --bg-main: #f9fafb;
+  --bg-nav: white;
+  --border-nav: #e5e7eb;
+  --text-main: #111827;
+  --card-bg: white;
+  --card-shadow: rgba(0,0,0,0.1);
+}
+
+[data-theme="dark"] {
+  --bg-main: #111827;
+  --bg-nav: #1f2937;
+  --border-nav: #374151;
+  --text-main: white;
+  --card-bg: #1f2937;
+  --card-shadow: rgba(0,0,0,0.3);
+}
+
+/* CONTAINER */
+.dashboard-container {
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--bg-main);
+  box-sizing: border-box;
+  transition: background-color 0.3s ease;
+}
+
+/* HEADER */
+.dashboard-header {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  box-shadow: 0 2px 8px var(--card-shadow);
+  padding: 0.75rem 1rem;
+  color: white;
+}
+
+.dashboard-header h1 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+/* NAVIGATION */
+.dashboard-nav {
+  background: var(--bg-nav);
+  border-bottom: 1px solid var(--border-nav);
+  padding: 0 1rem;
+  display: flex;
+  justify-content: center;
+}
+.dashboard-nav button {
+  padding: 1rem 0.5rem;
+  background: none;
+  border: none;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text-main);
+  border-bottom: 2px solid transparent;
+}
+.dashboard-nav button.active {
+  border-bottom: 2px solid #059669;
+}
+
+/* MAIN CONTENT */
+.dashboard-main {
+  padding: 2rem 1rem;
+  display: flex;
+  gap: 1rem;
+}
+
+/* CARDS */
+.card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 1px 3px var(--card-shadow);
+  color: var(--text-main);
+}
+
+/* BUTTONS */
+.btn {
+  padding: 0.6rem 1rem;
+  background: #059669;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.btn:hover {
+  background: #047857;
+}
+
+/* INPUTS */
+.input-search,
+.select-cat {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-nav);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* GRID SUGGESTIONS */
+.suggestions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+/* CUSTOM SCROLLBAR */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e5e7eb;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #059669;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #047857;
+}
