@@ -4,6 +4,12 @@ Plateforme Web Étudiant / Enseignant (ApprentiSsage)
 ## Slogan
 Votre apprentissage nous tient à cœur
 
+### démarrage de l'app :
+lancez le serveur frontend/backend dans  deux terminaux au même temps, utilise la commande :
+```powershell
+npm run dev
+```
+
 ---
 
 ## Fonctions de Base
@@ -119,14 +125,10 @@ frontend
 - Inscription (Sign up)  
 - Connexion (Sign in)
 
-## TO-DO Sprint 2/3/4/5 :
+## TO-DO Sprint 2 :
 - Autorisations => Admin : CRUD *, Teacher : CRUD son contenu, Student : restricted 
 - Page d'index => Tendances, Student/Teacher : login/Signup, Commentaires positifs
 
-
-
-
-
-
-
-
+## TO-DO Sprint 3 :
+- Tendances DB/CRUD/PERMISSIONS
+- Dashboard Frontend

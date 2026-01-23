@@ -3,15 +3,19 @@ import prisma from "../prisma/client.js";
 
 // Créer une question → admin ou enseignant
 export async function createQuestion(req: Request, res: Response) {
-  const { text, options, answer, quizId } = req.body;
+  const { text, responses, quizId } = req.body;
+  // responses = [{ text: "...", bonneReponse: true/false }, ...]
 
   if (!req.user) return res.status(401).json({ message: "Non authentifié." });
   if (!["admin", "enseignant"].includes(req.user.role))
     return res.status(403).json({ message: "Accès refusé — rôle non autorisé." });
-  if (!text || !Array.isArray(options) || !answer || !quizId)
-    return res.status(400).json({ message: "Tous les champs sont requis." });
-  if (!options.includes(answer))
-    return res.status(400).json({ message: "La réponse doit être dans les options." });
+
+  if (!text || !Array.isArray(responses) || responses.length < 2 || !quizId)
+    return res.status(400).json({ message: "Champs invalides ou manquants." });
+
+  const correctCount = responses.filter(r => r.bonneReponse === true).length;
+  if (correctCount !== 1)
+    return res.status(400).json({ message: "Il doit y avoir exactement une bonne réponse." });
 
   try {
     const quizExist = await prisma.quiz.findUnique({
@@ -28,7 +32,17 @@ export async function createQuestion(req: Request, res: Response) {
     }
 
     const question = await prisma.question.create({
-      data: { text, options, answer, quizId },
+      data: {
+        text,
+        quizId,
+        options: {
+          create: responses.map((r: any) => ({
+            text: r.text,
+            bonneReponse: r.bonneReponse,
+          })),
+        },
+      },
+      include: { options: true },
     });
 
     res.status(201).json({ question, message: "Question créée avec succès." });
@@ -38,28 +52,49 @@ export async function createQuestion(req: Request, res: Response) {
   }
 }
 
+
+//Lire les questions pas quiz
+export async function getQuestionsByQuiz(req: Request, res: Response) {
+  
+  const { quizId } = req.params;
+
+  if (!quizId)
+    return res.status(400).json({ message: "quizId requis." });
+
+  try {
+    const questions = await prisma.question.findMany({
+      where: { quizId: req.params.quizId as string },
+      include: { options: true, quiz: true },
+    });
+    res.status(200).json(questions);
+
+  }catch(error){
+    console.error(error);
+    res.status(500).json({ message: "Erreur serveur." });
+  }
+}
+
 // Lire toutes les questions
 export async function getAllQuestions(req: Request, res: Response) {
   try {
     const questions = await prisma.question.findMany({
-      include: { quiz: true }, // inclut le quiz associé si nécessaire
+      include: { options: true, quiz: true },
     });
     res.status(200).json(questions);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Erreur serveur lors de la récupération des questions." });
+    res.status(500).json({ message: "Erreur serveur." });
   }
 }
 
 // Lire une question par ID
 export async function getQuestionById(req: Request, res: Response) {
   const { id } = req.params;
-  if (!id) return res.status(400).json({ message: "ID requis." });
 
   try {
     const question = await prisma.question.findUnique({
-      where: { id },
-      include: { quiz: true },
+      where: { id : id as string },
+      include: { options: true, quiz: true },
     });
 
     if (!question) return res.status(404).json({ message: "Question introuvable." });
@@ -71,41 +106,25 @@ export async function getQuestionById(req: Request, res: Response) {
   }
 }
 
-// Lire toutes les questions d’un quiz
-export async function getQuestionsByQuiz(req: Request, res: Response) {
-  const { quizId } = req.params;
-  if (!quizId) return res.status(400).json({ message: "Quiz ID requis." });
-
-  try {
-    const questions = await prisma.question.findMany({
-      where: { quizId },
-      include: { quiz: true },
-    });
-
-    res.status(200).json(questions);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Erreur serveur." });
-  }
-}
-
-// Mettre à jour une question → admin ou enseignant
+// Mettre à jour une question + réponses
 export async function updateQuestion(req: Request, res: Response) {
   const { id } = req.params;
-  const { text, options, answer } = req.body;
+  const { text, responses } = req.body;
 
-  if (!id) return res.status(400).json({ message: "ID requis." });
   if (!req.user) return res.status(401).json({ message: "Non authentifié." });
   if (!["admin", "enseignant"].includes(req.user.role))
-    return res.status(403).json({ message: "Accès refusé — rôle non autorisé." });
-  if (!text || !Array.isArray(options) || !answer)
-    return res.status(400).json({ message: "Tous les champs sont requis." });
-  if (!options.includes(answer))
-    return res.status(400).json({ message: "La réponse doit être dans les options." });
+    return res.status(403).json({ message: "Accès refusé." });
+
+  if (!text || !Array.isArray(responses))
+    return res.status(400).json({ message: "Données invalides." });
+
+  const correctCount = responses.filter(r => r.bonneReponse === true).length;
+  if (correctCount !== 1)
+    return res.status(400).json({ message: "Il doit y avoir exactement une bonne réponse." });
 
   try {
     const questionExist = await prisma.question.findUnique({
-      where: { id },
+      where: { id : id as string },
       include: { quiz: { include: { lecon: true } } },
     });
 
@@ -118,30 +137,42 @@ export async function updateQuestion(req: Request, res: Response) {
         return res.status(403).json({ message: "Accès refusé — vous n’êtes pas le créateur du quiz." });
     }
 
+    // Supprimer anciennes réponses
+    await prisma.reponse.deleteMany({ where: { questionID: id as string } });
+
+    // Mettre à jour question + recréer réponses
     const question = await prisma.question.update({
-      where: { id },
-      data: { text, options, answer },
+      where: { id : id as string },
+      data: {
+        text,
+        options: {
+          create: responses.map((r: any) => ({
+            text: r.text,
+            bonneReponse: r.bonneReponse,
+          })),
+        },
+      },
+      include: { options: true },
     });
 
     res.status(200).json({ question, message: "Question mise à jour avec succès." });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Erreur lors de la mise à jour de la question." });
+    res.status(500).json({ message: "Erreur lors de la mise à jour." });
   }
 }
 
-// Supprimer une question → admin ou enseignant
+// Supprimer une question
 export async function deleteQuestion(req: Request, res: Response) {
   const { id } = req.params;
 
-  if (!id) return res.status(400).json({ message: "ID requis." });
   if (!req.user) return res.status(401).json({ message: "Non authentifié." });
   if (!["admin", "enseignant"].includes(req.user.role))
-    return res.status(403).json({ message: "Accès refusé — rôle non autorisé." });
+    return res.status(403).json({ message: "Accès refusé." });
 
   try {
     const questionExist = await prisma.question.findUnique({
-      where: { id },
+      where: { id : id as string },
       include: { quiz: { include: { lecon: true } } },
     });
 
@@ -154,10 +185,10 @@ export async function deleteQuestion(req: Request, res: Response) {
         return res.status(403).json({ message: "Accès refusé — vous n’êtes pas le créateur du quiz." });
     }
 
-    await prisma.question.delete({ where: { id } });
+    await prisma.question.delete({ where: { id : id as string } });
     res.status(200).json({ message: "Question supprimée avec succès." });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Erreur lors de la suppression de la question." });
+    res.status(500).json({ message: "Erreur serveur." });
   }
 }

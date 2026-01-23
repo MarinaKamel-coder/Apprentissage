@@ -7,7 +7,6 @@ import { Role } from '../../src/generated/prisma/client';
 describe('Tests Questions', () => {
   const timestamp = Date.now();
   const teacherEmail = `teacher+${timestamp}@example.com`;
-  const studentEmail = `student+${timestamp}@example.com`;
   const password = 'test123';
 
   let teacherId: string;
@@ -20,20 +19,18 @@ describe('Tests Questions', () => {
   beforeAll(async () => {
     const hashed = await hashPassword(password);
 
-    // Nettoyage avant test
+    await prisma.reponse.deleteMany({});
     await prisma.question.deleteMany({});
     await prisma.quiz.deleteMany({});
     await prisma.lecon.deleteMany({});
     await prisma.cours.deleteMany({});
-    await prisma.user.deleteMany({ where: { email: { in: [teacherEmail, studentEmail] } } });
+    await prisma.user.deleteMany({ where: { email: teacherEmail } });
 
-    // Création enseignant
     const teacher = await prisma.user.create({
       data: { firstName: 'Prof', lastName: 'Test', email: teacherEmail, password: hashed, role: Role.enseignant },
     });
     teacherId = teacher.id;
 
-    // Création catégorie → cours → leçon → quiz
     const categorie = await prisma.categorie.create({ data: { name: `Cat ${timestamp}` } });
     const cours = await prisma.cours.create({
       data: { title: 'Cours Test', description: 'Desc', categorieId: categorie.id, teacherId },
@@ -46,28 +43,36 @@ describe('Tests Questions', () => {
     leconId = lecon.id;
 
     const quiz = await prisma.quiz.create({
-      data: { title: 'Quiz Test', description: 'Desc', teacher: { connect: { id: teacherId } }, lecon: { connect: { id: leconId } } },
+      data: {
+        title: 'Quiz Test',
+        description: 'Desc',
+        teacher: { connect: { id: teacherId } },
+        lecon: { connect: { id: leconId } },
+      },
     });
     quizId = quiz.id;
 
-    // Login → token
     const teacherRes = await request(app).post('/auth/login').send({ email: teacherEmail, password });
     teacherToken = teacherRes.body.token;
   });
 
-  it('Doit créer une question', async () => {
+  it('Doit créer une question avec réponses', async () => {
     const res = await request(app)
       .post('/questions')
       .set('Authorization', `Bearer ${teacherToken}`)
       .send({
         text: 'Quelle est la capitale de la France ?',
-        options: ['Paris', 'Lyon', 'Marseille'],
-        answer: 'Paris',
         quizId,
+        responses: [
+          { text: 'Paris', bonneReponse: true },
+          { text: 'Lyon', bonneReponse: false },
+          { text: 'Marseille', bonneReponse: false },
+        ],
       });
 
     expect(res.statusCode).toBe(201);
     expect(res.body.question.text).toBe('Quelle est la capitale de la France ?');
+    expect(res.body.question.options.length).toBe(3);
     questionId = res.body.question.id;
   });
 
@@ -81,6 +86,7 @@ describe('Tests Questions', () => {
     const res = await request(app).get(`/questions/${questionId}`);
     expect(res.statusCode).toBe(200);
     expect(res.body.id).toBe(questionId);
+    expect(res.body.options.some((o: any) => o.bonneReponse === true)).toBe(true);
   });
 
   it('Doit lire toutes les questions d’un quiz', async () => {
@@ -89,18 +95,22 @@ describe('Tests Questions', () => {
     expect(res.body.some((q: any) => q.id === questionId)).toBe(true);
   });
 
-  it('Doit mettre à jour la question', async () => {
+  it('Doit mettre à jour la question + réponses', async () => {
     const res = await request(app)
       .put(`/questions/${questionId}`)
       .set('Authorization', `Bearer ${teacherToken}`)
       .send({
         text: 'Quelle est la capitale de l’Allemagne ?',
-        options: ['Berlin', 'Munich', 'Hambourg'],
-        answer: 'Berlin',
+        responses: [
+          { text: 'Berlin', bonneReponse: true },
+          { text: 'Munich', bonneReponse: false },
+          { text: 'Hambourg', bonneReponse: false },
+        ],
       });
 
     expect(res.statusCode).toBe(200);
     expect(res.body.question.text).toBe('Quelle est la capitale de l’Allemagne ?');
+    expect(res.body.question.options.find((o: any) => o.bonneReponse).text).toBe('Berlin');
   });
 
   it('Doit supprimer la question', async () => {
@@ -111,4 +121,3 @@ describe('Tests Questions', () => {
     expect(res.statusCode).toBe(200);
   });
 });
-

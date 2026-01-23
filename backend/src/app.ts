@@ -10,6 +10,7 @@ import categorieRoutes from "./routes/categorie.routes.js";
 import quizRoutes from './routes/quiz.routes.js';
 import { authMiddleware } from './middlewares/auth.middleware.js';
 import questionRoutes from './routes/question.routes';
+import reponseRoutes from './routes/reponse.routes';
 
 const app = express();
 
@@ -29,12 +30,16 @@ app.use('/test', testRoutes);
 // Routes protégées → JWT requis
 // =======================
 app.use('/users', authMiddleware, userRoutes);
-app.use('/formations', authMiddleware, formationRoutes);
-app.use('/lecons', authMiddleware, leconRoutes);
-app.use('/cours', authMiddleware, coursRoutes);
-app.use("/categories", authMiddleware, categorieRoutes);
+app.use('/formations', formationRoutes);
+
+app.use('/lecons', leconRoutes);
+app.use('/cours', coursRoutes);
+app.use("/categories", categorieRoutes);
+
+// Quiz, questions, reponses
 app.use("/quiz", quizRoutes);
 app.use('/questions', questionRoutes);
+app.use('/reponses', reponseRoutes);
 
 // =======================
 // Middleware pour gérer les routes non trouvées

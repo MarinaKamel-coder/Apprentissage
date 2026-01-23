@@ -3,13 +3,15 @@ import prisma from "../prisma/client.js";
 
 // Créer une leçon → admin ou enseignant
 export async function createLecon(req: Request, res: Response) {
-  const { title, description, body, coursId, quizId } = req.body;
+  const { title, description, body, videoUrl, coursId, quizId } = req.body;
 
   if (!req.user) return res.status(401).json({ message: "Non authentifié." });
   if (!["admin", "enseignant"].includes(req.user.role))
     return res.status(403).json({ message: "Accès refusé — rôle non autorisé." });
-  if (!title || typeof title !== "string") return res.status(400).json({ message: "Le titre est requis." });
-  if (!coursId || typeof coursId !== "string") return res.status(400).json({ message: "Cours requis." });
+  if (!title || typeof title !== "string")
+    return res.status(400).json({ message: "Le titre est requis." });
+  if (!coursId || typeof coursId !== "string")
+    return res.status(400).json({ message: "Cours requis." });
 
   try {
     const lecon = await prisma.lecon.create({
@@ -17,9 +19,10 @@ export async function createLecon(req: Request, res: Response) {
         title,
         description: description ?? null,
         body: body ?? null,
+        videoUrl: videoUrl ?? null,
         teacherId: req.user.id,
         coursId,
-        quizId: quizId ?? null, // optionnel
+        quizId: quizId ?? null,
       },
     });
 
@@ -67,7 +70,7 @@ export async function getAllLecons(req: Request, res: Response) {
 // Mettre à jour une leçon → admin ou enseignant
 export async function updateLecon(req: Request, res: Response) {
   const { id } = req.params;
-  const { title, description, body, coursId, quizId } = req.body;
+  const { title, description, body, videoUrl, coursId, quizId } = req.body;
 
   if (!id) return res.status(400).json({ message: "ID requis." });
   if (!req.user) return res.status(401).json({ message: "Non authentifié." });
@@ -86,6 +89,7 @@ export async function updateLecon(req: Request, res: Response) {
         title,
         description,
         body,
+        videoUrl,
         coursId,
         quizId: quizId ?? null,
       },

@@ -15,6 +15,16 @@ export const getAllCategories = async (req: Request, res: Response) => {
 };
 
 export const createCategorie = async (req: Request, res: Response) => {
+
+    if (!req.user) {
+    return res.status(401).json({ message: "Non authentifié." });
+  }
+
+  // Vérification des permissions
+  if (!["admin", "enseignant"].includes(req.user.role)) {
+    return res.status(403).json({ message: "Accès refusé — rôle non autorisé." });
+  }
+
   try {
     const { name } = req.body;
     const existing = await prisma.categorie.findUnique({ where: { name } });
@@ -31,3 +41,4 @@ export const createCategorie = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Erreur lors de la création" });
   }
 };
+
