@@ -14,7 +14,7 @@ import {
   LogOut,
 } from "lucide-react";
 import type { User } from '../../types/user';
-import { Support } from './support';
+import { Support } from './Support';
 import "../../style/DashboardStudent.css";
 
 interface Course {
