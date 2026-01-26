@@ -1,0 +1,549 @@
+::-webkit-scrollbar {
+  width: 10px; 
+  height: 10px; 
+}
+
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9; 
+}
+
+
+::-webkit-scrollbar-thumb {
+  background-color: #004d5d; 
+  border-radius: 10px;       
+  border: 2px solid #f1f5f9; 
+}
+
+/* Couleur au survol */
+::-webkit-scrollbar-thumb:hover {
+  background-color: #00657C; 
+}
+
+
+.courses-detail-container {
+    flex: 1;
+    overflow-y: auto; 
+    height: 100vh;
+}
+
+/* Header & Meta */
+.detail-header {
+  display: flex;
+  align-items: center;
+  padding: 15px 30px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.btn-action-primary {
+  background-color: #00657C;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.header-central-info {
+  flex: 1;
+  text-align: center;
+}
+
+.header-central-info h1 {
+  font-size: 1.8rem;
+  margin: 0;
+  color: #1a202c;
+}
+
+.meta-info-group {
+  margin-top: 5px;
+  font-size: 0.85rem;
+  color: #718096;
+}
+
+.meta-item span {
+  font-weight: bold;
+  color: #4a5568;
+}
+
+/* Layout */
+.layout-split {
+  display: flex;
+  padding: 30px;
+  gap: 30px;
+}
+
+.lessons-column {
+  flex: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+/* Lecon Card */
+.lecon-card {
+  background: white;
+  border: 1px solid #cbd5e0;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.lecon-status-bar {
+  display: flex;
+  align-items: center;
+  padding: 8px 15px;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.drag-handle {
+  display: flex;
+  flex-direction: column;
+  color: #a0aec0;
+  margin-right: 15px;
+}
+
+.lecon-label {
+  font-weight: bold;
+  font-size: 0.95rem;
+  flex: 1;
+}
+
+.status-toggle {
+  background: #007c89;
+  color: white;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  border-radius: 2px;
+}
+
+.status-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  position: relative;
+  min-width: 85px;
+}
+
+.status-toggle-btn.active {
+  background-color: #e6f4ea;
+  color: #1e7e34;
+}
+
+.status-toggle-btn.inactive {
+  background-color: #fce8e6;
+  color: #d93025;
+}
+
+.toggle-dot {
+  width: 12px;
+  height: 12px;
+  background-color: currentColor;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+}
+
+.status-toggle-btn.active .toggle-dot {
+  transform: translateX(2px);
+}
+
+.lecon-content {
+  padding: 25px;
+}
+
+.top-section {
+  display: flex;
+  gap: 25px;
+  margin-bottom: 20px;
+}
+
+.media-box {
+  width: 180px;
+  height: 110px;
+  background: #edf2f7;
+  border-radius: 6px;
+  position: relative;
+}
+
+.video-indicator {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  border-radius: 3px;
+}
+
+.field-group {
+  margin-bottom: 20px;
+}
+
+.field-group label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.static-field {
+  border: 1px solid #a0aec0;
+  border-radius: 3px;
+  padding: 12px;
+  min-height: 45px;
+  background: #fff;
+}
+
+.desc-box {
+  min-height: 90px;
+  color: #4a5568;
+}
+
+/* Footer Actions */
+.lecon-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 30px;
+}
+
+.btn-comment {
+  background: #00657C;
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.management-btns {
+  display: flex;
+  gap: 15px;
+}
+
+.btn-edit { background: #00d1ff; color: white; border: none; padding: 10px 30px; border-radius: 4px; cursor: pointer; }
+.btn-delete { background: #e53e3e; color: white; border: none; padding: 10px 30px; border-radius: 4px; cursor: pointer; }
+
+/* Sidebar */
+.quiz-sidebar {
+  flex: 1;
+  max-width: 280px;
+}
+
+.sidebar-sticky {
+  background: #edf2f7;
+  padding: 20px;
+  border-radius: 4px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quiz-button {
+  background: #007c89;
+  color: white;
+  border: none;
+  padding: 14px;
+  font-weight: bold;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-sidebar-add {
+  margin-top: 50px;
+  background: #005664;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.courses-dashboard-layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.courses-nav-sidebar {
+  width: 250px;
+  background: #004d5d; /* Version plus sombre du bleu pour la nav */
+  color: white;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #003a46;
+}
+
+.sidebar-header {
+  padding: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.cours-menu-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.cours-menu-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: #a0aec0;
+  padding: 12px 15px;
+  margin-bottom: 5px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cours-menu-item:hover {
+  background: rgba(255,255,255,0.05);
+  color: white;
+}
+
+.cours-menu-item.active {
+  background: #007c89;
+  color: white;
+  font-weight: 600;
+}
+
+.courses-detail-container {
+  flex: 1;
+  overflow-y: auto; /* Permet de scroller le contenu sans bouger la sidebar */
+}
+.ferm-button {
+  background: transparent;
+  border: none;
+  color: #94a3b8; /* Gris plus doux par défaut */
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+/* Effet au survol : fond rouge léger et icône rouge */
+.ferm-button:hover {
+  background-color: #fef2f2; 
+  color: #ef4444;
+  transform: scale(1.1); /* S'agrandit légèrement au survol */
+}
+
+/* Optionnel : Si vous voulez que le bouton soit un peu plus gros au clic */
+.ferm-button:active {
+  transform: scale(0.9);
+}
+/* --- EXTENSION MODAL POUR LEÇONS --- */
+.modal-content {
+    max-height: 90vh !important; /* 90% de la hauteur de l'écran maximum */
+    max-width: '800px' !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important; /* Empêche la modale de déborder */
+    background: white;
+    border-radius: 8px;
+    position: relative;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  /* Pousse le titre à gauche et le bouton à droite */
+  justify-content: space-between; 
+  padding: 15px 25px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-title h2 {
+  font-size: 1.25rem;
+  color: var(--color-text-dark);
+}
+
+.modal-form {
+  flex: 1 !important;
+  overflow-y: auto !important; 
+  padding: 20px 30px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.modal-form .input-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-sage);
+  margin-bottom: 6px;
+}
+
+.modal-actions {
+    flex-shrink: 0; /* Ne s'écrase pas */
+    position: sticky;
+    bottom: 0;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding: 15px 30px;
+    margin-top: 0 !important;
+}
+.text-sage {
+  color: var(--color-sage);
+}
+
+/* Style spécifique pour le textarea dans la modale */
+textarea.form-input.desc-box {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.btn-preview {
+  background-color: #f0f7ff;
+  color: #007bff;
+  border: none;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-preview:hover {
+  background-color: #cfe3ff;
+}
+
+.preview-modal {
+  width: 90% !important;
+  max-width: 1000px !important;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.preview-scroll-area {
+  overflow-y: auto;
+  padding: 20px;
+  background: white;
+  flex: 1;
+}
+
+/* ============================================================
+   CONFIGURATION COMPLÈTE DE L'ÉDITEUR QUILL (REACT-QUILL)
+   ============================================================ */
+
+/* 1. Suppression définitive de la bulle noire/bleue (Tooltip) */
+/* Ce bloc règle le problème visible dans votre inspecteur (ql-tooltip ql-hidden) */
+.ql-tooltip, 
+.ql-snow .ql-tooltip,
+.ql-hidden {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important; /* Permet aux clics de traverser l'élément */
+    z-index: -9999 !important;      /* Le place tout au fond */
+    height: 0 !important;
+    width: 0 !important;
+    overflow: hidden !important;
+    position: absolute !important;
+    left: -10000px !important;       /* L'envoie très loin de l'écran */
+}
+/* 2. Style du conteneur principal */
+.quill-container {
+    margin-top: 8px;
+    border-radius: 8px;
+    background-color: #fff;
+}
+
+/* 3. Barre d'outils (Toolbar) */
+.quill-container .ql-toolbar.ql-snow {
+    position: relative !important;
+    z-index: 10 !important;          /* Plus élevé que n'importe quel bug de Quill */
+    background-color: white !important;
+}
+
+/* Force l'affichage des groupes de boutons (formats) */
+.ql-snow.ql-toolbar .ql-formats {
+    position: relative !important;
+    z-index: 11 !important;
+}
+
+/* 4. Zone d'édition (Editor) */
+.quill-container .ql-container.ql-snow {
+    border: 1px solid #cbd5e0 !important;
+    border-top: none !important; /* Fusionne avec la barre d'outils */
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    min-height: 200px;
+    max-height: 300px !important; /* Limite la taille de la zone de texte */
+    overflow-y: auto !important;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+}
+
+.ql-editor {
+    min-height: 200px;
+    outline: none !important; /* Supprime la bordure bleue au clic */
+    line-height: 1.6;
+}
+
+/* Style du texte à l'intérieur de l'éditeur */
+.ql-editor p {
+    margin-bottom: 1em;
+}
+.ql-container.ql-snow {
+    min-height: 150px !important;
+    max-height: 300px; /* Limite la zone d'écriture avant de scroller à l'intérieur */
+    overflow-y: auto;
+}
+
+/* 5. Rendu du contenu (Mode Lecture / Preview) */
+.lecon-body-render.ql-editor {
+    padding: 0;
+    overflow-y: visible;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    color: #2d3748;
+}
+
+.lecon-body-render.ql-editor h1 {
+    font-size: 1.8rem;
+    margin-bottom: 0.8rem;
+    border-bottom: 1px solid #edf2f7;
+    padding-bottom: 10px;
+    color: #1a202c;
+}
+
+.lecon-body-render.ql-editor img {
+    max-width: 100%;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+} 
