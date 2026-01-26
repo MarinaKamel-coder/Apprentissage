@@ -85,6 +85,7 @@ model Lecon {
   id          String  @id @default(cuid())
   title       String
   description String?
+  published   Boolean @default(true)
   body        String? @db.Text
   videoUrl    String?
 
