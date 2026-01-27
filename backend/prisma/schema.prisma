@@ -113,6 +113,7 @@ model Quiz {
   createdAt  DateTime @default(now())
   modifiedAt DateTime @updatedAt
 }
+
 model Question {
   id      String    @id @default(cuid())
   text    String
