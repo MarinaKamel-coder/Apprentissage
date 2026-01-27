@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Mail, Phone, MessageCircle, Send, HelpCircle, BookOpen, Video } from "lucide-react";
-import type { User } from '../../types/user';
-import "../../style/support.css";
+import type { User } from '../types/user';
+import "../style/support.css";
 
 interface Props {
   user: User;

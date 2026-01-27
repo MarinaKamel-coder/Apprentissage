@@ -2,6 +2,8 @@ import { API_BASE_URL } from '../config';
 import type { User } from '../types/user';
 import type { Formation } from '../types/formation';
 import type { Cours } from '../types/cours';
+import type { Lecon } from '../types/lecon';
+import type { Quiz } from '../types/quiz';
 
 /**
  * UTILS: Récupère dynamiquement le token depuis le localStorage 
@@ -126,6 +128,47 @@ export async function updateCours(id: string, data: any): Promise<Cours> {
   const result = await res.json();
   if (!res.ok) throw new Error(result.message || 'Erreur mise à jour cours');
   return result;
+}
+// =======================
+// --- LEÇONS (NOUVEAU) ---
+// =======================
+export async function createLecon(data: Partial<Lecon>): Promise<Lecon> {
+  const res = await fetch(`${API_BASE_URL}/lecons`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error('Erreur création leçon');
+  return res.json();
+}
+
+export async function updateLecon(id: string, data: Partial<Lecon>): Promise<Lecon> {
+  const res = await fetch(`${API_BASE_URL}/lecons/${id}`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+export async function deleteLecon(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/lecons/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error('Erreur lors de la suppression');
+}
+
+// =======================
+// --- QUIZ (NOUVEAU) ---
+// =======================
+export async function createQuiz(data: any): Promise<Quiz> {
+  const res = await fetch(`${API_BASE_URL}/quiz`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error('Erreur création quiz');
+  return res.json();
 }
 
 // =======================

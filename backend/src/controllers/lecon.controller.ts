@@ -70,7 +70,7 @@ export async function getAllLecons(req: Request, res: Response) {
 // Mettre à jour une leçon → admin ou enseignant
 export async function updateLecon(req: Request, res: Response) {
   const { id } = req.params;
-  const { title, description, body, videoUrl, coursId, quizId } = req.body;
+  const { title, description, body, videoUrl, coursId, quizId, published } = req.body;
 
   if (!id) return res.status(400).json({ message: "ID requis." });
   if (!req.user) return res.status(401).json({ message: "Non authentifié." });
@@ -91,7 +91,8 @@ export async function updateLecon(req: Request, res: Response) {
         body,
         videoUrl,
         coursId,
-        quizId: quizId ?? null,
+        quizId: quizId === undefined ? undefined : quizId,
+        published,
       },
     });
 

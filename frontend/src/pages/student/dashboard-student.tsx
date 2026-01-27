@@ -14,7 +14,7 @@ import {
   LogOut,
 } from "lucide-react";
 import type { User } from '../../types/user';
-import { Support } from './support';
+import { Support } from '../Support';
 import "../../style/DashboardStudent.css";
 
 interface Course {
@@ -230,7 +230,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
                 onClick={() => setShowProfileMenu(!showProfileMenu)}
               >
                 <span>👤</span>
-                {user.prenom} {user.nom}
+                {user.firstName} {user.lastName}
               </button>
               
               {showProfileMenu && (
@@ -252,7 +252,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
                     color: "#111827",
                     fontWeight: "600"
                   }}>
-                    {user.prenom} {user.nom}
+                    {user.firstName} {user.lastName}
                   </div>
                   <button 
                     style={{
