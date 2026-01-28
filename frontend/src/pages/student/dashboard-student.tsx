@@ -1,46 +1,16 @@
-import React, { useState } from "react";
-import {
-  Globe,
-  Mail,
-  Search,
-  Heart,
-  Moon,
-  Sun,
-  Play,
-  Volume2,
-  Maximize,
-  MoreVertical,
-  ChevronDown,
-  LogOut,
-} from "lucide-react";
-import type { User } from '../../types/user';
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Heart, Moon, Sun, Play, LogOut, GraduationCap, BookOpen, Search, X } from "lucide-react";
+import type { CourseUI as Course } from '../../types/cours-ui';
+import type { Suggestion } from '../../types/suggestion';
+import type { Formation } from '../../types/formation';
+import type { Cours } from '../../types/cours';
+import type { DashboardStudentProps as Props } from '../../types/dashboard';
 import { Support } from '../Support';
 import "../../style/DashboardStudent.css";
 
-interface Course {
-  id: number;
-  title: string;
-  thumbnail: string;
-  description: string;
-  progress: number;
-  type: "image" | "video";
-  duration?: string;
-}
-
-interface Suggestion {
-  id: number;
-  title: string;
-  description: string;
-  rating: number;
-  isFavorited: boolean;
-}
-
-interface Props {
-  user: User;
-  onLogout: () => void;
-}
-
 export function DashboardStudent({ user, onLogout }: Props) {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("cours");
   const [searchQuery, setSearchQuery] = useState("");
   const [favorites, setFavorites] = useState<number[]>([]);
@@ -62,117 +32,175 @@ export function DashboardStudent({ user, onLogout }: Props) {
     );
   };
 
-  const courses: Course[] = [
-    {
-      id: 1,
-      title: "Introduction à React",
-      thumbnail:
-        "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&h=450&fit=crop",
-      description: "Lorem ipsum dolor sit amet, adipiscing elit.",
-      progress: 55,
-      type: "video",
-      duration: "12:30",
-    },
-    {
-      id: 2,
-      title: "Maîtriser TypeScript",
-      thumbnail:
-        "https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&h=450&fit=crop",
-      description: "Lorem ipsum dolor sit amet, adipiscing elit.",
-      progress: 35,
-      type: "video",
-      duration: "18:45",
-    },
-    {
-      id: 3,
-      title: "Design UI/UX Avancé",
-      thumbnail:
-        "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&h=450&fit=crop",
-      description: "Apprenez les principes du design moderne.",
-      progress: 75,
-      type: "video",
-      duration: "25:15",
-    },
-    {
-      id: 4,
-      title: "Node.js et Express",
-      thumbnail:
-        "https://images.unsplash.com/photo-1627398242454-45a1465c2479?w=800&h=450&fit=crop",
-      description: "Développement backend avec Node.js.",
-      progress: 20,
-      type: "video",
-      duration: "32:10",
-    },
-    {
-      id: 5,
-      title: "Python pour Data Science",
-      thumbnail:
-        "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&h=450&fit=crop",
-      description: "Analyse de données avec Python et Pandas.",
-      progress: 60,
-      type: "video",
-      duration: "45:20",
-    },
-    {
-      id: 6,
-      title: "Git et GitHub",
-      thumbnail:
-        "https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?w=800&h=450&fit=crop",
-      description: "Maîtrisez le contrôle de version.",
-      progress: 90,
-      type: "video",
-      duration: "15:30",
-    },
-  ];
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [formations, setFormations] = useState<Formation[]>([]);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const suggestions: Suggestion[] = [
-    {
-      id: 1,
-      title: "Suggest 1",
-      description: "Aenean consectetur odio in condimentum tristique.",
-      rating: 3,
-      isFavorited: false,
-    },
-    {
-      id: 2,
-      title: "Suggest 2",
-      description: "Aenean consectetur odio in condimentum tristique.",
-      rating: 5,
-      isFavorited: false,
-    },
-    {
-      id: 3,
-      title: "Suggest 3",
-      description: "Aenean consectetur odio in condimentum tristique.",
-      rating: 3,
-      isFavorited: false,
-    },
-    {
-      id: 4,
-      title: "Suggest 4",
-      description: "Aenean consectetur odio in condimentum tristique.",
-      rating: 5,
-      isFavorited: false,
-    },
-    {
-      id: 5,
-      title: "Suggest 5",
-      description: "Aenean consectetur odio in condimentum tristique.",
-      rating: 3,
-      isFavorited: false,
-    },
-    {
-      id: 6,
-      title: "Suggest 6",
-      description: "Aenean consectetur odio in condimentum tristique.",
-      rating: 5,
-      isFavorited: false,
-    },
-  ];
+  // États pour le catalogue (accueil)
+  const [catalogueCours, setCatalogueCours] = useState<Cours[]>([]);
+  const [catalogueFormations, setCatalogueFormations] = useState<Formation[]>([]);
+  const [catalogueSearch, setCatalogueSearch] = useState("");
+  const [selectedItem, setSelectedItem] = useState<{ type: 'cours' | 'formation'; item: Cours | Formation } | null>(null);
+  const [inscriptionLoading, setInscriptionLoading] = useState(false);
+
+  // Récupérer le token depuis localStorage (stocké dans l'objet user)
+  const getToken = () => {
+    const userString = localStorage.getItem("user");
+    if (!userString) return null;
+    try {
+      const data = JSON.parse(userString);
+      return data.token || null;
+    } catch {
+      return null;
+    }
+  };
+
+  // Charger les cours et formations auxquels l'étudiant est inscrit
+  useEffect(() => {
+    let mounted = true;
+    setLoading(true);
+    const token = getToken();
+    fetch("/api/inscriptions", {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          console.error("Erreur API inscriptions:", res.status, errData);
+          throw new Error(errData.message || `Erreur ${res.status}`);
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (!mounted) return;
+        // Extraire les cours inscrits
+        const coursInscrits = data
+          .filter((inscription: any) => inscription.cours)
+          .map((inscription: any) => {
+            const cours = inscription.cours;
+            const hasVideo = cours.lecons?.some((lecon: any) => lecon.videoUrl);
+            return {
+              id: cours.id,
+              title: cours.title,
+              description: cours.description || "Aucune description",
+              thumbnail: "/placeholder-course.jpg",
+              progress: 0,
+              type: hasVideo ? "video" as const : "image" as const,
+              categorieName: cours.categorie?.name || "Sans catégorie",
+              lessonCount: cours.lecons?.length || 0,
+              hasVideo,
+            };
+          });
+        setCourses(coursInscrits);
+
+        // Extraire les formations inscrites
+        const formationsInscrites = data
+          .filter((inscription: any) => inscription.formation)
+          .map((inscription: any) => inscription.formation);
+        setFormations(formationsInscrites);
+
+        setSuggestions([]);
+      })
+      .catch((err) => {
+        if (mounted) setError(err.message);
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+
+  // Charger le catalogue (cours et formations non inscrits)
+  useEffect(() => {
+    if (activeTab !== "accueil") return;
+
+    const token = getToken();
+    let mounted = true;
+    fetch("/api/inscriptions/catalogue", {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("Échec du chargement du catalogue");
+        return res.json();
+      })
+      .then((data) => {
+        if (mounted) {
+          setCatalogueCours(data.cours || []);
+          setCatalogueFormations(data.formations || []);
+        }
+      })
+      .catch((err) => {
+        if (mounted) console.error(err);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [activeTab]);
+
+  // Fonction d'inscription
+  const handleInscription = async (type: 'cours' | 'formation', id: string) => {
+    setInscriptionLoading(true);
+    const token = getToken();
+    try {
+      const res = await fetch(`/api/inscriptions/${type}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(type === 'cours' ? { coursId: id } : { formationId: id })
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        alert(data.message || "Erreur lors de l'inscription");
+        return;
+      }
+      alert("Inscription réussie !");
+      setSelectedItem(null);
+      // Recharger le catalogue
+      setActiveTab("cours");
+      setTimeout(() => setActiveTab("accueil"), 100);
+    } catch (err) {
+      alert("Erreur lors de l'inscription");
+    } finally {
+      setInscriptionLoading(false);
+    }
+  };
+
+  // Filtrer le catalogue selon la recherche
+  const filteredCours = catalogueCours.filter(c =>
+    c.title.toLowerCase().includes(catalogueSearch.toLowerCase()) ||
+    (c.description?.toLowerCase().includes(catalogueSearch.toLowerCase()))
+  );
+  const filteredFormations = catalogueFormations.filter(f =>
+    f.title.toLowerCase().includes(catalogueSearch.toLowerCase()) ||
+    (f.description?.toLowerCase().includes(catalogueSearch.toLowerCase()))
+  );
 
   // Si on est sur la page Support, afficher le composant Support
   if (showSupport) {
     return <Support user={user} onBack={() => setShowSupport(false)} />;
+  }
+
+  if (loading) {
+    return (
+      <div className="dashboard-container" style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh" }}>
+        <p>Chargement...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="dashboard-container" style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh" }}>
+        <p style={{ color: "#ef4444" }}>Erreur: {error}</p>
+      </div>
+    );
   }
 
   const renderStars = (rating: number) => (
@@ -342,68 +370,257 @@ export function DashboardStudent({ user, onLogout }: Props) {
       </nav>
 
       <main className="dashboard-main">
-        <div style={{ flex: 1.5 }}>
-          <h2 style={{ marginBottom: "1rem", fontSize: "1.5rem", fontWeight: "bold", color: "var(--text-main)" }}>
-            Historique des cours
-          </h2>
-          <div style={{ 
-            maxHeight: "600px", 
-            overflowY: "auto", 
-            paddingRight: "0.5rem",
-            scrollbarWidth: "thin",
-            scrollbarColor: "#059669 #e5e7eb"
-          }}>
-            {courses.map((course) => (
-              <div key={course.id} className="card" style={{ marginBottom: "1rem" }}>
-                <h3>{course.title}</h3>
-                <div style={{ position: "relative" }}>
-                  <img
-                    src={course.thumbnail}
-                    alt={course.title}
-                    style={{ 
-                      width: "100%", 
-                      height: "180px",
-                      objectFit: "cover",
-                      borderRadius: "8px" 
-                    }}
-                  />
-                  {course.type === "video" && (
-                    <>
-                      <div style={{
-                        position: "absolute",
-                        top: "50%",
-                        left: "50%",
-                        transform: "translate(-50%, -50%)",
-                        backgroundColor: "rgba(0, 0, 0, 0.6)",
-                        borderRadius: "50%",
-                        width: "50px",
-                        height: "50px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        cursor: "pointer"
-                      }}>
-                        <Play size={24} color="white" />
+        {/* Affichage du catalogue (Accueil) */}
+        {activeTab === "accueil" && (
+          <div style={{ width: "100%", padding: "0 1rem" }}>
+            {/* Barre de recherche */}
+            <div style={{ marginBottom: "1.5rem", position: "relative" }}>
+              <Search size={20} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#9ca3af" }} />
+              <input
+                type="text"
+                placeholder="Rechercher un cours ou une formation..."
+                value={catalogueSearch}
+                onChange={(e) => setCatalogueSearch(e.target.value)}
+                style={{
+                  width: "100%",
+                  padding: "0.75rem 1rem 0.75rem 2.5rem",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: "8px",
+                  fontSize: "1rem"
+                }}
+              />
+            </div>
+
+            <div style={{ display: "flex", gap: "2rem" }}>
+              {/* Colonne gauche: Formations */}
+              <div style={{ flex: 1 }}>
+                <h2 style={{ marginBottom: "1rem", fontSize: "1.25rem", fontWeight: "bold", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                  <GraduationCap size={22} /> Formations disponibles ({filteredFormations.length})
+                </h2>
+                <div style={{ maxHeight: "500px", overflowY: "auto" }}>
+                  {filteredFormations.length === 0 ? (
+                    <div className="card" style={{ padding: "2rem", textAlign: "center", color: "#9ca3af" }}>
+                      <p>Aucune formation disponible</p>
+                    </div>
+                  ) : (
+                    filteredFormations.map((formation) => (
+                      <div
+                        key={formation.id}
+                        className="card"
+                        style={{ marginBottom: "0.75rem", padding: "1rem", cursor: "pointer" }}
+                        onClick={() => setSelectedItem({ type: 'formation', item: formation })}
+                      >
+                        <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: "600" }}>{formation.title}</h3>
+                        {formation.description && (
+                          <p style={{ color: "#6b7280", fontSize: "0.85rem", margin: "0.5rem 0", lineHeight: "1.4" }}>
+                            {formation.description.length > 80 ? formation.description.slice(0, 80) + "..." : formation.description}
+                          </p>
+                        )}
+                        <span style={{ fontSize: "0.8rem", color: "#059669" }}>
+                          <BookOpen size={14} style={{ display: "inline", marginRight: "4px" }} />
+                          {formation.cours?.length || 0} cours
+                        </span>
                       </div>
-                      <div style={{
-                        position: "absolute",
-                        bottom: "8px",
-                        right: "8px",
-                        backgroundColor: "rgba(0, 0, 0, 0.8)",
-                        color: "white",
-                        padding: "4px 8px",
-                        borderRadius: "4px",
-                        fontSize: "0.85rem",
-                        fontWeight: "600"
-                      }}>
-                        {course.duration}
-                      </div>
-                    </>
+                    ))
                   )}
                 </div>
               </div>
-            ))}
+
+              {/* Colonne droite: Cours */}
+              <div style={{ flex: 1 }}>
+                <h2 style={{ marginBottom: "1rem", fontSize: "1.25rem", fontWeight: "bold", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                  <BookOpen size={22} /> Cours disponibles ({filteredCours.length})
+                </h2>
+                <div style={{ maxHeight: "500px", overflowY: "auto" }}>
+                  {filteredCours.length === 0 ? (
+                    <div className="card" style={{ padding: "2rem", textAlign: "center", color: "#9ca3af" }}>
+                      <p>Aucun cours disponible</p>
+                    </div>
+                  ) : (
+                    filteredCours.map((cours) => (
+                      <div
+                        key={cours.id}
+                        className="card"
+                        style={{ marginBottom: "0.75rem", padding: "1rem", cursor: "pointer" }}
+                        onClick={() => setSelectedItem({ type: 'cours', item: cours as any })}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                          <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: "600" }}>{cours.title}</h3>
+                          {cours.categorie && (
+                            <span style={{ backgroundColor: "#059669", color: "white", padding: "0.125rem 0.5rem", borderRadius: "4px", fontSize: "0.7rem" }}>
+                              {cours.categorie.name}
+                            </span>
+                          )}
+                        </div>
+                        {cours.description && (
+                          <p style={{ color: "#6b7280", fontSize: "0.85rem", margin: "0.5rem 0", lineHeight: "1.4" }}>
+                            {cours.description.length > 80 ? cours.description.slice(0, 80) + "..." : cours.description}
+                          </p>
+                        )}
+                        <span style={{ fontSize: "0.8rem", color: "#374151" }}>
+                          📚 {cours.lecons?.length || 0} leçon{(cours.lecons?.length || 0) > 1 ? "s" : ""}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
+        )}
+
+        <div style={{ flex: 1.5, display: activeTab === "accueil" ? "none" : "block" }}>
+          {/* Affichage des formations */}
+          {activeTab === "formation" && (
+            <>
+              <h2 style={{ marginBottom: "1rem", fontSize: "1.5rem", fontWeight: "bold", color: "var(--text-main)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <GraduationCap size={24} /> Mes formations
+              </h2>
+              <div style={{
+                maxHeight: "600px",
+                overflowY: "auto",
+                paddingRight: "0.5rem",
+                scrollbarWidth: "thin",
+                scrollbarColor: "#059669 #e5e7eb"
+              }}>
+                {formations.length === 0 ? (
+                  <div className="card" style={{ padding: "2rem", textAlign: "center", color: "#9ca3af" }}>
+                    <GraduationCap size={48} style={{ marginBottom: "1rem", opacity: 0.5 }} />
+                    <p>Aucune formation disponible</p>
+                  </div>
+                ) : (
+                  formations.map((formation) => (
+                    <div
+                      key={formation.id}
+                      className="card"
+                      style={{ marginBottom: "1rem", padding: "1rem", cursor: "pointer", transition: "transform 0.2s, box-shadow 0.2s" }}
+                      onClick={() => navigate(`/dashboard/formation/${formation.id}`)}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.transform = "translateY(-2px)";
+                        e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.1)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.transform = "translateY(0)";
+                        e.currentTarget.style.boxShadow = "";
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem" }}>
+                        <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: "600", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                          <GraduationCap size={18} color="#059669" />
+                          {formation.title}
+                        </h3>
+                      </div>
+                      {formation.description && (
+                        <p style={{
+                          color: "#6b7280",
+                          fontSize: "0.9rem",
+                          marginBottom: "0.75rem",
+                          lineHeight: "1.4"
+                        }}>
+                          {formation.description}
+                        </p>
+                      )}
+                      <div style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "1rem",
+                        fontSize: "0.85rem",
+                        color: "#374151"
+                      }}>
+                        <span style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
+                          <BookOpen size={14} /> {formation.cours?.length || 0} cours
+                        </span>
+                        {formation.inheritedCategories?.length > 0 && (
+                          <div style={{ display: "flex", gap: "0.25rem" }}>
+                            {formation.inheritedCategories.slice(0, 2).map((cat) => (
+                              <span key={cat.id} style={{
+                                backgroundColor: "#ecfdf5",
+                                color: "#059669",
+                                padding: "0.125rem 0.5rem",
+                                borderRadius: "4px",
+                                fontSize: "0.75rem"
+                              }}>
+                                {cat.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </>
+          )}
+
+          {/* Affichage des cours (par défaut) */}
+          {activeTab !== "formation" && (
+            <>
+              <h2 style={{ marginBottom: "1rem", fontSize: "1.5rem", fontWeight: "bold", color: "var(--text-main)" }}>
+                Historique des cours
+              </h2>
+              <div style={{
+                maxHeight: "600px",
+                overflowY: "auto",
+                paddingRight: "0.5rem",
+                scrollbarWidth: "thin",
+                scrollbarColor: "#059669 #e5e7eb"
+              }}>
+                {courses.map((course) => (
+                  <div
+                    key={course.id}
+                    className="card"
+                    style={{ marginBottom: "1rem", padding: "1rem", cursor: "pointer", transition: "transform 0.2s, box-shadow 0.2s" }}
+                    onClick={() => navigate(`/dashboard/cours/${course.id}`)}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = "translateY(-2px)";
+                      e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.1)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = "translateY(0)";
+                      e.currentTarget.style.boxShadow = "";
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem" }}>
+                      <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: "600" }}>{course.title}</h3>
+                      <span style={{
+                        backgroundColor: "#059669",
+                        color: "white",
+                        padding: "0.25rem 0.5rem",
+                        borderRadius: "4px",
+                        fontSize: "0.75rem",
+                        fontWeight: "500"
+                      }}>
+                        {course.categorieName}
+                      </span>
+                    </div>
+                    <p style={{
+                      color: "#6b7280",
+                      fontSize: "0.9rem",
+                      marginBottom: "0.75rem",
+                      lineHeight: "1.4"
+                    }}>
+                      {course.description}
+                    </p>
+                    <div style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "1rem",
+                      fontSize: "0.85rem",
+                      color: "#374151"
+                    }}>
+                      <span>📚 {course.lessonCount} leçon{(course.lessonCount ?? 0) > 1 ? "s" : ""}</span>
+                      {course.type === "video" && (
+                        <span style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
+                          <Play size={14} /> Vidéo disponible
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
         <div style={{ flex: 1 }}>
@@ -436,6 +653,99 @@ export function DashboardStudent({ user, onLogout }: Props) {
           </div>
         </div>
       </main>
+
+      {/* Modal d'inscription */}
+      {selectedItem && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 2000
+          }}
+          onClick={() => setSelectedItem(null)}
+        >
+          <div
+            style={{
+              backgroundColor: "white",
+              borderRadius: "12px",
+              padding: "2rem",
+              maxWidth: "500px",
+              width: "90%",
+              maxHeight: "80vh",
+              overflowY: "auto"
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
+              <h2 style={{ margin: 0, fontSize: "1.5rem", fontWeight: "600", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                {selectedItem.type === 'formation' ? <GraduationCap size={24} color="#059669" /> : <BookOpen size={24} color="#059669" />}
+                {selectedItem.item.title}
+              </h2>
+              <button
+                onClick={() => setSelectedItem(null)}
+                style={{ background: "none", border: "none", cursor: "pointer", padding: "0.5rem" }}
+              >
+                <X size={24} color="#6b7280" />
+              </button>
+            </div>
+
+            {selectedItem.item.description && (
+              <p style={{ color: "#6b7280", lineHeight: "1.6", marginBottom: "1.5rem" }}>
+                {selectedItem.item.description}
+              </p>
+            )}
+
+            {selectedItem.type === 'formation' && (selectedItem.item as Formation).cours && (
+              <div style={{ marginBottom: "1.5rem" }}>
+                <h3 style={{ fontSize: "1rem", fontWeight: "600", marginBottom: "0.75rem" }}>
+                  Cours inclus ({(selectedItem.item as Formation).cours.length})
+                </h3>
+                <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#374151" }}>
+                  {(selectedItem.item as Formation).cours.slice(0, 5).map((c) => (
+                    <li key={c.id} style={{ marginBottom: "0.25rem" }}>{c.title}</li>
+                  ))}
+                  {(selectedItem.item as Formation).cours.length > 5 && (
+                    <li style={{ color: "#9ca3af" }}>+ {(selectedItem.item as Formation).cours.length - 5} autres cours</li>
+                  )}
+                </ul>
+              </div>
+            )}
+
+            {selectedItem.type === 'cours' && (selectedItem.item as Cours).lecons && (
+              <div style={{ marginBottom: "1.5rem" }}>
+                <p style={{ color: "#374151" }}>
+                  📚 {(selectedItem.item as Cours).lecons?.length || 0} leçon{((selectedItem.item as Cours).lecons?.length || 0) > 1 ? "s" : ""}
+                </p>
+              </div>
+            )}
+
+            <button
+              onClick={() => handleInscription(selectedItem.type, selectedItem.item.id)}
+              disabled={inscriptionLoading}
+              style={{
+                width: "100%",
+                padding: "0.875rem",
+                backgroundColor: inscriptionLoading ? "#9ca3af" : "#059669",
+                color: "white",
+                border: "none",
+                borderRadius: "8px",
+                fontSize: "1rem",
+                fontWeight: "600",
+                cursor: inscriptionLoading ? "not-allowed" : "pointer"
+              }}
+            >
+              {inscriptionLoading ? "Inscription en cours..." : "S'inscrire"}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
