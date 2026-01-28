@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react';
 import { Index } from './pages/index';
 import { DashboardStudent } from './pages/student/dashboard-student';
 import { DashboardTeacher } from './pages/teacher/dashboard-teacher';
+import { CoursDetailPage } from './pages/student/CoursDetailPage';
+import { FormationDetailPage } from './pages/student/FormationDetailPage';
 import type { User } from './types/user';
 import { Role } from './types/role';
 
@@ -49,17 +51,41 @@ export default function App() {
         />
 
         {/* Route du Dashboard avec redirection si non connecté */}
-        <Route 
-          path="/dashboard" 
+        <Route
+          path="/dashboard"
           element={
             user ? (
-              user.role === Role.ETUDIANT ? 
-                <DashboardStudent user={user} onLogout={handleLogout} /> : 
+              user.role === Role.ETUDIANT ?
+                <DashboardStudent user={user} onLogout={handleLogout} /> :
                 <DashboardTeacher user={user} onLogout={handleLogout} />
             ) : (
               <Navigate to="/" replace />
             )
-          } 
+          }
+        />
+
+        {/* Route détail d'un cours pour étudiants */}
+        <Route
+          path="/dashboard/cours/:id"
+          element={
+            user && user.role === Role.ETUDIANT ? (
+              <CoursDetailPage />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* Route détail d'une formation pour étudiants */}
+        <Route
+          path="/dashboard/formation/:id"
+          element={
+            user && user.role === Role.ETUDIANT ? (
+              <FormationDetailPage />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
         />
 
         {/* Redirection automatique des erreurs 404 vers l'accueil */}
