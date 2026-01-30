@@ -4,29 +4,28 @@ import type { Formation } from '../types/formation';
 import type { Cours } from '../types/cours';
 import type { Lecon } from '../types/lecon';
 import type { Quiz } from '../types/quiz';
+import type { Question } from '../types/question';
+import type { Reponse } from '../types/reponse';
 
 /**
  * UTILS: Récupère dynamiquement le token depuis le localStorage 
  * et génère les headers pour les requêtes protégées.
  */
 const getAuthHeaders = () => {
-  const userString = localStorage.getItem('user');
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const userString = localStorage.getItem('user');
 
   if (userString) {
     try {
       const data = JSON.parse(userString);
-      
-      // On cherche le token soit à la racine, soit dans l'objet user
-      const token = data.token || (data.user && data.user.token);
+      // Gère les deux formats possibles de ton objet result
+      const token = data.token || data.user?.token; 
       
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
-      } else {
-        console.warn("API Service: Token non trouvé. L'utilisateur doit se reconnecter.");
       }
     } catch (e) {
-      console.error("API Service: Erreur de lecture de la session", e);
+      console.error("Erreur Session:", e);
     }
   }
   return headers;
@@ -45,9 +44,6 @@ export async function signUp(data: any): Promise<User> {
   
   const result = await res.json();
   if (!res.ok) throw new Error(result.message || 'Erreur inscription');
-  
-  // Note: Le backend ne renvoie pas de token ici, 
-  // l'utilisateur devra donc passer par le login.
   return result.user || result;
 }
 
@@ -61,9 +57,7 @@ export async function signIn(data: any): Promise<User> {
   const result = await res.json(); 
   if (!res.ok) throw new Error(result.message || 'Erreur connexion');
 
-  // Sauvegarde l'objet complet { user, token } pour getAuthHeaders
   localStorage.setItem('user', JSON.stringify(result));
-  
   return result.user; 
 }
 
@@ -80,16 +74,36 @@ export async function getAllFormations(): Promise<Formation[]> {
   return res.json();
 }
 
-export async function createFormation(data: any): Promise<Formation> {
+export async function createFormation(data: any): Promise<{ formation: Formation; message: string }> {
   const res = await fetch(`${API_BASE_URL}/formations`, {
     method: 'POST',
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });
-
   const result = await res.json();
   if (!res.ok) throw new Error(result.message || 'Erreur création formation');
   
+  // On renvoie l'objet complet pour que la modale puisse lire .formation.id
+  return result; 
+}
+export async function updateFormation(id: string, data: any) {
+  const res = await fetch(`${API_BASE_URL}/formations/${id}`, {
+    method: 'PUT',
+    headers: getAuthHeaders(), // Utilise ta fonction habituelle pour le Bearer Token
+    body: JSON.stringify(data),
+  });
+  const result = await res.json();
+  if (!res.ok) throw new Error(result.message || 'Erreur mise à jour');
+  return result.formation; // On renvoie l'objet formation extrait
+}
+
+export async function deleteFormation(id: string) {
+  const res = await fetch(`${API_BASE_URL}/formations/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  const result = await res.json();
+  if (!res.ok) throw new Error(result.message || 'Erreur suppression');
   return result;
 }
 
@@ -112,7 +126,6 @@ export async function createCours(data: any): Promise<Cours> {
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });
-  
   const result = await res.json();
   if (!res.ok) throw new Error(result.message || 'Erreur création cours');
   return result;
@@ -124,14 +137,15 @@ export async function updateCours(id: string, data: any): Promise<Cours> {
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });
-
   const result = await res.json();
   if (!res.ok) throw new Error(result.message || 'Erreur mise à jour cours');
-  return result;
+  return result.cours;
 }
+
 // =======================
-// --- LEÇONS (NOUVEAU) ---
+// --- LEÇONS ---
 // =======================
+
 export async function createLecon(data: Partial<Lecon>): Promise<Lecon> {
   const res = await fetch(`${API_BASE_URL}/lecons`, {
     method: 'POST',
@@ -148,8 +162,10 @@ export async function updateLecon(id: string, data: Partial<Lecon>): Promise<Lec
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });
+  if (!res.ok) throw new Error('Erreur mise à jour leçon');
   return res.json();
 }
+
 export async function deleteLecon(id: string): Promise<void> {
   const res = await fetch(`${API_BASE_URL}/lecons/${id}`, {
     method: 'DELETE',
@@ -159,18 +175,110 @@ export async function deleteLecon(id: string): Promise<void> {
 }
 
 // =======================
-// --- QUIZ (NOUVEAU) ---
+// --- QUIZ (COMPLET) ---
 // =======================
-export async function createQuiz(data: any): Promise<Quiz> {
+
+export async function getAllQuizzes(): Promise<Quiz[]> {
+  const res = await fetch(`${API_BASE_URL}/quiz`, {
+    method: 'GET',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error('Erreur chargement des quiz');
+  return res.json();
+}
+
+export async function createQuiz(data: Partial<Quiz>): Promise<{ quiz: Quiz }> {
   const res = await fetch(`${API_BASE_URL}/quiz`, {
     method: 'POST',
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });
-  if (!res.ok) throw new Error('Erreur création quiz');
+  const result = await res.json();
+  if (!res.ok) throw new Error(result.message || 'Erreur création quiz');
+  return result;
+}
+
+export async function updateQuiz(id: string, data: Partial<Quiz>): Promise<Quiz> {
+  const res = await fetch(`${API_BASE_URL}/quiz/${id}`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  const result = await res.json();
+  if (!res.ok) throw new Error(result.message || 'Erreur mise à jour quiz');
+  return result;
+}
+
+export async function deleteQuiz(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/quiz/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) {
+    const result = await res.json();
+    throw new Error(result.message || 'Erreur lors de la suppression du quiz');
+  }
+}
+// =======================
+// --- QUESTIONS ---
+// =======================
+
+export async function createQuestion(data: { 
+  text: string; 
+  quizId: string; 
+  responses: { text: string; bonneReponse: boolean }[]
+}): Promise<Question> {
+  const res = await fetch(`${API_BASE_URL}/questions`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  const result = await res.json();
+  if (!res.ok) throw new Error(result.message || 'Erreur question');
+  return result;
+}
+
+export async function updateQuestion(id: string, data: Partial<Question>): Promise<Question> {
+  const res = await fetch(`${API_BASE_URL}/questions/${id}`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error('Erreur lors de la mise à jour de la question');
   return res.json();
 }
 
+export async function deleteQuestion(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/questions/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error('Erreur lors de la suppression de la question');
+}
+
+// =======================
+// --- RÉPONSES ---
+// =======================
+
+export async function createReponse(data: Partial<Reponse>): Promise<Reponse> {
+  const res = await fetch(`${API_BASE_URL}/reponses`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error('Erreur lors de la création de la réponse');
+  return res.json();
+}
+
+export async function updateReponse(id: string, data: Partial<Reponse>): Promise<Reponse> {
+  const res = await fetch(`${API_BASE_URL}/reponses/${id}`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error('Erreur lors de la mise à jour de la réponse');
+  return res.json();
+}
 // =======================
 // --- CATEGORIES ---
 // =======================
@@ -189,7 +297,6 @@ export async function createCategorie(name: string): Promise<any> {
     headers: getAuthHeaders(),
     body: JSON.stringify({ name }),
   });
-
   const result = await res.json();
   if (!res.ok) throw new Error(result.message || 'Erreur création catégorie');
   return result;
