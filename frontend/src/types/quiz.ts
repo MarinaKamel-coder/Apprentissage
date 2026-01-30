@@ -10,6 +10,7 @@ export interface Quiz {
     description?: string;
     teacherId: User['id'];
     leconId: Lecon['id'];
+    lecon?: Lecon;
     questions: Question[];
     createdAt: string;
     modifiedAt: string;
