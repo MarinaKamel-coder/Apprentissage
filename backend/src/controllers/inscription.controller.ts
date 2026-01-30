@@ -49,6 +49,7 @@ export async function inscrireCours(req: Request, res: Response) {
   }
 }
 
+
 // Inscrire un étudiant à une formation
 export async function inscrireFormation(req: Request, res: Response) {
   const { formationId } = req.body;
@@ -66,12 +67,18 @@ export async function inscrireFormation(req: Request, res: Response) {
   }
 
   try {
-    // Vérifier que la formation existe
-    const formation = await prisma.formation.findUnique({ where: { id: formationId } });
+    // Vérifier que la formation existe avec ses cours
+    const formation = await prisma.formation.findUnique({ 
+      where: { id: formationId },
+      include: { cours: { select: { id: true } } } 
+    });
+
+
+
     if (!formation) {
       return res.status(404).json({ message: "Formation introuvable." });
     }
-
+  
     // Vérifier si déjà inscrit
     const existante = await prisma.inscription.findUnique({
       where: { userId_formationId: { userId: req.user.id, formationId } }
@@ -80,18 +87,46 @@ export async function inscrireFormation(req: Request, res: Response) {
       return res.status(400).json({ message: "Vous êtes déjà inscrit à cette formation." });
     }
 
-    const inscription = await prisma.inscription.create({
-      data: {
-        userId: req.user.id,
-        formationId,
-      },
-      include: { formation: true }
-    });
 
-    res.status(201).json({ inscription, message: "Inscription à la formation réussie." });
+    // inscription à la formation + inscriptions AUTOMATIQUES aux cours
+    const result = await prisma.$transaction(async (tx) => {
+          // Inscription à la formation
+          const formationInscription = await tx.inscription.create({
+            data: {
+              userId: req.user!.id,
+              formationId,
+            },
+            include: { formation: true }
+          });
+
+          // Inscriptions automatiques aux cours
+          const coursInscriptionsData = formation.cours.map(c => ({
+            userId: req.user!.id,
+            coursId: c.id,
+          }));
+
+          if (coursInscriptionsData.length > 0) {
+            await tx.inscription.createMany({
+              data: coursInscriptionsData,
+              skipDuplicates: true
+            });
+          }
+
+          return formationInscription;
+        });
+
+    res.status(201).json({ 
+      inscription: result, 
+      coursAjoute: formation.cours.length, 
+      message: "Inscription à la formation réussie." });
+
   } catch (error: any) {
+    
     console.error(error);
-    res.status(500).json({ message: "Erreur lors de l'inscription.", details: error.message });
+
+    res.status(500).json({ 
+      message: "Erreur lors de l'inscription.", 
+      details: error.message });
   }
 }
 
@@ -166,7 +201,7 @@ export async function desinscrireCours(req: Request, res: Response) {
 
   try {
     await prisma.inscription.delete({
-      where: { userId_coursId: { userId: req.user.id, coursId } }
+      where: { userId_coursId: { userId: req.user.id, coursId : coursId as string } }
     });
 
     res.status(200).json({ message: "Désinscription réussie." });
@@ -185,11 +220,28 @@ export async function desinscrireFormation(req: Request, res: Response) {
   }
 
   try {
-    await prisma.inscription.delete({
-      where: { userId_formationId: { userId: req.user.id, formationId } }
-    });
+    await prisma.$transaction(async (tx) => {
+      // supprimer l'inscription à la formation
+      await tx.inscription.delete({
+        where: { userId_formationId: { userId: req.user!.id, formationId : formationId as string } }
+      });
 
-    res.status(200).json({ message: "Désinscription réussie." });
+      // trouver tous les cours de la formation
+      const cours = await tx.cours.findMany({
+        where: { formationId: formationId as string },
+        select: { id: true }
+      });
+
+      // supprimer les inscriptions aux cours
+      if (cours.length > 0) {
+        await tx.inscription.deleteMany({
+          where: {
+            userId: req.user!.id,
+            coursId: { in: cours.map(c => c.id) }
+          }
+        });
+      }
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Erreur lors de la désinscription." });
