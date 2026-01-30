@@ -14,8 +14,8 @@ export async function createQuestion(req: Request, res: Response) {
     return res.status(400).json({ message: "Champs invalides ou manquants." });
 
   const correctCount = responses.filter(r => r.bonneReponse === true).length;
-  if (correctCount !== 1)
-    return res.status(400).json({ message: "Il doit y avoir exactement une bonne réponse." });
+  if (correctCount < 1)
+    return res.status(400).json({ message: "Il doit y avoir au moins une réponse vraie." });
 
   try {
     const quizExist = await prisma.quiz.findUnique({
@@ -119,8 +119,8 @@ export async function updateQuestion(req: Request, res: Response) {
     return res.status(400).json({ message: "Données invalides." });
 
   const correctCount = responses.filter(r => r.bonneReponse === true).length;
-  if (correctCount !== 1)
-    return res.status(400).json({ message: "Il doit y avoir exactement une bonne réponse." });
+  if (correctCount < 1)
+    return res.status(400).json({ message: "Il doit y avoir au moins une réponse vraie." });
 
   try {
     const questionExist = await prisma.question.findUnique({
