@@ -1,67 +1,46 @@
 import React, { useState, useEffect } from 'react';
-import { X, FolderPlus, BookOpen } from 'lucide-react';
-import { createFormation, getAllCategories, createCategorie, getAllCours, updateCours } from '../services/api';
-import '../style/DashboardTeacher.css';
+import { X, Check, BookOpen, Layout, Loader2 } from 'lucide-react';
+import { createFormation, updateCours, getAllCategories } from '../services/api';
+import type { Cours } from '../types/cours';
+import type { Categorie } from '../types/categorie';
+import '../style/DashboardTeacher.css'; 
 
 interface Props {
-  isOpen?: boolean;
+  isOpen: boolean;
+  coursList: Cours[]; 
   onClose: () => void;
   onSuccess: () => void;
 }
 
-export function CreateFormationModal({ isOpen, onClose, onSuccess }: Props) {
+export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: Props) {
+  // --- ÉTATS DU FORMULAIRE ---
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [categorieId, setCategorieId] = useState<string>('');
+  const [categorieId, setCategorieId] = useState('');
   const [selectedCoursIds, setSelectedCoursIds] = useState<string[]>([]);
   
-  const [categories, setCategories] = useState<any[]>([]);
-  const [availableCours, setAvailableCours] = useState<any[]>([]);
-  
-  const [isAddingNewCat, setIsAddingNewCat] = useState(false);
-  const [newCatName, setNewCatName] = useState('');
+  // --- ÉTATS UI ---
+  const [categories, setCategories] = useState<Categorie[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
+  // Charger les catégories au montage
   useEffect(() => {
-    if (isOpen) fetchInitialData();
+    const fetchCats = async () => {
+      try {
+        const data = await getAllCategories();
+        setCategories(data);
+      } catch (err) {
+        console.error("Erreur catégories:", err);
+      }
+    };
+    if (isOpen) fetchCats();
   }, [isOpen]);
-
-  const fetchInitialData = async () => {
-    try {
-      const [cats, cours] = await Promise.all([getAllCategories(), getAllCours()]);
-      setCategories(cats);
-      // Filtrer pour ne montrer que les cours qui n'ont pas encore de formation
-      setAvailableCours(cours.filter((c: any) => !c.formationId));
-    } catch (err) {
-      setError("Erreur de chargement des données");
-    }
-  };
 
   if (!isOpen) return null;
 
-  const handleCatKeyDown = async (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      if (!newCatName.trim()) return;
-      try {
-        setLoading(true);
-        const newCat = await createCategorie(newCatName);
-        setCategories(prev => [...prev, newCat]);
-        setCategorieId(newCat.id);
-        setIsAddingNewCat(false);
-        setNewCatName('');
-        setError('');
-      } catch (err: any) {
-        setError("Erreur lors de la création de la catégorie");
-      } finally {
-        setLoading(false);
-      }
-    } else if (e.key === 'Escape') {
-      setIsAddingNewCat(false);
-      setNewCatName('');
-    }
-  };
+  // Filtrer pour ne montrer que les cours qui ne sont pas encore dans une formation
+  const availableCours = coursList.filter(c => !c.formationId);
 
   const toggleCours = (id: string) => {
     setSelectedCoursIds(prev => 
@@ -71,34 +50,38 @@ export function CreateFormationModal({ isOpen, onClose, onSuccess }: Props) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!categorieId) return setError("Veuillez sélectionner une catégorie.");
+    if (!title.trim()) return setError("Le titre est requis");
     
     setLoading(true);
-    setError('');
+    setError(null);
 
     try {
-      const formation = await createFormation({ 
-        title, 
-        description, 
-        categories: [categorieId] 
+      // 1. Création de la formation
+      const response = await createFormation({
+        title,
+        description,
+        categories: categorieId ? [categorieId] : []
       });
 
-      // Si des cours ont été sélectionnés, on les lie à la nouvelle formation
+      const newFormationId = response.formation.id;
+
+      // 2. Liaison des cours 
       if (selectedCoursIds.length > 0) {
         await Promise.all(
-          selectedCoursIds.map(id => updateCours(id, { formationId: formation.id }))
+          selectedCoursIds.map(cid => 
+            updateCours(cid, { formationId: newFormationId })
+          )
         );
       }
 
-      // Nettoyage et succès
+      // 3. Finalisation
       onSuccess();
       onClose();
+      // Reset
       setTitle('');
       setDescription('');
-      setCategorieId('');
       setSelectedCoursIds([]);
     } catch (err: any) {
-      console.error(err);
       setError(err.message || "Erreur lors de la création");
     } finally {
       setLoading(false);
@@ -107,95 +90,84 @@ export function CreateFormationModal({ isOpen, onClose, onSuccess }: Props) {
 
   return (
     <div className="modal-overlay">
-      <div className="modal-content">
-        <button type="button" className="close-button" title= "closeButton" onClick={onClose}>
-          <X size={24} />
-        </button>
-        
+      <div className="modal-content formation-modal">
         <div className="modal-header">
-          <h2><FolderPlus /> Nouvelle Formation</h2>
+          <div className="title-with-icon">
+            <Layout className="text-green" size={24} />
+            <h2>Nouvelle Formation</h2>
+          </div>
+          <button type='button' title='closeButton' onClick={onClose} className="btn-close"><X size={24} /></button>
         </div>
 
-        {error && <div className="error-alert">{error}</div>}
+        <form onSubmit={handleSubmit} className="modal-body">
+          {error && <div className="error-message">{error}</div>}
 
-        <form onSubmit={handleSubmit}>
-          <div className="input-group">
-            <label htmlFor="form-title">Titre de la formation *</label>
+          <div className="form-group">
+            <label>Titre de la formation</label>
             <input 
-              id="form-title"
-              className="form-input" 
+              type="text" 
               value={title} 
-              onChange={(e) => setTitle(e.target.value)} 
-              required 
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Ex: Devenir un expert React"
+              className="form-input"
             />
           </div>
 
-          <div className="input-group">
-            <label htmlFor="form-desc">Description *</label>
+          <div className="form-group">
+            <label>Description</label>
             <textarea 
-              id="form-desc"
-              className="form-input" 
-              aria-label='description'
-              value={description}
+              value={description} 
               onChange={(e) => setDescription(e.target.value)}
-              required
+              placeholder="Décrivez les objectifs de cette formation..."
+              className="form-input text-area"
             />
           </div>
 
-          <div className="input-group">
-            <label> Catégorie *</label>
-            <div className="cours-selection-grid">
+          <div className="form-group">
+            <label>Catégorie</label>
+            <select 
+              aria-label='categorie'
+              value={categorieId} 
+              onChange={(e) => setCategorieId(e.target.value)}
+              className="form-input"
+            >
+              <option value="">Sélectionner une catégorie</option>
               {categories.map(cat => (
-                <button 
-                  key={cat.id}
-                  type="button" 
-                  className={`cours-chip ${categorieId === cat.id ? 'selected' : ''}`}
-                  onClick={() => setCategorieId(cat.id)}
-                >
-                  {cat.name}
-                </button>
+                <option key={cat.id} value={cat.id}>{cat.name}</option>
               ))}
-              
-              {!isAddingNewCat ? (
-                <button type="button" className="cours-chip add-chip" onClick={() => setIsAddingNewCat(true)}>
-                  + Créer
-                </button>
-              ) : (
-                <input 
-                  className="form-input quick-cat-input" 
-                  placeholder="Nom" 
-                  autoFocus 
-                  onKeyDown={handleCatKeyDown}
-                  value={newCatName}
-                  onChange={(e) => setNewCatName(e.target.value)}
-                />
-              )}
-            </div>
+            </select>
           </div>
 
-          <div className="input-group">
-            <label><BookOpen size={16} /> Inclure des cours (Optionnel)</label>
+          <div className="form-group">
+            <label>Inclure des cours ({selectedCoursIds.length} sélectionnés)</label>
             <div className="cours-selection-grid">
               {availableCours.length > 0 ? (
                 availableCours.map(c => (
-                  <button 
-                    key={c.id}
-                    type="button"
-                    className={`cours-chip ${selectedCoursIds.includes(c.id) ? 'selected' : ''}`}
+                  <div 
+                    key={c.id} 
+                    className={`cours-selection-item ${selectedCoursIds.includes(c.id) ? 'active' : ''}`}
                     onClick={() => toggleCours(c.id)}
                   >
-                    {c.title}
-                  </button>
+                    <div className="selection-status">
+                      {selectedCoursIds.includes(c.id) ? <Check size={14} color="white" /> : <BookOpen size={14} />}
+                    </div>
+                    <span className="cours-title-label">{c.title}</span>
+                  </div>
                 ))
               ) : (
-                <small className="no-data">Aucun cours disponible pour le moment</small>
+                <p className="no-data-text">Aucun cours libre disponible.</p>
               )}
             </div>
           </div>
 
-          <button type="submit" className="btn-primary" disabled={loading}>
-            {loading ? 'Publication...' : 'Publier la formation'}
-          </button>
+          <div className="modal-footer">
+            <button type="button" onClick={onClose} className="btn-secondary" disabled={loading}>
+              Annuler
+            </button>
+            <button type="submit" className="btn-primary" disabled={loading}>
+              {loading ? <Loader2 className="animate-spin" size={18} /> : "Créer la formation"}
+            </button>
+          </div>
         </form>
       </div>
     </div>
