@@ -11,6 +11,7 @@ import quizRoutes from './routes/quiz.routes.js';
 import { authMiddleware } from './middlewares/auth.middleware.js';
 import questionRoutes from './routes/question.routes';
 import reponseRoutes from './routes/reponse.routes';
+import inscriptionRoutes from './routes/inscription.routes.js';
 
 const app = express();
 
@@ -40,6 +41,9 @@ app.use("/categories", categorieRoutes);
 app.use("/quiz", quizRoutes);
 app.use('/questions', questionRoutes);
 app.use('/reponses', reponseRoutes);
+
+// Inscriptions (étudiants)
+app.use('/inscriptions', inscriptionRoutes);
 
 // =======================
 // Middleware pour gérer les routes non trouvées

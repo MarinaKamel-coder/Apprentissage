@@ -1,19 +1,24 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { Index } from './pages/index';
+import { DashboardStudent } from './pages/student/dashboard-student';
+import { DashboardTeacher } from './pages/teacher/dashboard-teacher';
+import { CoursDetailPage } from './pages/student/CoursDetailPage';
+import { FormationDetailPage } from './pages/student/FormationDetailPage';
 import type { User } from './types/user';
-
+import { Role } from './types/role';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Vérification de la session au chargement
   useEffect(() => {
     const saved = localStorage.getItem('user');
     if (saved) {
       try {
         const data = JSON.parse(saved);
-        // On récupère l'utilisateur contenu dans l'objet de réponse
+        // On récupère soit data.user (si format API) soit data directement
         setUser(data.user || data);
       } catch (e) {
         localStorage.removeItem('user');
@@ -22,16 +27,69 @@ export default function App() {
     setLoading(false);
   }, []);
 
-  if (loading) return <div className="loading-screen">Chargement de l'application...</div>;
+  const handleLogout = () => {
+    localStorage.removeItem('user');
+    localStorage.removeItem('token'); // Si tu as un token
+    setUser(null);
+  };
+
+  if (loading) return <div className="loading-screen">Chargement...</div>;
 
   return (
     <Router>
       <Routes>
+        {/* Toujours la première page affichée */}
         <Route 
           path="/" 
-          element={<Index onLoginSuccess={(u) => setUser(u)} userFromApp={user} />} 
+          element={
+            <Index 
+              onLoginSuccess={(u) => setUser(u)} 
+              userFromApp={user} 
+              onLogout={handleLogout} 
+            />
+          } 
         />
-        <Route path="*" element={<Navigate to="/" />} />
+
+        {/* Route du Dashboard avec redirection si non connecté */}
+        <Route
+          path="/dashboard"
+          element={
+            user ? (
+              user.role === Role.ETUDIANT ?
+                <DashboardStudent user={user} onLogout={handleLogout} /> :
+                <DashboardTeacher user={user} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* Route détail d'un cours pour étudiants */}
+        <Route
+          path="/dashboard/cours/:id"
+          element={
+            user && user.role === Role.ETUDIANT ? (
+              <CoursDetailPage />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* Route détail d'une formation pour étudiants */}
+        <Route
+          path="/dashboard/formation/:id"
+          element={
+            user && user.role === Role.ETUDIANT ? (
+              <FormationDetailPage />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* Redirection automatique des erreurs 404 vers l'accueil */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   );

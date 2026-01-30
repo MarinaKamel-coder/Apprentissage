@@ -1,45 +1,37 @@
 import { useState } from 'react';
-import { Moon, Sun, Globe, TrendingUp, Search, Clock, Users, MessageSquare, ThumbsUp, Star, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Moon, Sun, Globe, TrendingUp, Search, Clock, Users, MessageSquare, ThumbsUp, Star, X, LayoutDashboard, LogOut } from 'lucide-react';
 import { SignInForm } from '../components/SignInForm';
 import { SignUpForm } from '../components/SignUpForm';
-import { DashboardStudent } from './student/dashboard-student';
-import { DashboardTeacher } from './teacher/dashboard-teacher';
 import type { User } from '../types/user';
-import { Role } from '../types/role';
 import '../style/index.css';
 
 
 interface IndexProps {
   onLoginSuccess: (user: User | null) => void;
   userFromApp: User | null;
+  onLogout: () => void;
 }
 
-export function Index({ onLoginSuccess, userFromApp }: IndexProps) {
+export function Index({ onLoginSuccess, userFromApp, onLogout}: IndexProps) {
   const [authMode, setAuthMode] = useState<'signin' | 'signup' | null>(null);
   const [userType, setUserType] = useState<'student' | 'teacher'>('student');
   const [darkMode, setDarkMode] = useState(false);
   const [language, setLanguage] = useState<'fr' | 'en'>('fr');
   const [searchQuery, setSearchQuery] = useState('');
+  const navigate = useNavigate(); 
 
   const toggleDarkMode = () => {
     setDarkMode(!darkMode);
     document.documentElement.classList.toggle('dark');
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('user');
-    onLoginSuccess(null); 
-  };
-
-  // --- LOGIQUE DE REDIRECTION (Vérifie le rôle de userFromApp) ---
-  if (userFromApp) {
-    if (userFromApp.role === Role.ETUDIANT) {
-      return <DashboardStudent user={userFromApp} onLogout={handleLogout} />;
-    }
-    if (userFromApp.role === Role.ENSEIGNANT) {
-      return <DashboardTeacher user={userFromApp} onLogout={handleLogout} />;
-    }
-  }
+  const handleAuthSuccess = (user: User) => {
+      onLoginSuccess(user);
+      setAuthMode(null);
+      navigate('/dashboard'); // Redirection immédiate
+    };
+ 
 
   // --- DONNÉES STATIQUES ---
   const trendingCourses = [ 
@@ -153,27 +145,13 @@ export function Index({ onLoginSuccess, userFromApp }: IndexProps) {
             </div>
 
             {authMode === 'signin' ? (
-              <SignInForm
-                userType={userType}
-                onSwitch={() => setAuthMode('signup')}
-                onSuccess={(user) => {
-                  onLoginSuccess(user); 
-                  setAuthMode(null);
-                }}
-              />
-            ) : (
-              <SignUpForm
-                userType={userType}
-                onSwitch={() => setAuthMode('signin')}
-                onSuccess={() => {
-                  alert("Inscription réussie ! Veuillez vous connecter pour accéder à votre espace.");
-                  setAuthMode('signin');
-                }}
-              />
-            )}
-          </div>
-        </div>
-      )}
+                          <SignInForm userType={userType} onSwitch={() => setAuthMode('signup')} onSuccess={handleAuthSuccess} />
+                        ) : (
+                          <SignUpForm userType={userType} onSwitch={() => setAuthMode('signin')} onSuccess={handleAuthSuccess} />
+                        )}
+                      </div>
+                    </div>
+                  )}
 
       {/* FOOTER */}
       {/* FOOTER */}

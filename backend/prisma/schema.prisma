@@ -25,6 +25,7 @@ model User {
   cours      Cours[]     @relation("TeacherCours") // ajouté relation inverse
   lecons     Lecon[]     @relation("TeacherLecon") // ajouté relation inverse
   quizzes    Quiz[] // un utilisateur peut avoir plusieurs quiz
+  inscriptions Inscription[] // inscriptions de l'étudiant
 
   createdAt  DateTime @default(now())
   modifiedAt DateTime @updatedAt
@@ -53,6 +54,7 @@ model Formation {
   teacher   User   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
 
   cours Cours[]
+  inscriptions Inscription[] // étudiants inscrits
 
   inheritedCategories Categorie[] @relation("FormationCategories")
 
@@ -76,6 +78,7 @@ model Cours {
   categorie   Categorie @relation(fields: [categorieId], references: [id], onDelete: Restrict)
 
   lecons Lecon[]
+  inscriptions Inscription[] // étudiants inscrits
 
   createdAt  DateTime @default(now())
   modifiedAt DateTime @updatedAt
@@ -85,6 +88,7 @@ model Lecon {
   id          String  @id @default(cuid())
   title       String
   description String?
+  published   Boolean @default(true)
   body        String? @db.Text
   videoUrl    String?
 
@@ -130,4 +134,24 @@ model Reponse {
 
   question   Question @relation(fields: [questionID], references: [id], onDelete: Cascade)
   questionID String
+}
+
+// Inscription d'un étudiant à un cours ou une formation
+model Inscription {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Un seul des deux doit être renseigné
+  coursId     String?
+  cours       Cours?     @relation(fields: [coursId], references: [id], onDelete: Cascade)
+  formationId String?
+  formation   Formation? @relation(fields: [formationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  // Empêche les doublons d'inscription
+  @@unique([userId, coursId])
+  @@unique([userId, formationId])
 }

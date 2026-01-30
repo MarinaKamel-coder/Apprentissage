@@ -51,7 +51,7 @@ export function SignInForm({ userType, onSwitch, onSuccess }: Props) {
         Connexion {userType === 'teacher' ? 'Enseignant' : 'Étudiant'}
       </h2>
       
-      {error && <div className="error" ></div>}
+      {error && <div className="error">{error}</div>}
 
       <div className="input-group">
         <Mail size={20} />
