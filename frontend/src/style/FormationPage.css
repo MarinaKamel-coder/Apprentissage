@@ -1,0 +1,223 @@
+/* Container Principal */
+.formation-page-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Grille des Formations */
+.formations-list-detailed {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 20px;
+}
+
+/* Carte de Formation */
+.formation-detailed-card {
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 16px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.formation-detailed-card.is-editing {
+  border-color: #10b981;
+  box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.1);
+  transform: translateY(-2px);
+}
+
+/* Layout Principal de la Carte */
+.formation-card-main {
+  display: flex;
+  padding: 24px;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.formation-icon-box {
+  background: rgba(0, 101, 124, 0.1);
+  padding: 16px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.is-editing .formation-icon-box {
+  background: rgba(16, 185, 129, 0.1);
+}
+
+/* Contenu Info */
+.formation-info-content {
+  flex: 1;
+}
+
+.info-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.info-header h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary, #1e293b);
+  margin: 0;
+}
+
+.formation-description {
+  color: var(--text-secondary, #64748b);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Inputs Mode Édition */
+.edit-mode-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.edit-input-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: 8px 12px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  width: 100%;
+  outline: none;
+}
+
+.edit-input-title:focus {
+  border-color: #10b981;
+}
+
+.edit-input-desc {
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 12px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  width: 100%;
+  min-height: 100px;
+  resize: vertical;
+  outline: none;
+}
+
+/* Actions (Boutons) */
+.formation-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.action-buttons-view, .action-buttons-edit {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-icon-edit, .btn-icon-delete, .btn-icon-save, .btn-icon-cancel {
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-icon-edit { background: #f1f5f9; color: #475569; }
+.btn-icon-edit:hover { background: #e2e8f0; }
+
+.btn-icon-delete { background: #fef2f2; color: #ef4444; }
+.btn-icon-delete:hover { background: #fee2e2; }
+
+.btn-icon-save { background: #10b981; color: white; }
+.btn-icon-save:hover { background: #059669; }
+
+.btn-icon-cancel { background: #94a3b8; color: white; }
+.btn-icon-cancel:hover { background: #64748b; }
+
+/* Section des Cours */
+.formation-cours-section {
+  background: var(--bg-alt, #f8fafc);
+  padding: 20px 24px;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+.formation-cours-section h4 {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  margin-bottom: 15px;
+}
+
+.cours-selection-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Badges & Pills */
+.mini-cours-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+}
+
+.cours-select-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+
+.cours-select-pill.active {
+  background: #00657C;
+  color: white;
+  border-color: #00657C;
+}
+
+.no-data-text {
+  font-style: italic;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+/* Spinner */
+.loading-state {
+  display: flex;
+  justify-content: center;
+  padding: 50px;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #00657C;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
