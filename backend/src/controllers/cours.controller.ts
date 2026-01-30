@@ -107,6 +107,11 @@ export async function updateCours(req: Request, res: Response) {
         categorieId,
         formationId: formationId || null,
       },
+      include: { 
+        lecons: true, 
+        formation: true, 
+        categorie: true 
+      },
     });
 
     res.status(200).json({ cours, message: "Cours mis à jour avec succès." });
