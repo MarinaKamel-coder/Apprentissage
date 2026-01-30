@@ -1,5 +1,5 @@
-
 import type { Quiz } from "./quiz";
+import type { Cours } from "./cours";
 
 export interface Lecon {
     id: string;
@@ -10,6 +10,7 @@ export interface Lecon {
     videoUrl?: string | null;    
     teacherId: string;           
     coursId: string;
+    cours?: Cours;
     quizId?: string | null;      
     quiz?: Quiz | null;          
 }

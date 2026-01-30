@@ -9,8 +9,11 @@ import type { Cours } from '../../types/cours';
 
 // Composants & Modals
 import { CoursesPage } from './CoursesPage';
+import { QuizPage } from './QuizPage';
+import { FormationPage } from './FormationPage';
 import { CreateFormationModal } from '../../components/CreateFormationModal';
 import { CreateCoursModal } from '../../components/CreateCoursModal';
+import { CreateQuizModal } from '../../components/CreateQuizModal';
 import { Support } from '../Support';
 
 // Services
@@ -18,6 +21,7 @@ import { getAllFormations, getAllCategories,getAllCours } from '../../services/a
 
 // Styles
 import '../../style/DashboardTeacher.css'; 
+import '../../style/QuizPage.css';
 
 interface Props {
   user: User;
@@ -35,12 +39,16 @@ export function DashboardTeacher({ user, onLogout }: Props) {
   // --- ÉTATS UI ---
   const [isFormationModalOpen, setIsFormationModalOpen] = useState(false);
   const [isCoursModalOpen, setIsCoursModalOpen] = useState(false);
+  const [isQuizModalOpen, setIsQuizModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  // NOUVEAU : État pour mémoriser les filtres de QuizPage
+  const [quizContext, setQuizContext] = useState({ formationId: '', coursId: '' });
+  
   // --- PAGINATION ---
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 3;
@@ -49,14 +57,24 @@ export function DashboardTeacher({ user, onLogout }: Props) {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [formationsData, categoriesData,coursData] = await Promise.all([
+      const [formationsData, categoriesData, coursData] = await Promise.all([
         getAllFormations(),
         getAllCategories(),
         getAllCours()
       ]);
+
       setFormations(formationsData);
       setCategories(categoriesData);
-      setCours(coursData);
+
+      // FORCE le format tableau
+      // Si coursData est l'objet { cours: [], message: "" }, on prend coursData.cours
+      const validatedCours = Array.isArray(coursData) 
+        ? coursData 
+        : (coursData as any).cours || [];
+
+      setCours(validatedCours);
+      
+      console.log("Cours validés pour la modale:", validatedCours);
     } catch (error) {
       console.error("Erreur chargement:", error);
     } finally {
@@ -242,9 +260,27 @@ export function DashboardTeacher({ user, onLogout }: Props) {
 
             
             {activeTab === 'cours' && (
-              <CoursesPage /> 
+              <CoursesPage onAddQuiz={() => {
+                setQuizContext({ formationId: '', coursId: '' }); // Reset si vient d'ailleurs
+                setActiveTab('quiz');
+                setIsQuizModalOpen(true);
+              }} /> 
+            )}
+
+            {activeTab === 'quiz' && (
+              <QuizPage 
+                coursList={cours}
+                onOpenCreateModal={(fId, cId) => {
+                  setQuizContext({ formationId: fId || '', coursId: cId || '' });
+                  setIsQuizModalOpen(true);
+                }} 
+              />
             )}
             
+            {activeTab === 'formation' && (
+              <FormationPage 
+              />
+            )}
             {activeTab === 'support' && <Support user={user} onBack={() => setActiveTab('accueil')} />}
           </>
         )}
@@ -252,17 +288,31 @@ export function DashboardTeacher({ user, onLogout }: Props) {
 
       {/* 4. MODALS */}
       {isFormationModalOpen && (
-        <CreateFormationModal 
-          isOpen={isFormationModalOpen}
-          onClose={() => setIsFormationModalOpen(false)} 
-          onSuccess={() => { setIsFormationModalOpen(false); fetchData(); }}
-        />
+      <CreateFormationModal 
+        isOpen={isFormationModalOpen}
+        coursList={cours} 
+        onClose={() => setIsFormationModalOpen(false)} 
+        onSuccess={() => { setIsFormationModalOpen(false); fetchData(); }}
+      />
       )}
       {isCoursModalOpen && (
         <CreateCoursModal 
           formations={formations}
           onClose={() => setIsCoursModalOpen(false)} 
           onSuccess={() => { setIsCoursModalOpen(false); fetchData(); }}
+        />
+      )}
+      {isQuizModalOpen && (
+        <CreateQuizModal 
+          coursList={cours}
+          // On passe les IDs récupérés depuis QuizPage
+          selectedFormationId={quizContext.formationId}
+          selectedCoursId={quizContext.coursId}
+          onClose={() => setIsQuizModalOpen(false)}
+          onSuccess={() => {
+            setIsQuizModalOpen(false);
+            fetchData();
+          }}
         />
       )}
     </div>

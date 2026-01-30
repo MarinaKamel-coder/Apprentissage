@@ -4,6 +4,7 @@ import { requireRole } from "../middlewares/roles.middleware.js";
 import { Role } from "../generated/prisma/client.js";
 
 import {
+  getAllQuizzes,
   getQuizById,
   createQuiz,
   updateQuiz,
@@ -13,7 +14,7 @@ import {
 const router = Router();
 
 // Routes publiques
-
+router.get("/", getAllQuizzes);
 router.get("/:id", getQuizById);      // Lire un quiz spécifique
 
 // Routes protégées → enseignants ou admin seulement

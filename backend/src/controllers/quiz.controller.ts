@@ -1,6 +1,21 @@
 import type { Request, Response } from "express";
 import prisma from "../prisma/client.js";
 
+export async function getAllQuizzes(req: Request, res: Response) {
+  try {
+    const quizzes = await prisma.quiz.findMany({
+      include: { 
+        lecon: true, 
+        questions: { include: { options: true } }, 
+        teacher: true 
+      },
+    });
+    res.status(200).json(quizzes);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Erreur serveur lors de la récupération des quiz." });
+  }
+}
 // Créer un quiz → admin ou enseignant
 export async function createQuiz(req: Request, res: Response) {
   const { title, description, leconId } = req.body;
