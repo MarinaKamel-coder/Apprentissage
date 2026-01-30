@@ -13,3 +13,21 @@
 
     ** Le StoryMaping ce trouve dans le dossier SPRINT_name_RETRO... du projet.
 
+# Retrospective
+## A continuer:
+ -> La comminication qui est toujours aussi bonne
+ -> Incrementer de facon reguliere le projet
+
+ ## + faire
+-> Mieux structurer le backlog (bordelique)
+-> Lever plus rapidement le flag en cas de probleme
+-> Plus de rencontre pour etre plus synchronise sur le developpement
+
+## - faire
+-> Fair du code de test directement dnas le fichier du projet ce referer a la BD au lieux de creer des objet fictif
+
+## Commencer. afaire
+-> Personne n'a apporter de point ici
+
+## Arreter de faire
+-> Na pas travailler sur la brnache main
