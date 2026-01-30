@@ -1,21 +1,23 @@
 import React, { useState, useEffect } from 'react';
-// 1. Ajoutez l'icône Eye et X
 import { Plus, Edit2, Trash2, MessageSquare, BookOpen, Eye, X } from 'lucide-react';
 import type { Cours } from '../../types/cours';
 import { AddLeconModal } from '../../components/AddLeconModal';
-import { LeconView } from '../../components/LeconView'; // 2. Importez votre composant de rendu
+import { LeconView } from '../../components/LeconView';
 import { getAllCours, deleteLecon, updateLecon } from '../../services/api';
 import '../../style/CoursesPage.css';
 
-export const CoursesPage: React.FC = () => {
+
+interface CoursesPageProps {
+  onAddQuiz?: () => void;
+}
+
+export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
   const [coursList, setCoursList] = useState<Cours[]>([]);
   const [selectedCoursId, setSelectedCoursId] = useState<string | null>(null);
   const [editingLecon, setEditingLecon] = useState<any | null>(null);
-  const [previewLecon, setPreviewLecon] = useState<any | null>(null); // 3. État pour l'aperçu
+  const [previewLecon, setPreviewLecon] = useState<any | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-
-  // ... (vos fonctions refreshData, toggleLeconStatus, handleDelete restent identiques)
 
   const refreshData = async () => {
     try {
@@ -59,13 +61,10 @@ export const CoursesPage: React.FC = () => {
   const currentCours = coursList.find(c => c.id === selectedCoursId);
 
   if (loading) return <div className="loading-state">Chargement...</div>;
-  if (!currentCours && !loading) return <div className="loading-state">Aucun cours trouvé.</div>;
 
   return (
     <div className="courses-dashboard-layout">
-      {/* SIDEBAR */}
       <aside className="courses-nav-sidebar">
-        {/* ... (votre code sidebar) */}
         <div className="sidebar-header">
           <h3><BookOpen size={18} /> Mes Cours</h3>
         </div>
@@ -87,7 +86,6 @@ export const CoursesPage: React.FC = () => {
           <button className="btn-action-primary" onClick={() => setIsModalOpen(true)}>
             Nouvelle Leçon <Plus size={18} />
           </button>
-          {/* ... (votre code header info) */}
           <div className="header-central-info">
             <h1>{currentCours?.title}</h1>
             <div className="meta-info-group">
@@ -113,7 +111,6 @@ export const CoursesPage: React.FC = () => {
                   </div>
                   
                   <div className="lecon-content">
-                    {/* ... (votre rendu de contenu de carte) */}
                     <div className="top-section">
                       <div className="media-box">
                         {lecon.videoUrl && <div className="video-indicator">Vidéo</div>}
@@ -131,15 +128,9 @@ export const CoursesPage: React.FC = () => {
                     <footer className="lecon-footer">
                       <button className="btn-comment"><MessageSquare size={16} /> Commentaires</button>
                       <div className="management-btns">
-                        {/* 4. BOUTON APERÇU AJOUTÉ ICI */}
-                        <button 
-                          title="Voir l'aperçu" 
-                          className="btn-preview" 
-                          onClick={() => setPreviewLecon(lecon)}
-                        >
+                        <button title="Voir l'aperçu" className="btn-preview" onClick={() => setPreviewLecon(lecon)}>
                           <Eye size={16} />
                         </button>
-
                         <button title="modifier" className="btn-edit" onClick={() => setEditingLecon(lecon)}>
                           <Edit2 size={16} />
                         </button>
@@ -152,11 +143,10 @@ export const CoursesPage: React.FC = () => {
                 </article>
               ))
             ) : (
-              <div className="empty-results">Aucune leçon. Cliquez sur "Nouvelle Leçon".</div>
+              <div className="empty-results">Aucune leçon trouvée.</div>
             )}
           </main>
 
-          {/* ... (votre code sidebar quiz) */}
           <aside className="quiz-sidebar">
             <div className="sidebar-sticky">
               <h4 style={{marginBottom: '15px', color: 'var(--color-sage-dark)'}}>Quiz liés</h4>
@@ -164,26 +154,22 @@ export const CoursesPage: React.FC = () => {
                 <button key={lecon.id} className="quiz-button">Quiz {idx + 1}</button>
               ))}
               <button className="quiz-button final">Quiz Final</button>
-              <button title='Ajouter un quiz' className="btn-sidebar-add"><Plus size={24} /></button>
+              {/* Le bouton + redirige maintenant vers l'onglet Quiz */}
+              <button onClick={onAddQuiz} title='Ajouter un quiz' className="btn-sidebar-add">
+                <Plus size={24} />
+              </button>
             </div>
           </aside>
         </div>
       </div>
 
-      {/* 5. MODALE D'APERÇU */}
+      {/* MODALE APERÇU */}
       {previewLecon && (
         <div className="modal-overlay preview-overlay">
           <div className="modal-content preview-modal">
             <header className="modal-header">
-              <div className="modal-title">
-                <Eye size={20} className="text-sage" />
-                <h2>Aperçu de la leçon</h2>
-              </div>
-              
-              {/* Le bouton est de retour à droite */}
-              <button type='button' title='closeButton' className="ferm-button" onClick={() => setPreviewLecon(null)}>
-                <X size={24} />
-              </button>
+              <div className="modal-title"><Eye size={20} /> <h2>Aperçu</h2></div>
+              <button type='button' title='closeButton' className="ferm-button" onClick={() => setPreviewLecon(null)}><X size={24} /></button>
             </header>
             <div className="preview-scroll-area">
               <LeconView lecon={previewLecon} />
@@ -198,10 +184,7 @@ export const CoursesPage: React.FC = () => {
           coursId={selectedCoursId} 
           leconToEdit={editingLecon} 
           currentCount={currentCours?.lecons?.length || 0}
-          onClose={() => {
-            setIsModalOpen(false);
-            setEditingLecon(null);
-          }} 
+          onClose={() => { setIsModalOpen(false); setEditingLecon(null); }} 
           onSuccess={refreshData}
         />
       )}
