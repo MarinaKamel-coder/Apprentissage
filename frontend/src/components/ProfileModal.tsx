@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X } from "lucide-react";
+import { Edit2, X } from "lucide-react";
 import type { User } from "../types/user";
 import { updateUser } from "../services/api"; // your existing function
 
@@ -100,84 +100,150 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
 };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 0, left: 0, right: 0, bottom: 0,
-        backgroundColor: "rgba(0,0,0,0.5)",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        zIndex: 2000
-      }}
-      onClick={onClose}
-    >
+<div
+  style={{
+    position: "fixed",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 2000,
+  }}
+  onClick={onClose}
+>
+  <div
+    style={{
+      backgroundColor: "white",
+      borderRadius: "16px",
+      padding: "2rem",
+      maxWidth: "420px",
+      width: "90%",
+      boxShadow: "0 8px 24px rgba(0,0,0,0.15)",
+    }}
+    onClick={(e) => e.stopPropagation()}
+  >
+    {/* Header */}
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
+      <h2 style={{ margin: 0 }}>Mon profil</h2>
+      <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer" }}>
+        <X size={24} />
+      </button>
+    </div>
+
+    {/* Avatar */}
+    <div style={{ textAlign: "center", marginBottom: "1.5rem", position: "relative" }}>
       <div
         style={{
-          backgroundColor: "white",
-          borderRadius: "12px",
-          padding: "2rem",
-          maxWidth: "400px",
-          width: "90%"
+          width: "100px",
+          height: "100px",
+          borderRadius: "50%",
+          border: "2px solid #059669",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "#f3f4f6",
+          fontSize: "2rem",
+          color: "#059669",
+          overflow: "hidden",
+          margin: "0 auto",
+          cursor: "pointer",
+          boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
         }}
-        onClick={(e) => e.stopPropagation()}
+        onClick={() => document.getElementById("avatar-upload")?.click()}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-          <h2 style={{ margin: 0 }}>Mon profil</h2>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer" }}>
-            <X size={24} />
-          </button>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          <div style={{ textAlign: "center" }}>
-            <img
-              src={preview}
-              alt="Avatar"
-              style={{ width: "80px", height: "80px", borderRadius: "50%", objectFit: "cover", marginBottom: "0.5rem" }}
-            />
-            <input type="file" accept="image/*" onChange={handleAvatarChange} />
-          </div>
-
-          <input
-            type="text"
-            placeholder="Prénom"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            style={{ padding: "0.5rem", borderRadius: "6px", border: "1px solid #d1d5db" }}
+        {preview ? (
+          <img
+            src={preview}
+            alt="Avatar"
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
           />
-          <input
-            type="text"
-            placeholder="Nom"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            style={{ padding: "0.5rem", borderRadius: "6px", border: "1px solid #d1d5db" }}
-          />
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            style={{ padding: "0.5rem", borderRadius: "6px", border: "1px solid #d1d5db" }}
-          />
-
-          <button
-            onClick={handleSave}
-            disabled={loading}
-            style={{
-              padding: "0.75rem",
-              borderRadius: "8px",
-              border: "none",
-              backgroundColor: "#059669",
-              color: "white",
-              cursor: loading ? "not-allowed" : "pointer"
-            }}
-          >
-            {loading ? "Mise à jour..." : "Sauvegarder"}
-          </button>
-        </div>
+        ) : (
+          <>+</>
+        )}
       </div>
+
+      {/* Edit icon */}
+      <button
+        type="button"
+        onClick={() => document.getElementById("avatar-upload")?.click()}
+        style={{
+          position: "absolute",
+          bottom: "-10px",
+          right: "calc(50% - 12px)",
+          backgroundColor: "#059669",
+          borderRadius: "50%",
+          border: "none",
+          padding: "4px",
+          cursor: "pointer",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+        title="Modifier l'image"
+      >
+        <Edit2 size={20} color="white" />
+      </button>
+
+      {/* Hidden file input */}
+      <input
+        id="avatar-upload"
+        type="file"
+        accept="image/*"
+        onChange={handleAvatarChange}
+        style={{ display: "none" }}
+      />
     </div>
+
+    {/* Inputs */}
+    <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+      <input
+        type="text"
+        placeholder="Prénom"
+        value={firstName}
+        onChange={(e) => setFirstName(e.target.value)}
+        style={{ padding: "0.5rem", borderRadius: "8px", border: "1px solid #d1d5db" }}
+      />
+      <input
+        type="text"
+        placeholder="Nom"
+        value={lastName}
+        onChange={(e) => setLastName(e.target.value)}
+        style={{ padding: "0.5rem", borderRadius: "8px", border: "1px solid #d1d5db" }}
+      />
+      <input
+        type="email"
+        placeholder="Email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        style={{ padding: "0.5rem", borderRadius: "8px", border: "1px solid #d1d5db" }}
+      />
+
+      <button
+        onClick={handleSave}
+        disabled={loading}
+        style={{
+          padding: "0.75rem",
+          borderRadius: "8px",
+          border: "none",
+          backgroundColor: "#059669",
+          color: "white",
+          fontWeight: 600,
+          cursor: loading ? "not-allowed" : "pointer",
+          transition: "background-color 0.2s",
+        }}
+        onMouseEnter={(e) => !loading && (e.currentTarget.style.backgroundColor = "#047857")}
+        onMouseLeave={(e) => !loading && (e.currentTarget.style.backgroundColor = "#059669")}
+      >
+        {loading ? "Mise à jour..." : "Sauvegarder"}
+      </button>
+    </div>
+  </div>
+</div>
+
   );
 }
 
