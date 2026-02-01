@@ -301,3 +301,18 @@ export async function createCategorie(name: string): Promise<any> {
   if (!res.ok) throw new Error(result.message || 'Erreur création catégorie');
   return result;
 }
+
+// =======================
+// --- USERS ---
+// =======================
+
+export async function updateUser(id: string, data: Partial<User>): Promise<User> {
+  const res = await fetch(`${API_BASE_URL}/users/${id}`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  });
+  const result = await res.json();
+  if (!res.ok) throw new Error(result.message || 'Erreur mise à jour utilisateur');
+  return result.user || result;
+}
