@@ -41,7 +41,6 @@ export async function signUp(data: any): Promise<User> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-  
   const result = await res.json();
   if (!res.ok) throw new Error(result.message || 'Erreur inscription');
   return result.user || result;

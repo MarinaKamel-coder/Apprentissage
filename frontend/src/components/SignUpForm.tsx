@@ -3,6 +3,7 @@ import { Mail, Lock, User } from 'lucide-react';
 import { signUp } from '../services/api';
 import type { User as UserType } from '../types/user';
 import { Role } from '../types/role';
+import { signIn } from '../services/api';
 
 interface Props {
   userType: 'student' | 'teacher';
@@ -35,11 +36,13 @@ export function SignUpForm({ userType, onSwitch, onSuccess }: Props) {
         role: userType === 'student' ? Role.ETUDIANT : Role.ENSEIGNANT,
       });
 
-      localStorage.setItem('user', JSON.stringify(user));
-      onSuccess(user);
-    } catch {
-      console.error("Détails de l'erreur:", error);
-      setError("Erreur lors de l'inscription");
+      const loggedInUser = await signIn({ email, password });
+
+      localStorage.setItem('user', JSON.stringify(loggedInUser));
+      onSuccess(loggedInUser);
+    } catch (err: any) {
+      console.error("Détails de l'erreur:", err);
+      setError(err.message || "Erreur lors de l'inscription");
     }
   };
 
