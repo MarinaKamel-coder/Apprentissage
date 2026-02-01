@@ -57,7 +57,9 @@ export async function signIn(data: any): Promise<User> {
   const result = await res.json(); 
   if (!res.ok) throw new Error(result.message || 'Erreur connexion');
 
-  localStorage.setItem('user', JSON.stringify(result));
+  localStorage.setItem('token', result.token);
+  localStorage.setItem('user', JSON.stringify(result.user));
+
   return result.user; 
 }
 

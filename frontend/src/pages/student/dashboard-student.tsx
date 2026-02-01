@@ -5,10 +5,12 @@ import type { CourseUI as Course } from '../../types/cours-ui';
 import type { Suggestion } from '../../types/suggestion';
 import type { Formation } from '../../types/formation';
 import type { Cours } from '../../types/cours';
+import type { User } from '../../types/user';
 import type { DashboardStudentProps as Props } from '../../types/dashboard';
 import { Support } from '../Support';
 import "../../style/DashboardStudent.css";
 import { ProfileModal } from '../../components/profileModal';
+
 
 
 export function DashboardStudent({ user, onLogout }: Props) {
@@ -20,6 +22,12 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showSupport, setShowSupport] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User>(() => {
+    const storedUser = localStorage.getItem("user");
+    return storedUser ? JSON.parse(storedUser) : user;
+  });
+
+
 
 
   const toggleFavorite = (id: number) => {
@@ -49,16 +57,9 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const [selectedItem, setSelectedItem] = useState<{ type: 'cours' | 'formation'; item: Cours | Formation } | null>(null);
   const [inscriptionLoading, setInscriptionLoading] = useState(false);
 
-  // Récupérer le token depuis localStorage (stocké dans l'objet user)
+  // Récupérer le token
   const getToken = () => {
-    const userString = localStorage.getItem("user");
-    if (!userString) return null;
-    try {
-      const data = JSON.parse(userString);
-      return data.token || null;
-    } catch {
-      return null;
-    }
+    return localStorage.getItem("token"); //  token stored separately
   };
 
   // Charger les cours et formations auxquels l'étudiant est inscrit
@@ -263,7 +264,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
               onClick={() => setShowProfileMenu(!showProfileMenu)}
             >
               <span>👤</span>
-              {user.firstName} {user.lastName}
+              {currentUser.firstName} 
             </button>
 
             {showProfileMenu && (
@@ -285,7 +286,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
                   color: "#111827",
                   fontWeight: "600"
                 }}>
-                  {user.firstName} {user.lastName}
+                  {currentUser.firstName} {currentUser.lastName}
                 </div>
                 <button 
                   style={{
@@ -355,12 +356,11 @@ export function DashboardStudent({ user, onLogout }: Props) {
             {/* Render ProfileModal */}
             {showProfileModal && (
               <ProfileModal
-                user={user}
+                user={currentUser}
                 onClose={() => setShowProfileModal(false)}
                 onUpdate={(updatedUser) => {
                   localStorage.setItem("user", JSON.stringify(updatedUser));
-                  // Optionally update dashboard state if you store 'user' in state
-                  // setUser(updatedUser);
+                  setCurrentUser(updatedUser); // <— THIS is key
                 }}
               />
             )}

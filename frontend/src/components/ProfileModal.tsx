@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import type { User } from "../types/user";
+import { updateUser } from "../services/api"; // your existing function
 
 interface ProfileModalProps {
   user: User;
@@ -28,40 +29,75 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
     reader.readAsDataURL(file);
   };
 
-  // Fake upload for testing
-  const handleUploadAvatar = async (): Promise<string | undefined> => {
-    if (!avatarFile) return undefined;
+  // Upload avatar to backend
+  const handleUploadAvatar = async (): Promise<string> => {
+  if (!avatarFile) return preview;
 
-    // Instead of calling backend, just return a local URL
-    return URL.createObjectURL(avatarFile);
-  };
+  const formData = new FormData();
+  formData.append("avatar", avatarFile);
+
+  const token = localStorage.getItem("token"); 
+  if (!token) {
+        alert("Vous devez être connecté pour mettre à jour votre avatar");
+        return preview;
+    }
+
+  const res = await fetch(`http://localhost:3000/users/${user.id}/avatar`, {
+    method: "POST",
+    body: formData,
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: "Erreur upload avatar" }));
+    throw new Error(err.message || "Erreur upload avatar");
+  }
+
+  const result = await res.json();
+  return result.user.avatarUrl; 
+};
 
   const handleSave = async () => {
-    setLoading(true);
-    try {
-      let avatarUrl = preview;
+  setLoading(true);
+  try {
+    let avatarUrl = preview;
 
-      if (avatarFile) {
-        avatarUrl = (await handleUploadAvatar()) || preview;
-      }
-
-      const updatedUser: User = {
-        ...user,
-        firstName,
-        lastName,
-        email,
-        avatarUrl
-      };
-
-      onUpdate(updatedUser);
-      localStorage.setItem("user", JSON.stringify(updatedUser));
-      onClose();
-    } catch (err: any) {
-      alert(err.message || "Erreur lors de la mise à jour du profil");
-    } finally {
-      setLoading(false);
+    if (avatarFile) {
+      avatarUrl = await handleUploadAvatar(); // upload first
+      setPreview(avatarUrl); // update preview immediately
     }
-  };
+
+    const token = localStorage.getItem("token");
+
+    // Update user data (firstName, lastName, email, avatarUrl)
+    const res = await fetch(`http://localhost:3000/users/${user.id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ firstName, lastName, email, avatarUrl }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ message: "Erreur mise à jour" }));
+      throw new Error(err.message || "Erreur mise à jour");
+    }
+
+    const data = await res.json();
+    const updatedUser: User = data.user;
+
+    onUpdate(updatedUser);
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+    onClose();
+  } catch (err: any) {
+    alert(err.message || "Erreur lors de la mise à jour du profil");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div
@@ -117,6 +153,13 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
             onChange={(e) => setLastName(e.target.value)}
             style={{ padding: "0.5rem", borderRadius: "6px", border: "1px solid #d1d5db" }}
           />
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            style={{ padding: "0.5rem", borderRadius: "6px", border: "1px solid #d1d5db" }}
+          />
 
           <button
             onClick={handleSave}
@@ -137,3 +180,4 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
     </div>
   );
 }
+
