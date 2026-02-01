@@ -74,6 +74,7 @@ export const login = async (req: Request<{}, {}, LoginRequest>, res: Response) =
         lastName: user.lastName,
         email: user.email,
         role: user.role,
+        avatarUrl: user.avatarUrl,
       },
       token,
     });

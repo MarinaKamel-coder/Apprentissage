@@ -14,8 +14,15 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
   const [lastName, setLastName] = useState(user.lastName);
   const [email, setEmail] = useState(user.email);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState(user.avatarUrl || "/uploads/default.jpg");
+  const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const displayedAvatar = preview // local preview first
+    ? preview
+    : user.avatarUrl
+    ? `http://localhost:3000${user.avatarUrl}` // backend avatar
+    : "/assets/avatar-placeholder.png"; // frontend placeholder
+
+
 
   // Handle file selection locally
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -31,16 +38,16 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
 
   // Upload avatar to backend
   const handleUploadAvatar = async (): Promise<string> => {
-  if (!avatarFile) return preview;
+  if (!avatarFile) return displayedAvatar; // always a string
 
   const formData = new FormData();
   formData.append("avatar", avatarFile);
 
   const token = localStorage.getItem("token"); 
   if (!token) {
-        alert("Vous devez être connecté pour mettre à jour votre avatar");
-        return preview;
-    }
+    alert("Vous devez être connecté pour mettre à jour votre avatar");
+    return displayedAvatar; // fallback string
+  }
 
   const res = await fetch(`http://localhost:3000/users/${user.id}/avatar`, {
     method: "POST",
@@ -56,8 +63,9 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
   }
 
   const result = await res.json();
-  return result.user.avatarUrl; 
+  return result.user.avatarUrl || displayedAvatar; // ensure string
 };
+
 
   const handleSave = async () => {
   setLoading(true);
@@ -134,69 +142,65 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
       </button>
     </div>
 
-    {/* Avatar */}
-    <div style={{ textAlign: "center", marginBottom: "1.5rem", position: "relative" }}>
-      <div
-        style={{
-          width: "100px",
-          height: "100px",
-          borderRadius: "50%",
-          border: "2px solid #059669",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "#f3f4f6",
-          fontSize: "2rem",
-          color: "#059669",
-          overflow: "hidden",
-          margin: "0 auto",
-          cursor: "pointer",
-          boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
-        }}
-        onClick={() => document.getElementById("avatar-upload")?.click()}
-      >
-        {preview ? (
-          <img
-            src={preview}
-            alt="Avatar"
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
-          />
-        ) : (
-          <>+</>
-        )}
-      </div>
+ {/* Avatar */}
+<div style={{ textAlign: "center", marginBottom: "1.5rem", position: "relative" }}>
+  {/* Avatar circle */}
+ <div
+  style={{
+    width: "80px",
+    height: "80px",
+    borderRadius: "50%",
+    border: "2px solid #059669",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#f3f4f6",
+    overflow: "hidden",
+    margin: "0 auto",
+    cursor: "pointer",
+    boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+  }}
+  onClick={() => document.getElementById("avatar-upload")?.click()}
+>
+  <img
+    src={displayedAvatar}
+    alt="Avatar"
+    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+  />
+</div>
 
-      {/* Edit icon */}
-      <button
-        type="button"
-        onClick={() => document.getElementById("avatar-upload")?.click()}
-        style={{
-          position: "absolute",
-          bottom: "-10px",
-          right: "calc(50% - 12px)",
-          backgroundColor: "#059669",
-          borderRadius: "50%",
-          border: "none",
-          padding: "4px",
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-        title="Modifier l'image"
-      >
-        <Edit2 size={20} color="white" />
-      </button>
 
-      {/* Hidden file input */}
-      <input
-        id="avatar-upload"
-        type="file"
-        accept="image/*"
-        onChange={handleAvatarChange}
-        style={{ display: "none" }}
-      />
-    </div>
+  {/* Edit icon */}
+  <button
+    type="button"
+    onClick={() => document.getElementById("avatar-upload")?.click()}
+    style={{
+      position: "absolute",
+      bottom: "-6px",
+      right: "calc(50% - 12px)",
+      backgroundColor: "#059669",
+      borderRadius: "50%",
+      border: "none",
+      padding: "3px",
+      cursor: "pointer",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+    }}
+    title="Modifier l'image"
+  >
+    <Edit2 size={20} color="white" />
+  </button>
+
+  {/* Hidden file input */}
+  <input
+    id="avatar-upload"
+    type="file"
+    accept="image/*"
+    onChange={handleAvatarChange}
+    style={{ display: "none" }}
+  />
+</div>
 
     {/* Inputs */}
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
@@ -222,6 +226,7 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
         style={{ padding: "0.5rem", borderRadius: "8px", border: "1px solid #d1d5db" }}
       />
 
+      {/* Save button */}
       <button
         onClick={handleSave}
         disabled={loading}

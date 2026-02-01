@@ -9,7 +9,7 @@ import type { User } from '../../types/user';
 import type { DashboardStudentProps as Props } from '../../types/dashboard';
 import { Support } from '../Support';
 import "../../style/DashboardStudent.css";
-import { ProfileModal } from '../../components/profileModal';
+import { ProfileModal } from '../../components/ProfileModal';
 
 
 
@@ -28,6 +28,9 @@ export function DashboardStudent({ user, onLogout }: Props) {
   });
 
 
+  const avatarSrc = currentUser?.avatarUrl
+    ? `http://localhost:3000${currentUser.avatarUrl}`
+    : "/assets/avatar-placeholder.png"; // frontend placeholder
 
 
   const toggleFavorite = (id: number) => {
@@ -257,14 +260,23 @@ export function DashboardStudent({ user, onLogout }: Props) {
             <div 
               style={{ position: "relative" }}
             >
-              {/* Profile dropdown button */}
-            <button 
-              className="btn" 
+            {/* Profile dropdown button */}
+              <button
+              className="btn"
               style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
               onClick={() => setShowProfileMenu(!showProfileMenu)}
             >
-              <span>👤</span>
-              {currentUser.firstName} 
+              <img
+                src={avatarSrc}
+                alt="Avatar"
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  borderRadius: "50%",
+                  objectFit: "cover",
+                }}
+              />
+              {currentUser.firstName}
             </button>
 
             {showProfileMenu && (
