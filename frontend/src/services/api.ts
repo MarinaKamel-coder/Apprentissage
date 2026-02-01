@@ -306,13 +306,19 @@ export async function createCategorie(name: string): Promise<any> {
 // --- USERS ---
 // =======================
 
-export async function updateUser(id: string, data: Partial<User>): Promise<User> {
-  const res = await fetch(`${API_BASE_URL}/users/${id}`, {
-    method: 'PUT',
-    headers: getAuthHeaders(),
+export async function updateUser(userId: string, data: Partial<User>): Promise<User> {
+  const res = await fetch(`http://localhost:5000/users/${userId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify(data),
   });
-  const result = await res.json();
-  if (!res.ok) throw new Error(result.message || 'Erreur mise à jour utilisateur');
-  return result.user || result;
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ message: "Erreur mise à jour utilisateur" }));
+    throw new Error(error.message || "Erreur mise à jour utilisateur");
+  }
+
+  return res.json();
 }

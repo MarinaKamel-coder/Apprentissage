@@ -12,6 +12,7 @@ import { authMiddleware } from './middlewares/auth.middleware.js';
 import questionRoutes from './routes/question.routes';
 import reponseRoutes from './routes/reponse.routes';
 import inscriptionRoutes from './routes/inscription.routes.js';
+import path from "path";
 
 const app = express();
 
@@ -51,5 +52,12 @@ app.use('/inscriptions', inscriptionRoutes);
 app.use((req, res) => {
   res.status(404).json({ message: 'Route non trouvée' });
 });
+
+// =======================
+// Middleware pour les uploads de fichiers
+// =======================
+app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+
+
 
 export default app;

@@ -1,58 +1,60 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import type { User } from "../types/user";
-import { updateUser } from "../services/api";
 
 interface ProfileModalProps {
   user: User;
   onClose: () => void;
-  onUpdate: (user: User) => void; // callback to update parent state
+  onUpdate: (user: User) => void;
 }
 
 export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
   const [firstName, setFirstName] = useState(user.firstName);
   const [lastName, setLastName] = useState(user.lastName);
-  const [avatar, setAvatar] = useState<File | null>(null);
-  const [preview, setPreview] = useState(user.avatarUrl || "");
+  const [email, setEmail] = useState(user.email);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState(user.avatarUrl || "/uploads/default.jpg");
   const [loading, setLoading] = useState(false);
 
+  // Handle file selection locally
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.[0]) return;
     const file = e.target.files[0];
-    setAvatar(file);
+    setAvatarFile(file);
 
-    // create a local preview
+    // Local preview
     const reader = new FileReader();
-    reader.onload = () => {
-      setPreview(reader.result as string);
-    };
+    reader.onload = () => setPreview(reader.result as string);
     reader.readAsDataURL(file);
+  };
+
+  // Fake upload for testing
+  const handleUploadAvatar = async (): Promise<string | undefined> => {
+    if (!avatarFile) return undefined;
+
+    // Instead of calling backend, just return a local URL
+    return URL.createObjectURL(avatarFile);
   };
 
   const handleSave = async () => {
     setLoading(true);
     try {
-      let avatarData: string | undefined = undefined;
+      let avatarUrl = preview;
 
-      if (avatar) {
-    
-        const reader = new FileReader();
-        avatarData = await new Promise<string>((resolve, reject) => {
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = reject;
-          reader.readAsDataURL(avatar);
-        });
+      if (avatarFile) {
+        avatarUrl = (await handleUploadAvatar()) || preview;
       }
 
-      const updatedUser = await updateUser(user.id, {
+      const updatedUser: User = {
+        ...user,
         firstName,
         lastName,
-        avatarUrl: avatarData,
-      });
+        email,
+        avatarUrl
+      };
 
-      // update parent state & localStorage
       onUpdate(updatedUser);
-      localStorage.setItem("user", JSON.stringify({ ...user, ...updatedUser }));
+      localStorage.setItem("user", JSON.stringify(updatedUser));
       onClose();
     } catch (err: any) {
       alert(err.message || "Erreur lors de la mise à jour du profil");
@@ -94,7 +96,7 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
         <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
           <div style={{ textAlign: "center" }}>
             <img
-              src={preview || "/placeholder-avatar.jpg"}
+              src={preview}
               alt="Avatar"
               style={{ width: "80px", height: "80px", borderRadius: "50%", objectFit: "cover", marginBottom: "0.5rem" }}
             />

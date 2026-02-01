@@ -59,7 +59,7 @@ export async function updateUser(req: Request, res: Response) {
     const updated = await prisma.user.update({
       where: { id },
       data: req.body,
-      select: { id: true, email: true, firstName: true, lastName: true, role: true }
+      select: { id: true, email: true, firstName: true, lastName: true, role: true, avatarUrl: true }
     });
 
     res.status(200).json({ user: updated, message: "Profil mis à jour avec succès" });
