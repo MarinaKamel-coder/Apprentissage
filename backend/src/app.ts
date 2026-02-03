@@ -12,14 +12,31 @@ import { authMiddleware } from './middlewares/auth.middleware.js';
 import questionRoutes from './routes/question.routes';
 import reponseRoutes from './routes/reponse.routes';
 import inscriptionRoutes from './routes/inscription.routes.js';
+import path from "path";
 
 const app = express();
+
+// cors configs
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true
+}));
 
 // =======================
 // Middlewares globaux
 // =======================
 app.use(cors());
 app.use(express.json());
+
+// =======================
+// Middleware pour les uploads de fichiers
+// =======================
+app.use("/uploads", (req, res, next) => {
+  // allow CORS for images
+  res.header("Access-Control-Allow-Origin", "http://localhost:5173");
+  next();
+}, express.static(path.join(process.cwd(), "uploads")));
+
 
 // =======================
 // Routes publiques
@@ -30,7 +47,7 @@ app.use('/test', testRoutes);
 // =======================
 // Routes protégées → JWT requis
 // =======================
-app.use('/users', authMiddleware, userRoutes);
+app.use('/users', userRoutes);
 app.use('/formations', formationRoutes);
 
 app.use('/lecons', leconRoutes);
@@ -51,5 +68,9 @@ app.use('/inscriptions', inscriptionRoutes);
 app.use((req, res) => {
   res.status(404).json({ message: 'Route non trouvée' });
 });
+
+
+
+
 
 export default app;

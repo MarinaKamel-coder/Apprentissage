@@ -5,9 +5,13 @@ import type { CourseUI as Course } from '../../types/cours-ui';
 import type { Suggestion } from '../../types/suggestion';
 import type { Formation } from '../../types/formation';
 import type { Cours } from '../../types/cours';
+import type { User } from '../../types/user';
 import type { DashboardStudentProps as Props } from '../../types/dashboard';
 import { Support } from '../Support';
 import "../../style/DashboardStudent.css";
+import { ProfileModal } from '../../components/ProfileModal';
+
+
 
 export function DashboardStudent({ user, onLogout }: Props) {
   const navigate = useNavigate();
@@ -17,6 +21,17 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const [darkMode, setDarkMode] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showSupport, setShowSupport] = useState(false);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User>(() => {
+    const storedUser = localStorage.getItem("user");
+    return storedUser ? JSON.parse(storedUser) : user;
+  });
+
+
+  const avatarSrc = currentUser?.avatarUrl
+    ? `http://localhost:3000${currentUser.avatarUrl}`
+    : "/assets/avatar-placeholder.png"; // frontend placeholder
+
 
   const toggleFavorite = (id: number) => {
     setFavorites((prev) =>
@@ -45,16 +60,9 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const [selectedItem, setSelectedItem] = useState<{ type: 'cours' | 'formation'; item: Cours | Formation } | null>(null);
   const [inscriptionLoading, setInscriptionLoading] = useState(false);
 
-  // Récupérer le token depuis localStorage (stocké dans l'objet user)
+  // Récupérer le token
   const getToken = () => {
-    const userString = localStorage.getItem("user");
-    if (!userString) return null;
-    try {
-      const data = JSON.parse(userString);
-      return data.token || null;
-    } catch {
-      return null;
-    }
+    return localStorage.getItem("token"); //  token stored separately
   };
 
   // Charger les cours et formations auxquels l'étudiant est inscrit
@@ -252,100 +260,123 @@ export function DashboardStudent({ user, onLogout }: Props) {
             <div 
               style={{ position: "relative" }}
             >
-              <button 
-                className="btn" 
-                style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
-                onClick={() => setShowProfileMenu(!showProfileMenu)}
-              >
-                <span>👤</span>
-                {user.firstName} {user.lastName}
-              </button>
-              
-              {showProfileMenu && (
+            {/* Profile dropdown button */}
+              <button
+              className="btn"
+              style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
+              onClick={() => setShowProfileMenu(!showProfileMenu)}
+            >
+              <img
+                src={avatarSrc}
+                alt="Avatar"
+                style={{
+                  width: "32px",
+                  height: "32px",
+                  borderRadius: "50%",
+                  objectFit: "cover",
+                }}
+              />
+              {currentUser.firstName}
+            </button>
+
+            {showProfileMenu && (
+              <div style={{
+                position: "absolute",
+                top: "100%",
+                right: 0,
+                marginTop: "0.5rem",
+                backgroundColor: "white",
+                border: "1px solid #e5e7eb",
+                borderRadius: "8px",
+                boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+                minWidth: "200px",
+                zIndex: 1000
+              }}>
                 <div style={{
-                  position: "absolute",
-                  top: "100%",
-                  right: 0,
-                  marginTop: "0.5rem",
-                  backgroundColor: "white",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "8px",
-                  boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-                  minWidth: "200px",
-                  zIndex: 1000
+                  padding: "0.75rem 1rem",
+                  borderBottom: "1px solid #e5e7eb",
+                  color: "#111827",
+                  fontWeight: "600"
                 }}>
-                  <div style={{
-                    padding: "0.75rem 1rem",
-                    borderBottom: "1px solid #e5e7eb",
-                    color: "#111827",
-                    fontWeight: "600"
-                  }}>
-                    {user.firstName} {user.lastName}
-                  </div>
-                  <button 
-                    style={{
-                      width: "100%",
-                      padding: "0.75rem 1rem",
-                      textAlign: "left",
-                      border: "none",
-                      background: "none",
-                      cursor: "pointer",
-                      color: "#111827",
-                      transition: "background-color 0.2s"
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#f3f4f6"}
-                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
-                    onClick={() => {
-                      alert("Mon profil");
-                      setShowProfileMenu(false);
-                    }}
-                  >
-                    👤 Mon profil
-                  </button>
-                  <button 
-                    style={{
-                      width: "100%",
-                      padding: "0.75rem 1rem",
-                      textAlign: "left",
-                      border: "none",
-                      background: "none",
-                      cursor: "pointer",
-                      color: "#111827",
-                      transition: "background-color 0.2s"
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#f3f4f6"}
-                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
-                    onClick={() => {
-                      alert("Paramètres");
-                      setShowProfileMenu(false);
-                    }}
-                  >
-                    ⚙️ Paramètres
-                  </button>
-                  <button 
-                    style={{
-                      width: "100%",
-                      padding: "0.75rem 1rem",
-                      textAlign: "left",
-                      border: "none",
-                      background: "none",
-                      cursor: "pointer",
-                      color: "#ef4444",
-                      transition: "background-color 0.2s",
-                      borderTop: "1px solid #e5e7eb"
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#fef2f2"}
-                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
-                    onClick={() => {
-                      onLogout();
-                      setShowProfileMenu(false);
-                    }}
-                  >
-                    <LogOut size={16} style={{ display: "inline", marginRight: "0.5rem" }} />
-                    Déconnexion
-                  </button>
+                  {currentUser.firstName} {currentUser.lastName}
                 </div>
-              )}
+                <button 
+                  style={{
+                    width: "100%",
+                    padding: "0.75rem 1rem",
+                    textAlign: "left",
+                    border: "none",
+                    background: "none",
+                    cursor: "pointer",
+                    color: "#111827",
+                    transition: "background-color 0.2s"
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#f3f4f6"}
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
+                  onClick={() => {
+                    setShowProfileModal(true); // Open ProfileModal
+                    setShowProfileMenu(false);
+                  }}
+                >
+                  👤 Mon profil
+                </button>
+                <button 
+                  style={{
+                    width: "100%",
+                    padding: "0.75rem 1rem",
+                    textAlign: "left",
+                    border: "none",
+                    background: "none",
+                    cursor: "pointer",
+                    color: "#111827",
+                    transition: "background-color 0.2s"
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#f3f4f6"}
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
+                  onClick={() => {
+                    alert("Paramètres");
+                    setShowProfileMenu(false);
+                  }}
+                >
+                  ⚙️ Paramètres
+                </button>
+                <button 
+                  style={{
+                    width: "100%",
+                    padding: "0.75rem 1rem",
+                    textAlign: "left",
+                    border: "none",
+                    background: "none",
+                    cursor: "pointer",
+                    color: "#ef4444",
+                    transition: "background-color 0.2s",
+                    borderTop: "1px solid #e5e7eb"
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#fef2f2"}
+                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
+                  onClick={() => {
+                    onLogout();
+                    setShowProfileMenu(false);
+                  }}
+                >
+                  <LogOut size={16} style={{ display: "inline", marginRight: "0.5rem" }} />
+                  Déconnexion
+                </button>
+              </div>
+            )}
+
+            {/* Render ProfileModal */}
+            {showProfileModal && (
+              <ProfileModal
+                user={currentUser}
+                onClose={() => setShowProfileModal(false)}
+                onUpdate={(updatedUser) => {
+                  localStorage.setItem("user", JSON.stringify(updatedUser));
+                  setCurrentUser(updatedUser); // <— THIS is key
+                }}
+              />
+            )}
+
             </div>
           </div>
         </div>

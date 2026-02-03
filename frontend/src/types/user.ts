@@ -8,4 +8,5 @@ export interface User {
   role: Role;
   createdAt: string;
   modifiedAt: string;
+  avatarUrl?: string;
 }

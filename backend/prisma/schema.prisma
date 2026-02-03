@@ -21,6 +21,8 @@ model User {
   lastName  String
   role      Role   @default(etudiant)
 
+  avatarUrl String?
+
   formations Formation[]
   cours      Cours[]     @relation("TeacherCours") // ajouté relation inverse
   lecons     Lecon[]     @relation("TeacherLecon") // ajouté relation inverse

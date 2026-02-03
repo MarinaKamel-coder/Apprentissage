@@ -11,25 +11,17 @@ import type { Reponse } from '../types/reponse';
  * UTILS: Récupère dynamiquement le token depuis le localStorage 
  * et génère les headers pour les requêtes protégées.
  */
-const getAuthHeaders = () => {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  const userString = localStorage.getItem('user');
+export const getAuthHeaders = () => {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const token = localStorage.getItem("token");
 
-  if (userString) {
-    try {
-      const data = JSON.parse(userString);
-      // Gère les deux formats possibles de ton objet result
-      const token = data.token || data.user?.token; 
-      
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
-    } catch (e) {
-      console.error("Erreur Session:", e);
-    }
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
   }
+
   return headers;
 };
+
 
 // =======================
 // --- AUTHENTIFICATION ---
@@ -41,7 +33,6 @@ export async function signUp(data: any): Promise<User> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-  
   const result = await res.json();
   if (!res.ok) throw new Error(result.message || 'Erreur inscription');
   return result.user || result;
@@ -51,13 +42,15 @@ export async function signIn(data: any): Promise<User> {
   const res = await fetch(`${API_BASE_URL}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
+    body: JSON.stringify(data)
   });
   
   const result = await res.json(); 
   if (!res.ok) throw new Error(result.message || 'Erreur connexion');
 
-  localStorage.setItem('user', JSON.stringify(result));
+  localStorage.setItem('token', result.token);
+  localStorage.setItem('user', JSON.stringify(result.user));
+
   return result.user; 
 }
 
@@ -300,4 +293,25 @@ export async function createCategorie(name: string): Promise<any> {
   const result = await res.json();
   if (!res.ok) throw new Error(result.message || 'Erreur création catégorie');
   return result;
+}
+
+// =======================
+// --- USERS ---
+// =======================
+
+export async function updateUser(userId: string, data: Partial<User>): Promise<User> {
+  const res = await fetch(`http://localhost:5000/users/${userId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ message: "Erreur mise à jour utilisateur" }));
+    throw new Error(error.message || "Erreur mise à jour utilisateur");
+  }
+
+  return res.json();
 }
