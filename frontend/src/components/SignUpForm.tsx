@@ -5,11 +5,14 @@ import type { User as UserType } from '../types/user';
 import { Role } from '../types/role';
 import { signIn } from '../services/api';
 
+
 interface Props {
   userType: 'student' | 'teacher';
   onSwitch: () => void;
   onSuccess: (user: UserType) => void;
 }
+
+
 
 export function SignUpForm({ userType, onSwitch, onSuccess }: Props) {
   const [firstName, setFirstName] = useState('');

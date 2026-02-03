@@ -11,25 +11,17 @@ import type { Reponse } from '../types/reponse';
  * UTILS: Récupère dynamiquement le token depuis le localStorage 
  * et génère les headers pour les requêtes protégées.
  */
-const getAuthHeaders = () => {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  const userString = localStorage.getItem('user');
+export const getAuthHeaders = () => {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const token = localStorage.getItem("token");
 
-  if (userString) {
-    try {
-      const data = JSON.parse(userString);
-      // Gère les deux formats possibles de ton objet result
-      const token = data.token || data.user?.token; 
-      
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
-    } catch (e) {
-      console.error("Erreur Session:", e);
-    }
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
   }
+
   return headers;
 };
+
 
 // =======================
 // --- AUTHENTIFICATION ---
@@ -50,7 +42,7 @@ export async function signIn(data: any): Promise<User> {
   const res = await fetch(`${API_BASE_URL}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
+    body: JSON.stringify(data)
   });
   
   const result = await res.json(); 
