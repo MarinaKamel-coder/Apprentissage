@@ -1,0 +1,25 @@
+| Unnamed: 0                      | Unnamed: 1   | Unnamed: 2   | Unnamed: 3   | Unnamed: 4   | Unnamed: 5        | Unnamed: 6   | Unnamed: 7               | Unnamed: 8                                 |
+|:--------------------------------|:-------------|:-------------|:-------------|:-------------|:------------------|:-------------|:-------------------------|:-------------------------------------------|
+| Capex / Opex                    | nan          | nan          | nan          | nan          | nan               | nan          | nan                      | nan                                        |
+| Tache                           | Capex / h    | Opex / h     | Reunion / h  | Rapport / h  | Developpement / h | Participant  | Temps d’équipe total / h | Commentaire                                |
+| Reunion Mardi 27 Jan 2026       | 4            | nan          | 1            | nan          | nan               | 4            | 4                        | Planification sprint (tache non planifier) |
+| Reunion Jeudi 29 Jan 2026       | nan          | 8            | 2            | nan          | nan               | 4            | 8                        | Travail sur les diver bug dans l’app       |
+| Reunion Vendredi 30 Jan 2026    | 2            | nan          | 0.5          | nan          | nan               | 4            | 2                        | Travail sur les diver bug dans l’app       |
+| Reunion Mardi 20 Jan 2026       | 4            | 6            | 2.5          | nan          | nan               | 4            | 10                       | Planification sprint (tache non planifier) |
+| Redaction de retrospective      | nan          | 1            | nan          | 1            | nan               | 1            | 1                        | nan                                        |
+| Rapport Sprint 5                | nan          | 1            | nan          | 1            | nan               | 1            | 1                        | nan                                        |
+| Ticket (Gestion des reponces)   | 2            | nan          | nan          | nan          | 2                 | 1            | 2                        | Nouvelle fonctionnalité                    |
+| Ticket ( Dashboard Student)     | nan          | 5            | nan          | nan          | 5                 | 1            | 5                        | Correction d’un module avec problème       |
+| MVP Redaction                   | 2            | nan          | nan          | 2            | nan               | 1            | 2                        | nan                                        |
+| Ticket (Section Quiz Teacher)   | 5            | nan          | nan          | nan          | 5                 | 1            | 5                        | Nouvelle fonctionnalité                    |
+| Ticket (Formation Teacher)      | 1            | nan          | nan          | nan          | 1                 | 1            | 1                        | Nouvelle fonctionnalité                    |
+| Ticket (support)                | 3            | nan          | nan          | nan          | 3                 | 1            | 3                        | Nouvelle fonctionnalité                    |
+| Ticket (Types)                  | 2            | nan          | nan          | nan          | 2                 | 1            | 2                        | Nouvelle fonctionnalité                    |
+| Reunion Vendredi 23 Jan 2026    | nan          | 4            | 1            | nan          | nan               | 4            | 4                        | nan                                        |
+| Tiket (bug mineur back end JWT) | nan          | 1            | nan          | nan          | 1                 | 1            | nan                      | Correction d’un module avec problème       |
+| Rapport Sprint 4                | nan          | 1            | nan          | 1            | nan               | 1            | 1                        | nan                                        |
+| nan                             | nan          | nan          | nan          | nan          | nan               | nan          | nan                      | Correction d’un module avec problème       |
+| nan                             | nan          | nan          | nan          | nan          | nan               | nan          | nan                      | Correction d’un module avec problème       |
+| nan                             | nan          | nan          | nan          | nan          | nan               | nan          | nan                      | nan                                        |
+| Total                           | 25           | 27           | 7            | 5            | 19                | nan          | 51                       | nan                                        |
+| nan                             | 52           | nan          | nan          | nan          | nan               | nan          | nan                      | nan                                        |
