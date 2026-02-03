@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Edit2, X } from "lucide-react";
 import type { User } from "../types/user";
-import { updateUser } from "../services/api"; // your existing function
+import styles from '../style/ProfileModal.module.css';
 
 interface ProfileModalProps {
   user: User;
@@ -10,17 +10,25 @@ interface ProfileModalProps {
 }
 
 export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
+
   const [firstName, setFirstName] = useState(user.firstName);
   const [lastName, setLastName] = useState(user.lastName);
   const [email, setEmail] = useState(user.email);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+
+  const [preview, setPreview] = useState(
+    user.avatarUrl ? `http://localhost:3000${user.avatarUrl}` : "/assets/avatar-placeholder.png"
+  );
   const [loading, setLoading] = useState(false);
+  const [editing, setEditing] = useState(false);
   const displayedAvatar = preview // local preview first
     ? preview
     : user.avatarUrl
     ? `http://localhost:3000${user.avatarUrl}` // backend avatar
     : "/assets/avatar-placeholder.png"; // frontend placeholder
+
+
+
 
 
 
@@ -38,23 +46,21 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
 
   // Upload avatar to backend
   const handleUploadAvatar = async (): Promise<string> => {
-  if (!avatarFile) return displayedAvatar; // always a string
+  if (!avatarFile) return user.avatarUrl || "/assets/avatar-placeholder.png"; // fallback
 
   const formData = new FormData();
   formData.append("avatar", avatarFile);
 
-  const token = localStorage.getItem("token"); 
+  const token = localStorage.getItem("token");
   if (!token) {
     alert("Vous devez être connecté pour mettre à jour votre avatar");
-    return displayedAvatar; // fallback string
+    return user.avatarUrl || "/assets/avatar-placeholder.png";
   }
 
   const res = await fetch(`http://localhost:3000/users/${user.id}/avatar`, {
     method: "POST",
     body: formData,
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { Authorization: `Bearer ${token}` },
   });
 
   if (!res.ok) {
@@ -63,23 +69,22 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
   }
 
   const result = await res.json();
-  return result.user.avatarUrl || displayedAvatar; // ensure string
+
+  // IMPORTANT: store relative path only
+  const relativePath = result.user.avatarUrl.replace(/^https?:\/\/[^/]+/, "");
+  return relativePath;
 };
+
 
 
   const handleSave = async () => {
   setLoading(true);
   try {
-    let avatarUrl = preview;
-
-    if (avatarFile) {
-      avatarUrl = await handleUploadAvatar(); // upload first
-      setPreview(avatarUrl); // update preview immediately
-    }
+    // Only upload new avatar if file selected
+    const avatarUrl = avatarFile ? await handleUploadAvatar() : user.avatarUrl;
 
     const token = localStorage.getItem("token");
 
-    // Update user data (firstName, lastName, email, avatarUrl)
     const res = await fetch(`http://localhost:3000/users/${user.id}`, {
       method: "PUT",
       headers: {
@@ -99,6 +104,11 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
 
     onUpdate(updatedUser);
     localStorage.setItem("user", JSON.stringify(updatedUser));
+
+    // Update preview for display only
+    setPreview(updatedUser.avatarUrl ? `http://localhost:3000${updatedUser.avatarUrl}` : "/assets/avatar-placeholder.png");
+
+    setEditing(false); // disable inputs
     onClose();
   } catch (err: any) {
     alert(err.message || "Erreur lors de la mise à jour du profil");
@@ -107,148 +117,85 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
   }
 };
 
+
+
   return (
-<div
-  style={{
-    position: "fixed",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 2000,
-  }}
-  onClick={onClose}
->
-  <div
-    style={{
-      backgroundColor: "white",
-      borderRadius: "16px",
-      padding: "2rem",
-      maxWidth: "420px",
-      width: "90%",
-      boxShadow: "0 8px 24px rgba(0,0,0,0.15)",
-    }}
-    onClick={(e) => e.stopPropagation()}
-  >
-    {/* Header */}
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-      <h2 style={{ margin: 0 }}>Mon profil</h2>
-      <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer" }}>
-        <X size={24} />
-      </button>
+<div className={styles.modalOverlay} onClick={onClose}>
+  <div className={styles.modalContainer} onClick={(e) => e.stopPropagation()}>
+    <div className={styles.modalHeader}>
+        <h2>Mon profil</h2>
+            <button onClick={onClose}><X size={24} /></button>
     </div>
 
- {/* Avatar */}
-<div style={{ textAlign: "center", marginBottom: "1.5rem", position: "relative" }}>
-  {/* Avatar circle */}
- <div
-  style={{
-    width: "80px",
-    height: "80px",
-    borderRadius: "50%",
-    border: "2px solid #059669",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#f3f4f6",
-    overflow: "hidden",
-    margin: "0 auto",
-    cursor: "pointer",
-    boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
-  }}
-  onClick={() => document.getElementById("avatar-upload")?.click()}
->
-  <img
-    src={displayedAvatar}
-    alt="Avatar"
-    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-  />
+{/* Avatar */}
+<div className={`${styles.avatarCircle} ${user.role === "enseignant" ? styles.teacherAvatar : styles.studentAvatar}`} 
+  onClick={() => document.getElementById("avatar-upload")?.click()} >
+            <img src={displayedAvatar} alt="Avatar" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+
+            <button
+              className={`${styles.avatarEditBtn} ${user.role === "enseignant" ? styles.teacherBtn : styles.studentBtn}`}
+              type="button"
+              onClick={() => document.getElementById("avatar-upload")?.click()}
+              title="Modifier l'image"
+            >
+              <Edit2 size={20} color="white" />
+            </button>
 </div>
 
+<input id="avatar-upload" type="file" accept="image/*" onChange={handleAvatarChange} style={{ display: "none" }} />
 
-  {/* Edit icon */}
-  <button
-    type="button"
-    onClick={() => document.getElementById("avatar-upload")?.click()}
-    style={{
-      position: "absolute",
-      bottom: "-6px",
-      right: "calc(50% - 12px)",
-      backgroundColor: "#059669",
-      borderRadius: "50%",
-      border: "none",
-      padding: "3px",
-      cursor: "pointer",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-    }}
-    title="Modifier l'image"
-  >
-    <Edit2 size={20} color="white" />
-  </button>
+{/* Edit button */}
+            <button type="button" className={styles.modalEditBtn} onClick={() => setEditing(true)} disabled={editing} >Modifier mes informations</button>
+{/* Reset button */}
+            <button
+              id={user.role === "enseignant" ? "teacher-reset-btn" : "student-reset-btn"} type="button"
+              className={styles.modalResetBtn}
+              onClick={() => {
+                setFirstName(user.firstName);
+                setLastName(user.lastName);
+                setEmail(user.email);
+                setPreview(user.avatarUrl ? `http://localhost:3000${user.avatarUrl}` : "/assets/avatar-placeholder.png");
+              }}
+              disabled={!editing}
+            >
+              Réinitialiser
+            </button>
 
-  {/* Hidden file input */}
-  <input
-    id="avatar-upload"
-    type="file"
-    accept="image/*"
-    onChange={handleAvatarChange}
-    style={{ display: "none" }}
-  />
-</div>
 
-    {/* Inputs */}
-    <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-      <input
-        type="text"
-        placeholder="Prénom"
-        value={firstName}
-        onChange={(e) => setFirstName(e.target.value)}
-        style={{ padding: "0.5rem", borderRadius: "8px", border: "1px solid #d1d5db" }}
-      />
-      <input
-        type="text"
-        placeholder="Nom"
-        value={lastName}
-        onChange={(e) => setLastName(e.target.value)}
-        style={{ padding: "0.5rem", borderRadius: "8px", border: "1px solid #d1d5db" }}
-      />
-      <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        style={{ padding: "0.5rem", borderRadius: "8px", border: "1px solid #d1d5db" }}
-      />
+{/* Inputs */}
+<div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '1.5rem' }}>
+  <input className={styles.modalInput} placeholder="Prénom" value={firstName} onChange={(e) => setFirstName(e.target.value)} disabled={!editing} />
+  <input className={styles.modalInput} placeholder="Nom" value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={!editing} />
+  <input className={styles.modalInput} type="email"placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={!editing} />
 
-      {/* Save button */}
-      <button
-        onClick={handleSave}
-        disabled={loading}
-        style={{
-          padding: "0.75rem",
-          borderRadius: "8px",
-          border: "none",
-          backgroundColor: "#059669",
-          color: "white",
-          fontWeight: 600,
-          cursor: loading ? "not-allowed" : "pointer",
-          transition: "background-color 0.2s",
-        }}
-        onMouseEnter={(e) => !loading && (e.currentTarget.style.backgroundColor = "#047857")}
-        onMouseLeave={(e) => !loading && (e.currentTarget.style.backgroundColor = "#059669")}
-      >
-        {loading ? "Mise à jour..." : "Sauvegarder"}
-      </button>
-    </div>
+  {/* Buttons in one line */}
+  <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
+
+    {/* Cancel Button */}
+            <button
+              className={styles.modalCancelBtn}
+              onClick={onClose}
+              disabled={loading}
+              style={{ flex: 1 }}
+            >
+              Annuler
+            </button>
+
+    {/* Save Button */}
+            <button
+              id={user.role === "enseignant" ? "teacher-save-btn" : "student-save-btn"}
+              className={styles.modalSaveBtn}
+              onClick={handleSave}
+              disabled={loading}
+              style={{ flex: 1 }}
+            >
+              {loading ? "Mise à jour..." : "Sauvegarder"}
+            </button>
+        </div>
+      </div>
+
   </div>
 </div>
-
   );
 }
 

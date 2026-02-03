@@ -1,0 +1,217 @@
+/* Modal overlay: dark translucent background */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+/* Modal container: white card */
+.modalContainer {
+  background-color: #fff;
+  border-radius: 16px;
+  padding: 2rem;
+  max-width: 320px;
+  width: 90%;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+.modalHeader {
+  position: relative;        /* allows absolute positioning for button */
+  text-align: center;        /* centers the h2 */
+  margin-bottom: 1.5rem;
+}
+
+.modalHeader h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #000000;
+}
+
+.modalHeader button {
+  position: absolute;
+  right: 0;                  
+  top: 50%;
+  transform: translateY(-50%); 
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.modalHeader button:hover {
+  color: red;
+}
+
+
+/* Avatar Circle */
+.avatarCircle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%; /* default green for student, will override for teacher */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f3f4f6;
+  overflow: visible;
+  margin: 0 auto;
+  position: relative;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  border: 4px solid;
+}
+
+.avatarCircle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%; 
+}
+
+/* Avatar Edit Button (small pencil) */
+.avatarEditBtn {
+  position: absolute;
+  bottom: -12px;
+  right: calc(50% - 12px);
+  border-radius: 50%;
+  border: none;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  
+}
+
+/* Modal inputs */
+.modalInput {
+  padding: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  font-size: 1rem;
+}
+
+/* Edit button */
+.modalEditBtn, .modalResetBtn {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  color: #c8c8c8;
+  background-color: rgb(68, 65, 65);
+  transition: background-color 0.2s;
+}
+
+.modalEditBtn:hover {
+  color: black;
+  background-color: rgb(206, 206, 206);
+}
+
+
+/* Save button */
+.modalSaveBtn, .modalCancelBtn {
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: none;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 2;
+  transition: background-color 0.2s;
+}
+.modalCancelBtn {
+  background-color: rgb(217, 37, 37);
+}
+.modalCancelBtn:hover {
+  background-color: rgb(153, 5, 5);
+}
+
+/* Buttons container */
+.modal-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* ProfileModal.module.css */
+
+/* STUDENT - green theme */
+
+:global(#student-reset-btn){
+  background-color: #277d62; /* green */
+  color: white;
+}
+
+:global(#student-save-btn) {
+  background-color: #45c59c; /* green */
+  color: white;
+}
+
+:global(#student-reset-btn:hover),
+:global(#student-save-btn:hover) {
+  background-color: #024a35;
+}
+
+/* TEACHER - blue theme */
+:global(#teacher-save-btn) {
+  background-color: #4eb6d0; /* blue */
+  color: white;
+}
+
+:global(#teacher-reset-btn) {
+  background-color: #00637a;
+  color: white;
+}
+
+:global(#teacher-reset-btn:hover),
+:global(#teacher-save-btn:hover) {
+  background-color: #004250;
+}
+
+
+
+/* Role-based colors */
+.studentAvatar {
+  background-color: #059669; 
+  border-color: #059669;
+}
+.teacherAvatar {
+  border-color: #4eb6d0;
+}
+
+.studentAvatar:hover {
+  border-color: #047857;
+  box-shadow: #04e19b 0 0 20px 1px;
+
+}
+.teacherAvatar:hover {
+  border-color: #004250;
+  box-shadow: #4eb6d0 0 0 20px 1px;
+}
+
+/* edit btn */
+.teacherBtn {
+  background-color: #4eb6d0; 
+}
+.studentBtn {
+  background-color: #04e19b; /* green */
+}
+.studentBtn:hover {
+  background-color: #047857;
+}
+.teacherBtn:hover {
+  background-color: #004250;
+}
+
+
+
+
+

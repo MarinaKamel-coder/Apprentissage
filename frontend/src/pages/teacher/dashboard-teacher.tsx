@@ -15,6 +15,7 @@ import { CreateFormationModal } from '../../components/CreateFormationModal';
 import { CreateCoursModal } from '../../components/CreateCoursModal';
 import { CreateQuizModal } from '../../components/CreateQuizModal';
 import { Support } from '../Support';
+import { ProfileModal } from '../../components/ProfileModal';
 
 // Services
 import { getAllFormations, getAllCategories,getAllCours } from '../../services/api';
@@ -45,6 +46,19 @@ export function DashboardTeacher({ user, onLogout }: Props) {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  // Implementation de modal de profil
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User>(() => {
+      const storedUser = localStorage.getItem("user");
+      return storedUser ? JSON.parse(storedUser) : user;
+    });
+  
+  
+  const avatarSrc = currentUser?.avatarUrl
+      ? `http://localhost:3000${currentUser.avatarUrl}`
+      : "/assets/avatar-placeholder.png"; // frontend placeholder
+  
 
   // NOUVEAU : État pour mémoriser les filtres de QuizPage
   const [quizContext, setQuizContext] = useState({ formationId: '', coursId: '' });
@@ -136,19 +150,34 @@ export function DashboardTeacher({ user, onLogout }: Props) {
             {/* MENU PROFIL DYNAMIQUE */}
             <div className="profile-menu-container" ref={menuRef}>
               <button type='button' title='profile badge' className="profile-badge" onClick={() => setShowProfileMenu(!showProfileMenu)}>
-                <span className="user-icon"><UserIcon size={16} /></span> 
-                {user?.firstName}
+                <img
+                  src={avatarSrc}
+                  alt="Avatar"
+                  style={{
+                    width: "32px",
+                    height: "32px",
+                    borderRadius: "50%",
+                    objectFit: "cover",
+                  }}
+                />
+                {currentUser?.firstName}
               </button>
-
+              
+              {/* Dropdown Menu */}
               {showProfileMenu && (
                 <div className="profile-dropdown-menu">
                   <div className="dropdown-header">
-                    <span className="dropdown-user-name">{user?.firstName} {user?.lastName}</span>
-                    <span className="dropdown-user-email">{user?.email}</span>
+                    <span className="dropdown-user-name">{currentUser?.firstName} {currentUser?.lastName}</span>
+                    <span className="dropdown-user-email">{currentUser?.email}</span>
                   </div>
-                  <Link to="/profile" className="dropdown-item" onClick={() => setShowProfileMenu(false)}>
+                  <button
+                    type='button' className="dropdown-item" onClick={() => {
+                      setShowProfileModal(true);  // open modal
+                      setShowProfileMenu(false);  // close dropdown
+                    }}>
                     <UserIcon size={16} /> Mon profil
-                  </Link>
+                  </button>
+
                   <button type='button' className="dropdown-item" onClick={() => setShowProfileMenu(false)}>
                     <Settings size={16} /> Paramètres
                   </button>
@@ -158,6 +187,13 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                 </div>
               )}
             </div>
+                {/* Profile Modal */}
+                {showProfileModal && (
+                      <ProfileModal user={currentUser} 
+                        onClose={() => setShowProfileModal(false)}
+                        onUpdate={(updatedUser) => setCurrentUser(updatedUser)}
+                      />
+                    )}
           </div>
         </div>
       </header>
