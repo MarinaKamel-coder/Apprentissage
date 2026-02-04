@@ -35,6 +35,8 @@ export const CreateQuizModal: React.FC<Props> = ({
     }
   ]);
 
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
   // LOGIQUE DE FILTRAGE 
   const leconsDisponibles = useMemo(() => {
     return (coursList || [])
@@ -78,11 +80,11 @@ export const CreateQuizModal: React.FC<Props> = ({
     const isInvalid = questions.some(q => !q.responses.some(opt => opt.bonneReponse));
   
     if (isInvalid) {
-      alert("Chaque question doit avoir au moins une réponse correcte sélectionnée.");
+      setErrorMessage("Chaque question doit avoir au moins une réponse correcte sélectionnée.");
       return;
     }
     if (!title || !selectedLeconId) {
-      alert("Veuillez remplir le titre et sélectionner une leçon.");
+      setErrorMessage("Veuillez remplir le titre et sélectionner une leçon.");
       return;
     }
 
@@ -211,6 +213,8 @@ export const CreateQuizModal: React.FC<Props> = ({
             {loading ? "Création en cours..." : "Publier le Quiz"}
           </button>
         </footer>
+
+        {errorMessage && <p className="quiz-message">{errorMessage}</p>}
       </div>
     </div>
   );

@@ -82,7 +82,8 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
       setDescription('');
       setSelectedCoursIds([]);
     } catch (err: any) {
-      setError(err.message || "Erreur lors de la création");
+      console.error(err);
+      setError("Erreur lors de la création");
     } finally {
       setLoading(false);
     }

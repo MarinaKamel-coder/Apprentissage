@@ -15,6 +15,7 @@ export function SignInForm({ userType, onSwitch, onSuccess }: Props) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,7 +32,7 @@ export function SignInForm({ userType, onSwitch, onSuccess }: Props) {
 
       // 3. Vérification de la cohérence du rôle retourné par la base de données.
       if (user.role !== expectedRole) {
-        setError(`Accès refusé. Ce compte appartient à un ${user.role}.`);
+        setErrorMessage(`Accès refusé. Ce compte appartient à un ${user.role}.`);
         setLoading(false);
         return; 
       }
@@ -39,7 +40,8 @@ export function SignInForm({ userType, onSwitch, onSuccess }: Props) {
       // 4. Succès : On déclenche la suite (redirection vers le dashboard).
       onSuccess(user);
     } catch (err: any) {
-      setError(err.message || 'Email ou mot de passe incorrect');
+
+      setErrorMessage('Email ou mot de passe incorrect');
     } finally {
       setLoading(false);
     }
@@ -84,6 +86,12 @@ export function SignInForm({ userType, onSwitch, onSuccess }: Props) {
       <p className= "finForm">
         Pas encore de compte ? <span className='echangeCompte' onClick={onSwitch} >Créer un compte</span>
       </p>
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+        )}
     </form>
+
   );
 }

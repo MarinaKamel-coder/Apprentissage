@@ -11,16 +11,14 @@ import type { Reponse } from '../types/reponse';
  * UTILS: Récupère dynamiquement le token depuis le localStorage 
  * et génère les headers pour les requêtes protégées.
  */
-export const getAuthHeaders = () => {
+export const getAuthHeaders = (): Record<string, string> => {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
-  const token = localStorage.getItem("token");
-
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
-
+  const token = localStorage.getItem("token"); // use token directly
+  if (token) headers["Authorization"] = `Bearer ${token}`;
   return headers;
 };
+
+
 
 
 // =======================

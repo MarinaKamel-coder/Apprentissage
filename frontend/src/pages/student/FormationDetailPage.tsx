@@ -4,6 +4,7 @@ import { ArrowLeft, BookOpen, GraduationCap, Play } from "lucide-react";
 import type { Cours } from "../../types/cours";
 import type { Categorie } from "../../types/categorie";
 import "../../style/CoursesPage.css";
+ import { getAuthHeaders } from "../../services/api";
 
 interface FormationDetail {
   id: string;
@@ -33,38 +34,39 @@ export function FormationDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!id) return;
+ 
+useEffect(() => {
+  if (!id) return;
+  setLoading(true);
 
-    setLoading(true);
-    const token = getToken();
-
-    // Vérifier si l'étudiant est inscrit à cette formation
-    fetch("/api/inscriptions", {
-      headers: { Authorization: `Bearer ${token}` }
+  // Vérifier l'inscription
+  fetch("/api/inscriptions", {
+    headers: getAuthHeaders()
+  })
+    .then((res) => {
+      if (!res.ok) throw new Error("Erreur de vérification");
+      return res.json();
     })
-      .then((res) => {
-        if (!res.ok) throw new Error("Erreur de vérification");
-        return res.json();
-      })
-      .then((inscriptions) => {
-        const estInscrit = inscriptions.some(
-          (insc: any) => insc.formationId === id
-        );
-        if (!estInscrit) {
-          throw new Error("Vous n'êtes pas inscrit à cette formation");
-        }
-        // Si inscrit, charger les détails de la formation
-        return fetch(`/api/formations/${id}`);
-      })
-      .then((res) => {
-        if (!res.ok) throw new Error("Formation introuvable");
-        return res.json();
-      })
-      .then((data) => setFormation(data))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, [id]);
+    .then((inscriptions) => {
+      const estInscrit = inscriptions.some(
+        (insc: any) => insc.formationId === id
+      );
+      if (!estInscrit) throw new Error("Vous n'êtes pas inscrit à cette formation");
+
+      // Charger les détails
+      return fetch(`/api/formations/${id}`, {
+        headers: getAuthHeaders()
+      });
+    })
+    .then((res) => {
+      if (!res.ok) throw new Error("Formation introuvable");
+      return res.json();
+    })
+    .then((data) => setFormation(data))
+    .catch((err) => setError(err.message))
+    .finally(() => setLoading(false));
+}, [id]);
+
 
   if (loading) {
     return (

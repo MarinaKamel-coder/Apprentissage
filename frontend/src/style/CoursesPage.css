@@ -547,3 +547,13 @@ textarea.form-input.desc-box {
     border-radius: 8px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.05);
 } 
+
+/* error message */ 
+.quiz-message {
+  background-color: rgb(230, 230, 230);
+  color: red;
+  padding: 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+}

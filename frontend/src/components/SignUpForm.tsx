@@ -21,6 +21,7 @@ export function SignUpForm({ userType, onSwitch, onSuccess }: Props) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+  const [errorMessage , setErrorMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,7 +46,7 @@ export function SignUpForm({ userType, onSwitch, onSuccess }: Props) {
       onSuccess(loggedInUser);
     } catch (err: any) {
       console.error("Détails de l'erreur:", err);
-      setError(err.message || "Erreur lors de l'inscription");
+      setErrorMessage(err.message || "Erreur lors de l'inscription");
     }
   };
 
@@ -81,6 +82,12 @@ export function SignUpForm({ userType, onSwitch, onSuccess }: Props) {
 
       <button type="submit">S'inscrire</button>
       <p className= "finForm">Déjà un compte ? <span className='echangeCompte' onClick={onSwitch}>Se connecter</span></p>
+
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+        )}
     </form>
   );
 }

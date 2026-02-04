@@ -15,6 +15,7 @@ export const EditQuizModal: React.FC<Props> = ({ quiz, coursList, onClose, onSuc
   const [title, setTitle] = useState(quiz.title);
   const [loading, setLoading] = useState(false);
   const [questions, setQuestions] = useState<any[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Synchronisation des données au chargement
   useEffect(() => {
@@ -74,7 +75,8 @@ export const EditQuizModal: React.FC<Props> = ({ quiz, coursList, onClose, onSuc
       onSuccess();
       onClose();
     } catch (error: any) {
-      alert(error.message || "Erreur lors de la modification");
+      console.error(error);
+      setErrorMessage("Erreur lors de la modification");
     } finally {
       setLoading(false);
     }
@@ -157,6 +159,12 @@ export const EditQuizModal: React.FC<Props> = ({ quiz, coursList, onClose, onSuc
             {loading ? "Enregistrement..." : "Enregistrer les modifications"}
           </button>
         </footer>
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+)}
+
       </div>
     </div>
   );
