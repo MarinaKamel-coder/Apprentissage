@@ -52,6 +52,11 @@ export async function getFormationById(req: Request, res: Response) {
 export async function getAllFormations(req: Request, res: Response) {
   try {
     const formations = await prisma.formation.findMany({
+      where: {
+        // Si c'est un enseignant, il ne voit que les siens.
+        // Si c'est un admin, il voit tout.
+        teacherId: req.user.role === "enseignant" ? req.user.id : undefined,
+      },
       include: { cours: true, inheritedCategories: true },
     });
 

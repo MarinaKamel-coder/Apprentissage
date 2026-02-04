@@ -57,6 +57,11 @@ export async function getLeconById(req: Request, res: Response) {
 export async function getAllLecons(req: Request, res: Response) {
   try {
     const lecons = await prisma.lecon.findMany({
+      where: {
+        // Si c'est un enseignant, il ne voit que les siens.
+        // Si c'est un admin, il voit tout.
+        teacherId: req.user.role === "enseignant" ? req.user.id : undefined,
+      },
       include: { cours: true, quiz: true, teacher: true },
     });
 

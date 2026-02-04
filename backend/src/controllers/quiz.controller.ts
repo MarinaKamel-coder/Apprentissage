@@ -4,6 +4,11 @@ import prisma from "../prisma/client.js";
 export async function getAllQuizzes(req: Request, res: Response) {
   try {
     const quizzes = await prisma.quiz.findMany({
+      where: {
+        // Si c'est un enseignant, il ne voit que les siens.
+        // Si c'est un admin, il voit tout.
+        teacherId: req.user.role === "enseignant" ? req.user.id : undefined,
+      },
       include: { 
         lecon: true, 
         questions: { include: { options: true } }, 
