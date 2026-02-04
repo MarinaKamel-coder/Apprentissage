@@ -132,22 +132,40 @@ export async function inscrireFormation(req: Request, res: Response) {
 
 // Récupérer les inscriptions de l'utilisateur connecté
 export async function getMesInscriptions(req: Request, res: Response) {
-  if (!req.user) {
-    return res.status(401).json({ message: "Non authentifié." });
-  }
+  if (!req.user) return res.status(401).json({ message: "Non authentifié." });
+
+  // On vérifie si c'est un staff ou un étudiant
+  const isAdminOrTeacher = ["admin", "enseignant"].includes(req.user.role);
 
   try {
     const inscriptions = await prisma.inscription.findMany({
       where: { userId: req.user.id },
       include: {
-        cours: { include: { categorie: true, lecons: true } },
-        formation: { include: { cours: true, inheritedCategories: true } }
+        cours: { 
+          include: { 
+            categorie: true, 
+            lecons: {
+              // C'EST ICI : On filtre les leçons dans l'objet cours de l'inscription
+              where: isAdminOrTeacher ? {} : { published: true }
+            } 
+          } 
+        },
+        formation: { 
+          include: { 
+            cours: {
+              include: {
+                lecons: {
+                  where: isAdminOrTeacher ? {} : { published: true }
+                }
+              }
+            }
+          } 
+        }
       }
     });
 
     res.status(200).json(inscriptions);
   } catch (error) {
-    console.error(error);
     res.status(500).json({ message: "Erreur serveur." });
   }
 }
@@ -159,7 +177,6 @@ export async function getCatalogue(req: Request, res: Response) {
   }
 
   try {
-    // Récupérer les IDs des cours/formations déjà inscrits
     const inscriptions = await prisma.inscription.findMany({
       where: { userId: req.user.id },
       select: { coursId: true, formationId: true }
@@ -175,13 +192,28 @@ export async function getCatalogue(req: Request, res: Response) {
     // Récupérer les cours non inscrits
     const cours = await prisma.cours.findMany({
       where: { id: { notIn: coursInscrits } },
-      include: { categorie: true, lecons: true }
+      include: { 
+        categorie: true, 
+        // FILTRE ICI AUSSI pour le catalogue
+        lecons: {
+          where: { published: true }
+        } 
+      }
     });
 
     // Récupérer les formations non inscrites
     const formations = await prisma.formation.findMany({
       where: { id: { notIn: formationsInscrites } },
-      include: { cours: true, inheritedCategories: true }
+      include: { 
+        cours: {
+          include: {
+            lecons: {
+              where: { published: true }
+            }
+          }
+        }, 
+        inheritedCategories: true 
+      }
     });
 
     res.status(200).json({ cours, formations });

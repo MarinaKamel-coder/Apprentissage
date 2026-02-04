@@ -54,8 +54,14 @@ useEffect(() => {
       if (!resCours.ok) throw new Error("Cours introuvable");
 
       const data = await resCours.json();
-      setCours(data);
-      if (data.lecons?.length > 0) setSelectedLecon(data.lecons[0]);
+      const leconsAffichees = data.lecons?.filter((l: any) => l.published !== false) || [];
+      setCours({
+        ...data,
+        lecons: leconsAffichees
+      });
+      if (leconsAffichees.length > 0) {
+        setSelectedLecon(leconsAffichees[0]);
+      }
     } catch (err: any) {
       setError(err.message);
     } finally {
