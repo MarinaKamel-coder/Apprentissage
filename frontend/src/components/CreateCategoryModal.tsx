@@ -25,7 +25,8 @@ export function CreateCategoryModal({ onClose, onSuccess }: Props) {
       onSuccess(); 
       onClose();
     } catch (err: any) {
-      setError(err.message || "Erreur lors de la création");
+      console.error(err);
+      setError( "Erreur lors de la création");
     } finally {
       setLoading(false);
     }

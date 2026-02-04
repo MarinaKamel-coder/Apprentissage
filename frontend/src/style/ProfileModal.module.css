@@ -52,7 +52,7 @@
 .avatarCircle {
   width: 120px;
   height: 120px;
-  border-radius: 50%; /* default green for student, will override for teacher */
+  border-radius: 50%; 
   display: flex;
   align-items: center;
   justify-content: center;

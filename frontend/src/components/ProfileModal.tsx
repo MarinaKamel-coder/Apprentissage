@@ -28,6 +28,8 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
     : "/assets/avatar-placeholder.png"; // frontend placeholder
 
 
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
 
 
 
@@ -111,7 +113,8 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
     setEditing(false); // disable inputs
     onClose();
   } catch (err: any) {
-    alert(err.message || "Erreur lors de la mise à jour du profil");
+    console.error(err);
+    setErrorMessage("Erreur lors de la mise à jour du profil");
   } finally {
     setLoading(false);
   }
@@ -194,6 +197,12 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
         </div>
       </div>
 
+
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+)}
   </div>
 </div>
   );

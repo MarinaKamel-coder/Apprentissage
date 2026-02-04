@@ -4,6 +4,7 @@ import { ArrowLeft, BookOpen, PlayCircle, CheckCircle } from "lucide-react";
 import { LeconView } from "../../components/LeconView";
 import type { Lecon } from "../../types/lecon";
 import "../../style/CoursesPage.css";
+import { getAuthHeaders } from "../../services/api";
 
 interface CoursDetail {
   id: string;
@@ -34,43 +35,37 @@ export function CoursDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!id) return;
+useEffect(() => {
+  if (!id) return;
 
+  const fetchCours = async () => {
     setLoading(true);
-    const token = getToken();
+    try {
+      // 1. Verify inscription
+      const resIns = await fetch("/api/inscriptions", { headers: getAuthHeaders() });
+      if (!resIns.ok) throw new Error("Erreur de vérification");
+      const inscriptions = await resIns.json();
 
-    // Vérifier si l'étudiant est inscrit à ce cours
-    fetch("/api/inscriptions", {
-      headers: { Authorization: `Bearer ${token}` }
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Erreur de vérification");
-        return res.json();
-      })
-      .then((inscriptions) => {
-        const estInscrit = inscriptions.some(
-          (insc: any) => insc.coursId === id
-        );
-        if (!estInscrit) {
-          throw new Error("Vous n'êtes pas inscrit à ce cours");
-        }
-        // Si inscrit, charger les détails du cours
-        return fetch(`/api/cours/${id}`);
-      })
-      .then((res) => {
-        if (!res.ok) throw new Error("Cours introuvable");
-        return res.json();
-      })
-      .then((data) => {
-        setCours(data);
-        if (data.lecons?.length > 0) {
-          setSelectedLecon(data.lecons[0]);
-        }
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, [id]);
+      const estInscrit = inscriptions.some((insc: any) => insc.coursId === id);
+      if (!estInscrit) throw new Error("Vous n'êtes pas inscrit à ce cours");
+
+      // 2. Fetch course details
+      const resCours = await fetch(`/api/cours/${id}`, { headers: getAuthHeaders() });
+      if (!resCours.ok) throw new Error("Cours introuvable");
+
+      const data = await resCours.json();
+      setCours(data);
+      if (data.lecons?.length > 0) setSelectedLecon(data.lecons[0]);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchCours();
+}, [id]);
+
 
   if (loading) {
     return (

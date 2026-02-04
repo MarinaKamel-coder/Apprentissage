@@ -31,6 +31,7 @@ export function CreateCoursModal({ formations, onClose, onSuccess }: Props) {
         const data = await getAllCategories();
         setCategories(data);
       } catch (err) {
+        console.error("Erreur catégories:", err);
         setError("Impossible de charger les catégories.");
       }
     };
@@ -61,7 +62,8 @@ export function CreateCoursModal({ formations, onClose, onSuccess }: Props) {
       setNewCatName('');
       setError('');
     } catch (err: any) {
-      setError(err.message || "Erreur lors de la création de la catégorie");
+      console.error(err);
+      setError("Erreur lors de la création de la catégorie");
     } finally {
       setLoading(false);
     }
@@ -84,7 +86,8 @@ export function CreateCoursModal({ formations, onClose, onSuccess }: Props) {
       onSuccess();
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Erreur lors de la création du cours');
+      console.error(err);
+      setError('Erreur lors de la création du cours');
     } finally {
       setLoading(false);
     }

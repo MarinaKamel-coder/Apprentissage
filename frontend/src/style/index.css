@@ -550,3 +550,14 @@ button[type="submit"]:hover {
   flex: 1;
   justify-content: center;
 }
+
+/* error message */ 
+.quiz-error {
+  background-color: rgb(247, 247, 247);
+  color: red;
+  font-weight: bold;
+  padding: 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+}
