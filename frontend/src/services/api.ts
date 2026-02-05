@@ -298,7 +298,7 @@ export async function createCategorie(name: string): Promise<any> {
 // =======================
 
 export async function updateUser(userId: string, data: Partial<User>): Promise<User> {
-  const res = await fetch(`http://localhost:5000/users/${userId}`, {
+  const res = await fetch(`${API_BASE_URL}/users/${userId}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",

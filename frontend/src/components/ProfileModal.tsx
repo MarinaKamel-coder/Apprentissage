@@ -28,7 +28,7 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
     : "/assets/avatar-placeholder.png"; // frontend placeholder
 
 
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
 
 
@@ -55,7 +55,7 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
 
   const token = localStorage.getItem("token");
   if (!token) {
-    alert("Vous devez être connecté pour mettre à jour votre avatar");
+    setErrorMessage("Vous devez être connecté pour mettre à jour votre avatar");
     return user.avatarUrl || "/assets/avatar-placeholder.png";
   }
 

@@ -34,6 +34,8 @@ export function CoursDetailPage() {
   const [selectedLecon, setSelectedLecon] = useState<Lecon | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
+
 
 useEffect(() => {
   if (!id) return;
@@ -63,7 +65,8 @@ useEffect(() => {
         setSelectedLecon(leconsAffichees[0]);
       }
     } catch (err: any) {
-      setError(err.message);
+      console.error(err);
+      setErrorMessage(err.message);
     } finally {
       setLoading(false);
     }
@@ -214,6 +217,13 @@ useEffect(() => {
             </div>
           )}
         </main>
+        
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+        )}
+
       </div>
     </div>
   );

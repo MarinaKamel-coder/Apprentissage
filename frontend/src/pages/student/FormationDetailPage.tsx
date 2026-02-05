@@ -33,6 +33,8 @@ export function FormationDetailPage() {
   const [formation, setFormation] = useState<FormationDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
+
 
  
 useEffect(() => {
@@ -63,7 +65,7 @@ useEffect(() => {
       return res.json();
     })
     .then((data) => setFormation(data))
-    .catch((err) => setError(err.message))
+    .catch((err) => setErrorMessage(err.message))
     .finally(() => setLoading(false));
 }, [id]);
 
@@ -211,6 +213,11 @@ useEffect(() => {
             </div>
           )}
         </div>
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+        )}
       </main>
     </div>
   );

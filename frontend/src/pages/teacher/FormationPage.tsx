@@ -26,6 +26,7 @@ export function FormationPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({ title: '', description: '' });
   const [selectedCoursIds, setSelectedCoursIds] = useState<string[]>([]);
+  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
 
   // --- CHARGEMENT ---
   const loadData = async () => {
@@ -39,6 +40,7 @@ export function FormationPage() {
       setAllCours(cData);
     } catch (error) {
       console.error("Erreur de chargement:", error);
+      setErrorMessage("Une erreur s'est produite lors du chargement des données.");
     } finally {
       setLoading(false);
     }
@@ -66,7 +68,8 @@ export function FormationPage() {
       await deleteFormation(id);
       await loadData();
     } catch (err) {
-      alert("Erreur lors de la suppression");
+      console.error("Erreur de suppression:", err);
+      setErrorMessage("Erreur lors de la suppression");
     }
   };
 
@@ -92,7 +95,8 @@ export function FormationPage() {
       setEditingId(null);
       await loadData();
     } catch (error) {
-      alert("Erreur lors de l'enregistrement");
+      console.error("Erreur d'enregistrement:", error);
+      setErrorMessage("Erreur lors de l'enregistrement");
     } finally {
       setLoading(false);
     }
@@ -219,6 +223,12 @@ export function FormationPage() {
               </article>
             );
           })}
+
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+        )}
         </div>
       )}
     </div>

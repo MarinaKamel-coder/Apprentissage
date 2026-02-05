@@ -23,6 +23,7 @@ export function CreateCoursModal({ formations, onClose, onSuccess }: Props) {
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
 
   // Chargement initial des catégories
   useEffect(() => {
@@ -32,7 +33,7 @@ export function CreateCoursModal({ formations, onClose, onSuccess }: Props) {
         setCategories(data);
       } catch (err) {
         console.error("Erreur catégories:", err);
-        setError("Impossible de charger les catégories.");
+        setErrorMessage("Impossible de charger les catégories.");
       }
     };
     fetchCats();
@@ -63,7 +64,7 @@ export function CreateCoursModal({ formations, onClose, onSuccess }: Props) {
       setError('');
     } catch (err: any) {
       console.error(err);
-      setError("Erreur lors de la création de la catégorie");
+      setErrorMessage("Erreur lors de la création de la catégorie");
     } finally {
       setLoading(false);
     }
@@ -87,7 +88,7 @@ export function CreateCoursModal({ formations, onClose, onSuccess }: Props) {
       onClose();
     } catch (err: any) {
       console.error(err);
-      setError('Erreur lors de la création du cours');
+      setErrorMessage('Erreur lors de la création du cours');
     } finally {
       setLoading(false);
     }
@@ -195,6 +196,12 @@ export function CreateCoursModal({ formations, onClose, onSuccess }: Props) {
             {loading ? 'Création en cours...' : 'Publier le cours'}
           </button>
         </form>
+
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+        )}
       </div>
     </div>
   );

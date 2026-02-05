@@ -54,6 +54,7 @@ export function DashboardTeacher({ user, onLogout }: Props) {
       return storedUser ? JSON.parse(storedUser) : user;
     });
   
+  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
   
   const avatarSrc = currentUser?.avatarUrl
       ? `http://localhost:3000${currentUser.avatarUrl}`
@@ -91,6 +92,7 @@ export function DashboardTeacher({ user, onLogout }: Props) {
       console.log("Cours validés pour la modale:", validatedCours);
     } catch (error) {
       console.error("Erreur chargement:", error);
+      setErrorMessage("Une erreur s'est produite lors du chargement des données.");
     } finally {
       setLoading(false);
     }
@@ -351,6 +353,11 @@ export function DashboardTeacher({ user, onLogout }: Props) {
           }}
         />
       )}
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+        )}
     </div>
   );
 }
