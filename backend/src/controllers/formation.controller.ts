@@ -36,7 +36,14 @@ export async function getFormationById(req: Request, res: Response) {
   try {
     const formation = await prisma.formation.findUnique({
       where: { id },
-      include: { cours: true, inheritedCategories: true },
+      include: { cours: true, inheritedCategories: true, 
+        teacher: { 
+          select: {
+            firstName: true,
+            lastName: true
+          }
+        } 
+      },
     });
 
     if (!formation) return res.status(404).json({ message: "Formation introuvable." });
@@ -63,7 +70,13 @@ export async function getAllFormations(req: Request, res: Response) {
       where: filter,
       include: { 
         cours: true, 
-        inheritedCategories: true 
+        inheritedCategories: true,
+        teacher: { 
+          select: {
+            firstName: true,
+            lastName: true
+          }
+        }
       },
     });
     res.status(200).json(formations);

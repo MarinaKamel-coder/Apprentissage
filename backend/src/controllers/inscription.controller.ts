@@ -1,6 +1,5 @@
 import type { Request, Response } from "express";
 import prisma from "../prisma/client.js";
-// Import pour récupérer la déclaration de req.user
 import "../middlewares/auth.middleware.js";
 
 // Inscrire un étudiant à un cours
@@ -20,13 +19,11 @@ export async function inscrireCours(req: Request, res: Response) {
   }
 
   try {
-    // Vérifier que le cours existe
     const cours = await prisma.cours.findUnique({ where: { id: coursId } });
     if (!cours) {
       return res.status(404).json({ message: "Cours introuvable." });
     }
 
-    // Vérifier si déjà inscrit
     const existante = await prisma.inscription.findUnique({
       where: { userId_coursId: { userId: req.user.id, coursId } }
     });
@@ -49,7 +46,6 @@ export async function inscrireCours(req: Request, res: Response) {
   }
 }
 
-
 // Inscrire un étudiant à une formation
 export async function inscrireFormation(req: Request, res: Response) {
   const { formationId } = req.body;
@@ -67,19 +63,15 @@ export async function inscrireFormation(req: Request, res: Response) {
   }
 
   try {
-    // Vérifier que la formation existe avec ses cours
     const formation = await prisma.formation.findUnique({ 
       where: { id: formationId },
       include: { cours: { select: { id: true } } } 
     });
 
-
-
     if (!formation) {
       return res.status(404).json({ message: "Formation introuvable." });
     }
   
-    // Vérifier si déjà inscrit
     const existante = await prisma.inscription.findUnique({
       where: { userId_formationId: { userId: req.user.id, formationId } }
     });
@@ -87,46 +79,39 @@ export async function inscrireFormation(req: Request, res: Response) {
       return res.status(400).json({ message: "Vous êtes déjà inscrit à cette formation." });
     }
 
-
-    // inscription à la formation + inscriptions AUTOMATIQUES aux cours
     const result = await prisma.$transaction(async (tx) => {
-          // Inscription à la formation
-          const formationInscription = await tx.inscription.create({
-            data: {
-              userId: req.user!.id,
-              formationId,
-            },
-            include: { formation: true }
-          });
+      const formationInscription = await tx.inscription.create({
+        data: {
+          userId: req.user!.id,
+          formationId,
+        },
+        include: { formation: true }
+      });
 
-          // Inscriptions automatiques aux cours
-          const coursInscriptionsData = formation.cours.map(c => ({
-            userId: req.user!.id,
-            coursId: c.id,
-          }));
+      const coursInscritsData = formation.cours.map(c => ({
+        userId: req.user!.id,
+        coursId: c.id,
+      }));
 
-          if (coursInscriptionsData.length > 0) {
-            await tx.inscription.createMany({
-              data: coursInscriptionsData,
-              skipDuplicates: true
-            });
-          }
-
-          return formationInscription;
+      if (coursInscritsData.length > 0) {
+        await tx.inscription.createMany({
+          data: coursInscritsData,
+          skipDuplicates: true
         });
+      }
+
+      return formationInscription;
+    });
 
     res.status(201).json({ 
       inscription: result, 
       coursAjoute: formation.cours.length, 
-      message: "Inscription à la formation réussie." });
+      message: "Inscription à la formation réussie." 
+    });
 
   } catch (error: any) {
-    
     console.error(error);
-
-    res.status(500).json({ 
-      message: "Erreur lors de l'inscription.", 
-      details: error.message });
+    res.status(500).json({ message: "Erreur lors de l'inscription.", details: error.message });
   }
 }
 
@@ -134,7 +119,6 @@ export async function inscrireFormation(req: Request, res: Response) {
 export async function getMesInscriptions(req: Request, res: Response) {
   if (!req.user) return res.status(401).json({ message: "Non authentifié." });
 
-  // On vérifie si c'est un staff ou un étudiant
   const isAdminOrTeacher = ["admin", "enseignant"].includes(req.user.role);
 
   try {
@@ -143,17 +127,19 @@ export async function getMesInscriptions(req: Request, res: Response) {
       include: {
         cours: { 
           include: { 
+            teacher: { select: { firstName: true, lastName: true } },
             categorie: true, 
             lecons: {
-              // C'EST ICI : On filtre les leçons dans l'objet cours de l'inscription
               where: isAdminOrTeacher ? {} : { published: true }
             } 
           } 
         },
         formation: { 
           include: { 
+            teacher: { select: { firstName: true, lastName: true } },
             cours: {
               include: {
+                teacher: { select: { firstName: true, lastName: true } },
                 lecons: {
                   where: isAdminOrTeacher ? {} : { published: true }
                 }
@@ -170,7 +156,7 @@ export async function getMesInscriptions(req: Request, res: Response) {
   }
 }
 
-// Récupérer le catalogue (cours et formations auxquels l'étudiant n'est PAS inscrit)
+// Récupérer le catalogue 
 export async function getCatalogue(req: Request, res: Response) {
   if (!req.user) {
     return res.status(401).json({ message: "Non authentifié." });
@@ -194,7 +180,9 @@ export async function getCatalogue(req: Request, res: Response) {
       where: { id: { notIn: coursInscrits } },
       include: { 
         categorie: true, 
-        // FILTRE ICI AUSSI pour le catalogue
+        teacher: {
+          select: { firstName: true, lastName: true }
+        },
         lecons: {
           where: { published: true }
         } 
@@ -205,8 +193,12 @@ export async function getCatalogue(req: Request, res: Response) {
     const formations = await prisma.formation.findMany({
       where: { id: { notIn: formationsInscrites } },
       include: { 
+        teacher: {
+          select: { firstName: true, lastName: true }
+        },
         cours: {
           include: {
+            teacher: { select: { firstName: true, lastName: true } },
             lecons: {
               where: { published: true }
             }
@@ -226,16 +218,12 @@ export async function getCatalogue(req: Request, res: Response) {
 // Se désinscrire d'un cours
 export async function desinscrireCours(req: Request, res: Response) {
   const { coursId } = req.params;
-
-  if (!req.user) {
-    return res.status(401).json({ message: "Non authentifié." });
-  }
+  if (!req.user) return res.status(401).json({ message: "Non authentifié." });
 
   try {
     await prisma.inscription.delete({
       where: { userId_coursId: { userId: req.user.id, coursId : coursId as string } }
     });
-
     res.status(200).json({ message: "Désinscription réussie." });
   } catch (error) {
     console.error(error);
@@ -246,25 +234,19 @@ export async function desinscrireCours(req: Request, res: Response) {
 // Se désinscrire d'une formation
 export async function desinscrireFormation(req: Request, res: Response) {
   const { formationId } = req.params;
-
-  if (!req.user) {
-    return res.status(401).json({ message: "Non authentifié." });
-  }
+  if (!req.user) return res.status(401).json({ message: "Non authentifié." });
 
   try {
     await prisma.$transaction(async (tx) => {
-      // supprimer l'inscription à la formation
       await tx.inscription.delete({
         where: { userId_formationId: { userId: req.user!.id, formationId : formationId as string } }
       });
 
-      // trouver tous les cours de la formation
       const cours = await tx.cours.findMany({
         where: { formationId: formationId as string },
         select: { id: true }
       });
 
-      // supprimer les inscriptions aux cours
       if (cours.length > 0) {
         await tx.inscription.deleteMany({
           where: {
@@ -274,6 +256,7 @@ export async function desinscrireFormation(req: Request, res: Response) {
         });
       }
     });
+    res.status(200).json({ message: "Désinscription réussie." });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Erreur lors de la désinscription." });
