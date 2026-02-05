@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, BookOpen, GraduationCap, Play } from "lucide-react";
+import { ArrowLeft, BookOpen, GraduationCap } from "lucide-react";
 import type { Cours } from "../../types/cours";
 import type { Categorie } from "../../types/categorie";
 import "../../style/CoursesPage.css";
@@ -39,34 +39,53 @@ export function FormationDetailPage() {
  
 useEffect(() => {
   if (!id) return;
-  setLoading(true);
+  let mounted = true;
 
-  // Vérifier l'inscription
-  fetch("/api/inscriptions", {
-    headers: getAuthHeaders()
-  })
-    .then((res) => {
-      if (!res.ok) throw new Error("Erreur de vérification");
-      return res.json();
+  const fetchFormation = () => {
+    // Vérifier l'inscription
+    fetch("/api/inscriptions", {
+      headers: getAuthHeaders()
     })
-    .then((inscriptions) => {
-      const estInscrit = inscriptions.some(
-        (insc: any) => insc.formationId === id
-      );
-      if (!estInscrit) throw new Error("Vous n'êtes pas inscrit à cette formation");
+      .then((res) => {
+        if (!res.ok) throw new Error("Erreur de vérification");
+        return res.json();
+      })
+      .then((inscriptions) => {
+        const estInscrit = inscriptions.some(
+          (insc: any) => insc.formationId === id
+        );
+        if (!estInscrit) throw new Error("Vous n'êtes pas inscrit à cette formation");
 
-      // Charger les détails
-      return fetch(`/api/formations/${id}`, {
-        headers: getAuthHeaders()
+        // Charger les détails
+        return fetch(`/api/formations/${id}`, {
+          headers: getAuthHeaders()
+        });
+      })
+      .then((res) => {
+        if (!res.ok) throw new Error("Formation introuvable");
+        return res.json();
+      })
+      .then((data) => {
+        if (mounted) setFormation(data);
+      })
+      .catch((err) => {
+        if (mounted) setErrorMessage(err.message);
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
       });
-    })
-    .then((res) => {
-      if (!res.ok) throw new Error("Formation introuvable");
-      return res.json();
-    })
-    .then((data) => setFormation(data))
-    .catch((err) => setErrorMessage(err.message))
-    .finally(() => setLoading(false));
+  };
+
+  setLoading(true);
+  fetchFormation();
+
+  // Auto-refresh toutes les 30 secondes
+  const interval = setInterval(fetchFormation, 30000);
+
+  return () => {
+    mounted = false;
+    clearInterval(interval);
+  };
 }, [id]);
 
 
@@ -204,9 +223,16 @@ useEffect(() => {
                       )}
                     </div>
                   </div>
-                  <div style={{ marginTop: "0.75rem", display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.8rem", color: "#059669" }}>
-                    <Play size={14} />
-                    <span>Accéder au cours</span>
+                  <div style={{
+                    marginTop: "0.75rem",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "1rem",
+                    fontSize: "0.85rem",
+                    color: "#374151"
+                  }}>
+                    <span>📖 {cours.lecons?.length || 0} Lecons</span>
+                    <span>📝 {(cours.lecons || []).filter((l: any) => l.quizId).length} Quiz</span>
                   </div>
                 </div>
               ))}

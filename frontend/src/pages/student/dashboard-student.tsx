@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, Moon, Sun, Play, LogOut, GraduationCap, BookOpen, Search, X } from "lucide-react";
+import { Heart, Moon, Sun, LogOut, GraduationCap, BookOpen, Search, X, ClipboardList } from "lucide-react";
 import type { CourseUI as Course } from '../../types/cours-ui';
 import type { Suggestion } from '../../types/suggestion';
 import type { Formation } from '../../types/formation';
@@ -10,12 +10,19 @@ import type { DashboardStudentProps as Props } from '../../types/dashboard';
 import { Support } from '../Support';
 import "../../style/DashboardStudent.css";
 import { ProfileModal } from '../../components/ProfileModal';
+import { StudentQuiz } from '../../components/StudentQuiz';
 
-
+// Info quiz extraite des inscriptions
+interface QuizInfo {
+  quizId: string;
+  leconTitle: string;
+  coursTitle: string;
+  coursId: string;
+}
 
 export function DashboardStudent({ user, onLogout }: Props) {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("cours");
+  const [activeTab, setActiveTab] = useState("accueil");
   const [searchQuery, setSearchQuery] = useState("");
   const [favorites, setFavorites] = useState<number[]>([]);
   const [darkMode, setDarkMode] = useState(false);
@@ -60,69 +67,105 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const [selectedItem, setSelectedItem] = useState<{ type: 'cours' | 'formation'; item: Cours | Formation } | null>(null);
   const [inscriptionLoading, setInscriptionLoading] = useState(false);
 
+  // États pour l'onglet Quiz
+  const [quizList, setQuizList] = useState<QuizInfo[]>([]);
+  const [selectedQuizId, setSelectedQuizId] = useState<string | null>(null);
+
   // Récupérer le token
   const getToken = () => {
     return localStorage.getItem("token"); //  token stored separately
   };
   const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
 
   // Charger les cours et formations auxquels l'étudiant est inscrit
   useEffect(() => {
     let mounted = true;
+
+    const fetchInscriptions = () => {
+      const token = getToken();
+      fetch("/api/inscriptions", {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+        .then(async (res) => {
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            console.error("Erreur API inscriptions:", res.status, errData);
+            throw new Error(errData.message || `Erreur ${res.status}`);
+          }
+          return res.json();
+        })
+        .then((data) => {
+          if (!mounted) return;
+          // Extraire les cours inscrits
+          const coursInscrits = data
+            .filter((inscription: any) => inscription.cours)
+            .map((inscription: any) => {
+              const cours = inscription.cours;
+              const hasVideo = cours.lecons?.some((lecon: any) => lecon.videoUrl);
+              const quizCountCours = (cours.lecons || []).filter((l: any) => l.quizId).length;
+              return {
+                id: cours.id,
+                title: cours.title,
+                description: cours.description || "Aucune description",
+                thumbnail: "/placeholder-course.jpg",
+                progress: 0,
+                type: hasVideo ? "video" as const : "image" as const,
+                categorieName: cours.categorie?.name || "Sans catégorie",
+                lessonCount: cours.lecons?.length || 0,
+                quizCount: quizCountCours,
+                hasVideo,
+              };
+            });
+          setCourses(coursInscrits);
+
+          // Extraire les formations inscrites
+          const formationsInscrites = data
+            .filter((inscription: any) => inscription.formation)
+            .map((inscription: any) => inscription.formation);
+          setFormations(formationsInscrites);
+
+          // Extraire les quiz disponibles depuis les leçons des cours inscrits
+          const quizzes: QuizInfo[] = [];
+          data
+            .filter((inscription: any) => inscription.cours)
+            .forEach((inscription: any) => {
+              const cours = inscription.cours;
+              (cours.lecons || []).forEach((lecon: any) => {
+                if (lecon.quizId) {
+                  quizzes.push({
+                    quizId: lecon.quizId,
+                    leconTitle: lecon.title,
+                    coursTitle: cours.title,
+                    coursId: cours.id,
+                  });
+                }
+              });
+            });
+          setQuizList(quizzes);
+
+          setSuggestions([]);
+        })
+        .catch((err) => {
+          if (mounted) setErrorMessage(err.message);
+        })
+        .finally(() => {
+          if (mounted) setLoading(false);
+        });
+    };
+
     setLoading(true);
-    const token = getToken();
-    fetch("/api/inscriptions", {
-      headers: { Authorization: `Bearer ${token}` }
-    })
-      .then(async (res) => {
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          console.error("Erreur API inscriptions:", res.status, errData);
-          throw new Error(errData.message || `Erreur ${res.status}`);
-        }
-        return res.json();
-      })
-      .then((data) => {
-        if (!mounted) return;
-        // Extraire les cours inscrits
-        const coursInscrits = data
-          .filter((inscription: any) => inscription.cours)
-          .map((inscription: any) => {
-            const cours = inscription.cours;
-            const hasVideo = cours.lecons?.some((lecon: any) => lecon.videoUrl);
-            return {
-              id: cours.id,
-              title: cours.title,
-              description: cours.description || "Aucune description",
-              thumbnail: "/placeholder-course.jpg",
-              progress: 0,
-              type: hasVideo ? "video" as const : "image" as const,
-              categorieName: cours.categorie?.name || "Sans catégorie",
-              lessonCount: cours.lecons?.length || 0,
-              hasVideo,
-            };
-          });
-        setCourses(coursInscrits);
+    fetchInscriptions();
 
-        // Extraire les formations inscrites
-        const formationsInscrites = data
-          .filter((inscription: any) => inscription.formation)
-          .map((inscription: any) => inscription.formation);
-        setFormations(formationsInscrites);
+    // Auto-refresh toutes les 30 secondes
+    const interval = setInterval(fetchInscriptions, 30000);
 
-        setSuggestions([]);
-      })
-      .catch((err) => {
-        if (mounted) setErrorMessage(err.message);
-      })
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
     return () => {
       mounted = false;
+      clearInterval(interval);
     };
-  }, []);
+  }, [refreshTrigger]);
 
 
   // Charger le catalogue (cours et formations non inscrits)
@@ -172,9 +215,9 @@ export function DashboardStudent({ user, onLogout }: Props) {
       }
       setErrorMessage("Inscription réussie !");
       setSelectedItem(null);
-      // Recharger le catalogue
+      // Rafraîchir les données immédiatement
+      setRefreshTrigger(prev => prev + 1);
       setActiveTab("cours");
-      setTimeout(() => setActiveTab("accueil"), 100);
     } catch (err) {
       setErrorMessage("Erreur lors de l'inscription");
     } finally {
@@ -449,10 +492,17 @@ export function DashboardStudent({ user, onLogout }: Props) {
                             {formation.description.length > 80 ? formation.description.slice(0, 80) + "..." : formation.description}
                           </p>
                         )}
-                        <span style={{ fontSize: "0.8rem", color: "#059669" }}>
-                          <BookOpen size={14} style={{ display: "inline", marginRight: "4px" }} />
-                          {formation.cours?.length || 0} cours
-                        </span>
+                        <div style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "1rem",
+                          fontSize: "0.85rem",
+                          color: "#374151"
+                        }}>
+                          <span>📚 {formation.cours?.length || 0} Cours</span>
+                          <span>📖 {(formation.cours || []).reduce((acc: number, c: any) => acc + (c.lecons?.length || 0), 0)} Lecons</span>
+                          <span>📝 {(formation.cours || []).reduce((acc: number, c: any) => acc + ((c.lecons || []).filter((l: any) => l.quizId).length), 0)} Quiz</span>
+                        </div>
                       </div>
                     ))
                   )}
@@ -490,9 +540,16 @@ export function DashboardStudent({ user, onLogout }: Props) {
                             {cours.description.length > 80 ? cours.description.slice(0, 80) + "..." : cours.description}
                           </p>
                         )}
-                        <span style={{ fontSize: "0.8rem", color: "#374151" }}>
-                          📚 {cours.lecons?.length || 0} leçon{(cours.lecons?.length || 0) > 1 ? "s" : ""}
-                        </span>
+                        <div style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "1rem",
+                          fontSize: "0.85rem",
+                          color: "#374151"
+                        }}>
+                          <span>📖 {cours.lecons?.length || 0} Lecons</span>
+                          <span>📝 {(cours.lecons || []).filter((l: any) => l.quizId).length} Quiz</span>
+                        </div>
                       </div>
                     ))
                   )}
@@ -560,24 +617,9 @@ export function DashboardStudent({ user, onLogout }: Props) {
                         fontSize: "0.85rem",
                         color: "#374151"
                       }}>
-                        <span style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
-                          <BookOpen size={14} /> {formation.cours?.length || 0} cours
-                        </span>
-                        {formation.inheritedCategories?.length > 0 && (
-                          <div style={{ display: "flex", gap: "0.25rem" }}>
-                            {formation.inheritedCategories.slice(0, 2).map((cat) => (
-                              <span key={cat.id} style={{
-                                backgroundColor: "#ecfdf5",
-                                color: "#059669",
-                                padding: "0.125rem 0.5rem",
-                                borderRadius: "4px",
-                                fontSize: "0.75rem"
-                              }}>
-                                {cat.name}
-                              </span>
-                            ))}
-                          </div>
-                        )}
+                        <span>📚 {formation.cours?.length || 0} Cours</span>
+                        <span>📖 {(formation.cours || []).reduce((acc: number, c: any) => acc + (c.lecons?.length || 0), 0)} Lecons</span>
+                        <span>📝 {(formation.cours || []).reduce((acc: number, c: any) => acc + ((c.lecons || []).filter((l: any) => l.quizId).length), 0)} Quiz</span>
                       </div>
                     </div>
                   ))
@@ -586,8 +628,73 @@ export function DashboardStudent({ user, onLogout }: Props) {
             </>
           )}
 
-          {/* Affichage des cours (par défaut) */}
-          {activeTab !== "formation" && (
+          {/* Affichage de l'onglet Quiz */}
+          {activeTab === "quiz" && (
+            <>
+              {selectedQuizId ? (
+                <StudentQuiz
+                  quizId={selectedQuizId}
+                  onClose={() => {
+                    const quiz = quizList.find(q => q.quizId === selectedQuizId);
+                    if (quiz) {
+                      navigate(`/dashboard/cours/${quiz.coursId}`);
+                    } else {
+                      setSelectedQuizId(null);
+                    }
+                  }}
+                />
+              ) : (
+                <>
+                  <h2 style={{ marginBottom: "1rem", fontSize: "1.5rem", fontWeight: "bold", color: "var(--text-main)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                    <ClipboardList size={24} /> Mes quiz
+                  </h2>
+                  <div style={{
+                    maxHeight: "600px",
+                    overflowY: "auto",
+                    paddingRight: "0.5rem",
+                    scrollbarWidth: "thin",
+                    scrollbarColor: "#059669 #e5e7eb"
+                  }}>
+                    {quizList.length === 0 ? (
+                      <div className="card" style={{ padding: "2rem", textAlign: "center", color: "#9ca3af" }}>
+                        <ClipboardList size={48} style={{ marginBottom: "1rem", opacity: 0.5 }} />
+                        <p>Aucun quiz disponible</p>
+                        <p style={{ fontSize: "0.85rem" }}>Les quiz apparaitront ici lorsque vos cours en contiendront.</p>
+                      </div>
+                    ) : (
+                      quizList.map((q) => (
+                        <div
+                          key={q.quizId}
+                          className="card"
+                          style={{ marginBottom: "1rem", padding: "1rem", cursor: "pointer", transition: "transform 0.2s, box-shadow 0.2s" }}
+                          onClick={() => setSelectedQuizId(q.quizId)}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.transform = "translateY(-2px)";
+                            e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.1)";
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.transform = "translateY(0)";
+                            e.currentTarget.style.boxShadow = "";
+                          }}
+                        >
+                          <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: "600", display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
+                            <ClipboardList size={18} color="#059669" />
+                            Quiz — {q.leconTitle}
+                          </h3>
+                          <div style={{ display: "flex", alignItems: "center", gap: "1rem", fontSize: "0.85rem", color: "#374151" }}>
+                            <span>📚 {q.coursTitle}</span>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </>
+              )}
+            </>
+          )}
+
+          {/* Affichage des cours */}
+          {activeTab === "cours" && (
             <>
               <h2 style={{ marginBottom: "1rem", fontSize: "1.5rem", fontWeight: "bold", color: "var(--text-main)" }}>
                 Historique des cours
@@ -642,12 +749,8 @@ export function DashboardStudent({ user, onLogout }: Props) {
                       fontSize: "0.85rem",
                       color: "#374151"
                     }}>
-                      <span>📚 {course.lessonCount} leçon{(course.lessonCount ?? 0) > 1 ? "s" : ""}</span>
-                      {course.type === "video" && (
-                        <span style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
-                          <Play size={14} /> Vidéo disponible
-                        </span>
-                      )}
+                      <span>📖 {course.lessonCount} Lecons</span>
+                      <span>📝 {course.quizCount || 0} Quiz</span>
                     </div>
                   </div>
                 ))}
@@ -752,10 +855,9 @@ export function DashboardStudent({ user, onLogout }: Props) {
             )}
 
             {selectedItem.type === 'cours' && (selectedItem.item as Cours).lecons && (
-              <div style={{ marginBottom: "1.5rem" }}>
-                <p style={{ color: "#374151" }}>
-                  📚 {(selectedItem.item as Cours).lecons?.length || 0} leçon{((selectedItem.item as Cours).lecons?.length || 0) > 1 ? "s" : ""}
-                </p>
+              <div style={{ marginBottom: "1.5rem", display: "flex", gap: "1rem", fontSize: "0.9rem", color: "#374151" }}>
+                <span>📖 {(selectedItem.item as Cours).lecons?.length || 0} Lecons</span>
+                <span>📝 {((selectedItem.item as Cours).lecons || []).filter((l: any) => l.quizId).length} Quiz</span>
               </div>
             )}
 

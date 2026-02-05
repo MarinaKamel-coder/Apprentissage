@@ -13,9 +13,9 @@ import {
 
 const router = Router();
 
-// Routes publiques
+// Routes de lecture (auth global via app.use dans app.ts)
 router.get("/", getAllQuizzes);
-router.get("/:id", getQuizById);      // Lire un quiz spécifique
+router.get("/:id", getQuizById);
 
 // Routes protégées → enseignants ou admin seulement
 router.post(

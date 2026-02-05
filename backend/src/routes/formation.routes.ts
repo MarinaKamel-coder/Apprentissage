@@ -13,9 +13,9 @@ import {
 
 const router = Router();
 
-// Routes publiques
-router.get("/", getAllFormations);           // Lire toutes les formations
-router.get("/:id", getFormationById);       // Lire une formation spécifique
+// Routes de lecture (auth global via app.use dans app.ts)
+router.get("/", getAllFormations);
+router.get("/:id", getFormationById);
 
 // Routes protégées → enseignants ou admin seulement
 router.post(

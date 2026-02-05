@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, BookOpen, PlayCircle, CheckCircle } from "lucide-react";
+import { ArrowLeft, BookOpen, PlayCircle, CheckCircle, ClipboardList } from "lucide-react";
 import { LeconView } from "../../components/LeconView";
 import type { Lecon } from "../../types/lecon";
 import "../../style/CoursesPage.css";
@@ -39,9 +39,9 @@ export function CoursDetailPage() {
 
 useEffect(() => {
   if (!id) return;
+  let mounted = true;
 
   const fetchCours = async () => {
-    setLoading(true);
     try {
       // 1. Verify inscription
       const resIns = await fetch("/api/inscriptions", { headers: getAuthHeaders() });
@@ -56,23 +56,35 @@ useEffect(() => {
       if (!resCours.ok) throw new Error("Cours introuvable");
 
       const data = await resCours.json();
+      if (!mounted) return;
       const leconsAffichees = data.lecons?.filter((l: any) => l.published !== false) || [];
       setCours({
         ...data,
         lecons: leconsAffichees
       });
-      if (leconsAffichees.length > 0) {
+      if (leconsAffichees.length > 0 && !selectedLecon) {
         setSelectedLecon(leconsAffichees[0]);
       }
     } catch (err: any) {
-      console.error(err);
-      setErrorMessage(err.message);
+      if (mounted) {
+        console.error(err);
+        setErrorMessage(err.message);
+      }
     } finally {
-      setLoading(false);
+      if (mounted) setLoading(false);
     }
   };
 
+  setLoading(true);
   fetchCours();
+
+  // Auto-refresh toutes les 30 secondes
+  const interval = setInterval(fetchCours, 30000);
+
+  return () => {
+    mounted = false;
+    clearInterval(interval);
+  };
 }, [id]);
 
 
@@ -184,11 +196,18 @@ useEffect(() => {
                         <div style={{ fontWeight: "500", fontSize: "0.9rem", color: "#111827" }}>
                           {lecon.title}
                         </div>
-                        {lecon.videoUrl && (
-                          <span style={{ fontSize: "0.75rem", color: "#059669", display: "flex", alignItems: "center", gap: "0.25rem" }}>
-                            <PlayCircle size={12} /> Vidéo
-                          </span>
-                        )}
+                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                          {lecon.videoUrl && (
+                            <span style={{ fontSize: "0.75rem", color: "#059669", display: "flex", alignItems: "center", gap: "0.25rem" }}>
+                              <PlayCircle size={12} /> Vidéo
+                            </span>
+                          )}
+                          {lecon.quizId && (
+                            <span style={{ fontSize: "0.75rem", color: "#059669", display: "flex", alignItems: "center", gap: "0.25rem" }}>
+                              <ClipboardList size={12} /> Quiz
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </button>
