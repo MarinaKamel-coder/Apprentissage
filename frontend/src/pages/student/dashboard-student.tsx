@@ -64,6 +64,8 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const getToken = () => {
     return localStorage.getItem("token"); //  token stored separately
   };
+  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
+
 
   // Charger les cours et formations auxquels l'étudiant est inscrit
   useEffect(() => {
@@ -112,7 +114,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
         setSuggestions([]);
       })
       .catch((err) => {
-        if (mounted) setError(err.message);
+        if (mounted) setErrorMessage(err.message);
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -165,16 +167,16 @@ export function DashboardStudent({ user, onLogout }: Props) {
       });
       if (!res.ok) {
         const data = await res.json();
-        alert(data.message || "Erreur lors de l'inscription");
+        setErrorMessage(data.message || "Erreur lors de l'inscription");
         return;
       }
-      alert("Inscription réussie !");
+      setErrorMessage("Inscription réussie !");
       setSelectedItem(null);
       // Recharger le catalogue
       setActiveTab("cours");
       setTimeout(() => setActiveTab("accueil"), 100);
     } catch (err) {
-      alert("Erreur lors de l'inscription");
+      setErrorMessage("Erreur lors de l'inscription");
     } finally {
       setInscriptionLoading(false);
     }
@@ -775,8 +777,15 @@ export function DashboardStudent({ user, onLogout }: Props) {
               {inscriptionLoading ? "Inscription en cours..." : "S'inscrire"}
             </button>
           </div>
+          
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+        )}
         </div>
       )}
+
     </div>
   );
 }

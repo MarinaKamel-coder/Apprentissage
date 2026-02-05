@@ -214,7 +214,12 @@ export const CreateQuizModal: React.FC<Props> = ({
           </button>
         </footer>
 
-        {errorMessage && <p className="quiz-message">{errorMessage}</p>}
+        
+          {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+        )}
       </div>
     </div>
   );

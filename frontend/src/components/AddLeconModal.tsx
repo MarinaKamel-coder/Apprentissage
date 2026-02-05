@@ -16,7 +16,8 @@ interface AddLeconModalProps {
 
 export const AddLeconModal: React.FC<AddLeconModalProps> = ({ coursId, leconToEdit, onClose, onSuccess,currentCount }) => {
   const [loading, setLoading] = useState(false);
-  
+  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
+
   const [formData, setFormData] = useState({
     title: leconToEdit?.title || '',
     description: leconToEdit?.description || '',
@@ -60,7 +61,7 @@ export const AddLeconModal: React.FC<AddLeconModalProps> = ({ coursId, leconToEd
         const teacherId = userData?.user?.id || userData?.id;
 
         if (!teacherId) {
-          alert("Erreur d'identifiant. Veuillez vous reconnecter.");
+          setErrorMessage("Erreur d'identifiant. Veuillez vous reconnecter.");
           return;
         }
 
@@ -77,7 +78,7 @@ export const AddLeconModal: React.FC<AddLeconModalProps> = ({ coursId, leconToEd
       onClose();
     } catch (error) {
       console.error(error);
-      alert("Erreur lors de l'enregistrement.");
+      setErrorMessage("Erreur lors de l'enregistrement.");
     } finally {
       setLoading(false);
     }
@@ -140,6 +141,13 @@ export const AddLeconModal: React.FC<AddLeconModalProps> = ({ coursId, leconToEd
             </button>
           </footer>
         </form>
+
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+        )}
+
       </div>
     </div>
   );

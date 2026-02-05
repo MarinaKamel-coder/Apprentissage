@@ -12,6 +12,7 @@ export function CreateCategoryModal({ onClose, onSuccess }: Props) {
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,7 +27,7 @@ export function CreateCategoryModal({ onClose, onSuccess }: Props) {
       onClose();
     } catch (err: any) {
       console.error(err);
-      setError( "Erreur lors de la création");
+      setErrorMessage( "Erreur lors de la création");
     } finally {
       setLoading(false);
     }
@@ -76,6 +77,13 @@ export function CreateCategoryModal({ onClose, onSuccess }: Props) {
             {loading ? 'Création...' : 'Ajouter la catégorie'}
           </button>
         </form>
+
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+        )}
+
       </div>
     </div>
   );

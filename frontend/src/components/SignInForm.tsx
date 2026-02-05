@@ -15,7 +15,7 @@ export function SignInForm({ userType, onSwitch, onSuccess }: Props) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
+  const [errorMessage , setErrorMessage ] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

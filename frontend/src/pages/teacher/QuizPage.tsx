@@ -28,6 +28,7 @@ export function QuizPage({ onOpenCreateModal, coursList: initialCoursList }: Qui
   const [selectedFormation, setSelectedFormation] = useState('');
   const [selectedCours, setSelectedCours] = useState('');
   const [loading, setLoading] = useState(true);
+  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
 
   const fetchData = async () => {
     try {
@@ -42,6 +43,7 @@ export function QuizPage({ onOpenCreateModal, coursList: initialCoursList }: Qui
       setCoursList(cData);
     } catch (error) {
       console.error("Erreur chargement QuizPage:", error);
+      setErrorMessage("Une erreur s'est produite lors du chargement des données.");
     } finally {
       setLoading(false);
     }
@@ -66,7 +68,8 @@ export function QuizPage({ onOpenCreateModal, coursList: initialCoursList }: Qui
         await deleteQuiz(id);
         fetchData();
       } catch (err) {
-        alert("Erreur lors de la suppression");
+        console.error("Erreur de suppression:", err);
+        setErrorMessage("Erreur lors de la suppression");
       }
     }
   };
@@ -132,6 +135,11 @@ export function QuizPage({ onOpenCreateModal, coursList: initialCoursList }: Qui
                 ))}
             </select>
           </div>
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+        )}
         </div>
       </div>
 

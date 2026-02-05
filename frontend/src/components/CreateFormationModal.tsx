@@ -18,6 +18,8 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
   const [description, setDescription] = useState('');
   const [categorieId, setCategorieId] = useState('');
   const [selectedCoursIds, setSelectedCoursIds] = useState<string[]>([]);
+  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
+
   
   // --- ÉTATS UI ---
   const [categories, setCategories] = useState<Categorie[]>([]);
@@ -83,7 +85,7 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
       setSelectedCoursIds([]);
     } catch (err: any) {
       console.error(err);
-      setError("Erreur lors de la création");
+      setErrorMessage("Erreur lors de la création");
     } finally {
       setLoading(false);
     }
@@ -170,6 +172,12 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
             </button>
           </div>
         </form>
+        
+        {errorMessage && (
+        <div className="quiz-error">
+          {errorMessage}
+        </div>
+        )}
       </div>
     </div>
   );

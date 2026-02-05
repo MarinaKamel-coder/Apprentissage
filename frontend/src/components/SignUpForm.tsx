@@ -26,7 +26,7 @@ export function SignUpForm({ userType, onSwitch, onSuccess }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirmPassword) {
-      setError('Les mots de passe ne correspondent pas');
+      setErrorMessage('Les mots de passe ne correspondent pas');
       return;
     }
 

@@ -18,6 +18,8 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
   const [previewLecon, setPreviewLecon] = useState<any | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [errorMessage , setErrorMessage ] = useState<string | null>(null);
+
 
   const refreshData = async () => {
     try {
@@ -27,7 +29,8 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
         setSelectedCoursId(data[0].id);
       }
     } catch (error) {
-      console.error("Erreur lors du chargement des cours:", error);
+      console.error(error);
+      setErrorMessage("Impossible de charger les cours.");
     } finally {
       setLoading(false);
     }
@@ -39,7 +42,8 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
       await updateLecon(lecon.id, { published: newStatus });
       refreshData();
     } catch (error) {
-      alert("Erreur lors du changement de statut");
+      console.error(error);
+      setErrorMessage("Erreur lors du changement de statut");
     }
   };
 
@@ -49,7 +53,7 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
         await deleteLecon(leconId);
         refreshData();
       } catch (error) {
-        alert("Erreur lors de la suppression");
+        setErrorMessage("Erreur lors de la suppression");
       }
     }
   };
