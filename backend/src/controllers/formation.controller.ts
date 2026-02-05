@@ -51,19 +51,25 @@ export async function getFormationById(req: Request, res: Response) {
 // Lire toutes les formations
 export async function getAllFormations(req: Request, res: Response) {
   try {
-    const formations = await prisma.formation.findMany({
-      where: {
-        // Si c'est un enseignant, il ne voit que les siens.
-        // Si c'est un admin, il voit tout.
-        teacherId: req.user.role === "enseignant" ? req.user.id : undefined,
-      },
-      include: { cours: true, inheritedCategories: true },
-    });
+    const user = req.user;
+    if (!user) return res.status(401).json({ message: "Non authentifié" });
 
+    const filter: any = {};
+    if (user.role === "enseignant") {
+      filter.teacherId = user.id;
+    }
+
+    const formations = await prisma.formation.findMany({
+      where: filter,
+      include: { 
+        cours: true, 
+        inheritedCategories: true 
+      },
+    });
     res.status(200).json(formations);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Erreur serveur." });
+    console.error("Erreur getAllFormations:", error);
+    res.status(500).json({ message: "Erreur serveur" });
   }
 }
 
