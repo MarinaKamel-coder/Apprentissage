@@ -66,7 +66,7 @@ export function DashboardTeacher({ user, onLogout }: Props) {
   
   // --- PAGINATION ---
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 3;
+  const itemsPerPage = 4;
 
   // --- INITIALISATION ---
   const fetchData = async () => {
@@ -119,9 +119,16 @@ export function DashboardTeacher({ user, onLogout }: Props) {
     const matchesCategory = !selectedCategory || f.inheritedCategories?.some(c => String(c.id) === String(selectedCategory));
     return matchesSearch && matchesCategory;
   });
+  const currentFormations = filteredFormations.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
-  const totalPages = Math.ceil(filteredFormations.length / itemsPerPage) || 1;
-  const currentItems = filteredFormations.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  // Calcul pour les Cours
+  const currentCours = cours.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+  // Le nombre total de pages est basé sur la liste la plus longue
+  const totalPages = Math.max(
+    Math.ceil(filteredFormations.length / itemsPerPage),
+    Math.ceil(cours.length / itemsPerPage)
+  ) || 1;
 
   const toggleDarkMode = () => {
     setDarkMode(!darkMode);
@@ -173,17 +180,17 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                     <span className="dropdown-user-email">{currentUser?.email}</span>
                   </div>
                   <button
-                    type='button' className="dropdown-item" onClick={() => {
+                    type='button' title='dropdown' className="dropdown-item" onClick={() => {
                       setShowProfileModal(true);  // open modal
                       setShowProfileMenu(false);  // close dropdown
                     }}>
                     <UserIcon size={16} /> Mon profil
                   </button>
 
-                  <button type='button' className="dropdown-item" onClick={() => setShowProfileMenu(false)}>
+                  <button type='button' title='dropdown' className="dropdown-item" onClick={() => setShowProfileMenu(false)}>
                     <Settings size={16} /> Paramètres
                   </button>
-                  <button type='button' className="dropdown-item logout" onClick={onLogout}>
+                  <button type='button' title='dropdown' className="dropdown-item logout" onClick={onLogout}>
                     <LogOut size={16} /> Quitter
                   </button>
                 </div>
@@ -226,12 +233,13 @@ export function DashboardTeacher({ user, onLogout }: Props) {
           <>
             {activeTab === 'accueil' && (
               <section className="fade-in">
+                {/* TOOLBAR EXISTANTE */}
                 <div className="toolbar">
                   <div className="action-group">
                     <button type='button' className="btn-add-course" onClick={() => setIsCoursModalOpen(true)}>
                       Nouveau cours <PlusCircle size={16} />
                     </button>
-                    <button type="button"className="btn-add-formation" onClick={() => setIsFormationModalOpen(true)}>
+                    <button type="button" className="btn-add-formation" onClick={() => setIsFormationModalOpen(true)}>
                       Créer une formation <PlusCircle size={16} />
                     </button>
                   </div>
@@ -259,43 +267,88 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                   <button type='button' className='btn-progression-icon' title='progressionButton'> <LineChart size={24} /> </button>
                 </div>
 
-                <div className="formations-grid">
-                  {currentItems.map((formation) => (
-                    <article key={formation.id} className="formation-card">
-                      <div className="card-media"><Layout size={40} color="#00657C" /></div>
-                      <div className="card-body">
-                        <span className="card-tag">{formation.inheritedCategories?.[0]?.name || 'Général'}</span>
-                        <h3 className="card-title">{formation.title}</h3>
-                        <p className="card-desc">{formation.description}</p>
-                        <div className="card-footer">
-                          <button type='button' title="Voir cette formation" className="btn-view">Gérer</button>
+                {/* SECTION FORMATIONS */}
+                <div className="section-group">
+                  <h2 className="section-title">Mes Formations</h2>
+                  <div className="formations-grid">
+                    {currentFormations.map((formation) => (
+                      <article key={formation.id} className="formation-card">
+                        <div className="card-media"><Layout size={40} color="#00657C" /></div>
+                        <div className="card-body">
+                          <span className="card-tag">{formation.inheritedCategories?.[0]?.name || 'Général'}</span>
+                          <h3 className="card-title">{formation.title}</h3>
+                          <p className="card-desc">{formation.description}</p>
+                          <div className="card-footer">
+                            <button type='button' title='view' className="btn-view" onClick={() => setActiveTab('formation')}>Consulter</button>
+                          </div>
                         </div>
-                      </div>
-                    </article>
-                  ))}
+                      </article>
+                    ))}
+                    {currentFormations.length === 0 && <p className="empty-msg">Aucune formation trouvée.</p>}
+                  </div>
                 </div>
 
-                {/* PAGINATION */}
+                {/* SECTION COURS */}
+                <div className="section-group" style={{ marginTop: '40px' }}>
+                  <h2 className="section-title">Mes Cours</h2>
+                  <div className="formations-grid">
+                    {currentCours.map((item) => (
+                      <article key={item.id} className="formation-card course-card">
+                        <div className="card-media" style={{ background: '#f0f9ff' }}>
+                          <Globe size={40} color="#0ea5e9" />
+                        </div>
+                        <div className="card-body">
+                          <span className="card-tag course-tag">Cours</span>
+                          <h3 className="card-title">{item.title}</h3>
+                          <p className="card-desc">{item.description || "Pas de description"}</p>
+                          <div className="card-footer">
+                            <button type='button' title='view' className="btn-view" onClick={() => setActiveTab('cours')}>Consulter</button>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                    {currentCours.length === 0 && <p className="empty-msg">Aucun cours disponible.</p>}
+                  </div>
+                </div>
+
+                {/* --- PAGINATION UNIQUE POUR TOUTE LA PAGE --- */}
                 {totalPages > 1 && (
-                  <div className="pagination">
-                    <button type='button' title="Page précédente" disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} className="page-arrow">
+                  <div className="pagination" style={{ marginTop: '50px', borderTop: '1px solid #eee', paddingTop: '20px' }}>
+                    <button 
+                      type='button' 
+                      title='pagination'
+                      disabled={currentPage === 1} 
+                      onClick={() => setCurrentPage(p => p - 1)} 
+                      className="page-arrow"
+                    >
                       <ChevronLeft size={20} />
                     </button>
+                    
                     <div className="page-numbers">
                       {Array.from({ length: totalPages }, (_, i) => (
-                        <span key={i} className={`page-num ${currentPage === i + 1 ? 'active' : ''}`} onClick={() => setCurrentPage(i + 1)}>
+                        <span 
+                          key={i} 
+                          className={`page-num ${currentPage === i + 1 ? 'active' : ''}`} 
+                          onClick={() => setCurrentPage(i + 1)}
+                        >
                           {i + 1}
                         </span>
                       ))}
                     </div>
-                    <button type='button' title="Page suivante" disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)} className="page-arrow">
+
+                    <button 
+                      type='button' 
+                      title='pagination'
+                      disabled={currentPage === totalPages} 
+                      onClick={() => setCurrentPage(p => p + 1)} 
+                      className="page-arrow"
+                    >
                       <ChevronRight size={20} />
                     </button>
                   </div>
                 )}
               </section>
             )}
-
             
             {activeTab === 'cours' && (
               <CoursesPage onAddQuiz={() => {
