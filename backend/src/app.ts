@@ -25,7 +25,7 @@ app.use(cors({
 // =======================
 // Middlewares globaux
 // =======================
-app.use(cors());
+
 app.use(express.json());
 
 // =======================
@@ -45,20 +45,23 @@ app.use('/auth', authRoutes);
 app.use('/test', testRoutes); 
 
 // =======================
+// ACTIVATION DU MIDDLEWARE DE PROTECTION
+// Tout ce qui est défini APRES cette ligne passera par authMiddleware
+// =======================
+app.use(authMiddleware);
+
+// =======================
 // Routes protégées → JWT requis
 // =======================
 app.use('/users', userRoutes);
 app.use('/formations', formationRoutes);
-
 app.use('/lecons', leconRoutes);
 app.use('/cours', coursRoutes);
 app.use("/categories", categorieRoutes);
-
 // Quiz, questions, reponses
 app.use("/quiz", quizRoutes);
 app.use('/questions', questionRoutes);
 app.use('/reponses', reponseRoutes);
-
 // Inscriptions (étudiants)
 app.use('/inscriptions', inscriptionRoutes);
 

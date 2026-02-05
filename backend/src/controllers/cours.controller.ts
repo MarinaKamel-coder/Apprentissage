@@ -60,18 +60,30 @@ export async function getCoursById(req: Request, res: Response) {
 // Lire tous les cours
 export async function getAllCours(req: Request, res: Response) {
   try {
+    const user = req.user;
+    if (!user) return res.status(401).json({ message: "Non authentifié" });
+
+    const filter: any = {};
+    // Isolation : Seul l'admin voit tout, l'enseignant ne voit que les siens
+    if (user.role === "enseignant") {
+      filter.teacherId = user.id;
+    }
+
     const cours = await prisma.cours.findMany({
-      where: {
-        // Si c'est un enseignant, il ne voit que les siens.
-        // Si c'est un admin, il voit tout.
-        teacherId: req.user.role === "enseignant" ? req.user.id : undefined,
+      where: filter,
+      include: { 
+        lecons: {
+          // Filtre les leçons publiées si c'est un étudiant qui regarde
+          where: user.role === "etudiant" ? { published: true } : {}
+        }, 
+        formation: true, 
+        categorie: true 
       },
-      include: { lecons: true, formation: true, categorie: true },
     });
     res.status(200).json(cours);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Erreur serveur." });
+    console.error("Erreur getAllCours:", error);
+    res.status(500).json({ message: "Erreur serveur" });
   }
 }
 
