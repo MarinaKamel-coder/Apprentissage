@@ -32,6 +32,7 @@ export const StudentQuiz: React.FC<StudentQuizProps> = ({ quizId, onClose }) => 
         });
         if (!res.ok) throw new Error("Quiz introuvable");
         const data = await res.json();
+        console.log("Quiz data received:", JSON.stringify(data, null, 2));
         setQuiz(data);
       } catch (err: any) {
         setError(err.message);
