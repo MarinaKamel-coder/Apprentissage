@@ -43,7 +43,14 @@ export async function getCoursById(req: Request, res: Response) {
   try {
     const cours = await prisma.cours.findUnique({
       where: { id },
-      include: { lecons: true, formation: true, categorie: true },
+      include: { lecons: true, formation: true, categorie: true, 
+        teacher: { 
+          select: {
+            firstName: true,
+            lastName: true
+          }
+        }
+      },
     });
 
     if (!cours) {
@@ -54,7 +61,7 @@ export async function getCoursById(req: Request, res: Response) {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Erreur serveur." });
-  }
+    }
 }
 
 // Lire tous les cours
@@ -77,7 +84,13 @@ export async function getAllCours(req: Request, res: Response) {
           where: user.role === "etudiant" ? { published: true } : {}
         }, 
         formation: true, 
-        categorie: true 
+        categorie: true ,
+        teacher: { 
+          select: {
+            firstName: true,
+            lastName: true
+          }
+        }
       },
     });
     res.status(200).json(cours);

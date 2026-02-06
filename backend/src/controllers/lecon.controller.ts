@@ -41,7 +41,14 @@ export async function getLeconById(req: Request, res: Response) {
   try {
     const lecon = await prisma.lecon.findUnique({
       where: { id },
-      include: { cours: true, quiz: true, teacher: true },
+      include: { cours: true, quiz: true, 
+        teacher: { 
+          select: {
+            firstName: true,
+            lastName: true
+          }
+        }
+      },
     });
 
     if (!lecon) return res.status(404).json({ message: "Leçon introuvable." });
@@ -62,7 +69,14 @@ export async function getAllLecons(req: Request, res: Response) {
         // Si c'est un admin, il voit tout.
         teacherId: req.user.role === "enseignant" ? req.user.id : undefined,
       },
-      include: { cours: true, quiz: true, teacher: true },
+      include: { cours: true, quiz: true, 
+        teacher: { 
+          select: {
+            firstName: true,
+            lastName: true
+          }
+        }
+      },
     });
 
     res.status(200).json(lecons);

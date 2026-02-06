@@ -6,6 +6,7 @@ import type { Suggestion } from '../../types/suggestion';
 import type { Formation } from '../../types/formation';
 import type { Cours } from '../../types/cours';
 import type { User } from '../../types/user';
+import type { Formation } from '../../types/formation';
 import type { DashboardStudentProps as Props } from '../../types/dashboard';
 import { Support } from '../Support';
 import "../../style/DashboardStudent.css";
@@ -34,24 +35,36 @@ export function DashboardStudent({ user, onLogout }: Props) {
     return storedUser ? JSON.parse(storedUser) : user;
   });
 
+  const [courses, setCourses] = useState<any[]>([]);
+  const [formations, setFormations] = useState<Formation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [catalogueCours, setCatalogueCours] = useState<any[]>([]);
+  const [catalogueFormations, setCatalogueFormations] = useState<any[]>([]);
+  const [catalogueSearch, setCatalogueSearch] = useState("");
+  const [selectedItem, setSelectedItem] = useState<{ type: 'cours' | 'formation'; item: any } | null>(null);
+  const [inscriptionLoading, setInscriptionLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const getToken = () => localStorage.getItem("token");
 
   const avatarSrc = currentUser?.avatarUrl
     ? `http://localhost:3000${currentUser.avatarUrl}`
-    : "/assets/avatar-placeholder.png"; // frontend placeholder
+    : "/assets/avatar-placeholder.png";
 
+  //Cherche le prof dans toutes les structures possibles
+  const getTeacherName = (item: any) => {
 
-  const toggleFavorite = (id: number) => {
-    setFavorites((prev) =>
-      prev.includes(id) ? prev.filter((fav) => fav !== id) : [...prev, id]
-    );
+    const t = item?.teacher;
+    
+    if (t && t.firstName) {
+      return `${t.firstName} ${t.lastName}`;
+    }
+    
   };
 
   const toggleDarkMode = () => {
     setDarkMode(!darkMode);
-    document.documentElement.setAttribute(
-      "data-theme",
-      !darkMode ? "dark" : "light"
-    );
+    document.documentElement.setAttribute("data-theme", !darkMode ? "dark" : "light");
   };
 
   const [courses, setCourses] = useState<Course[]>([]);
@@ -167,52 +180,34 @@ export function DashboardStudent({ user, onLogout }: Props) {
     };
   }, [refreshTrigger]);
 
+    return () => { mounted = false; };
+  }, []);
 
-  // Charger le catalogue (cours et formations non inscrits)
+  // Récupération du catalogue (Accueil)
   useEffect(() => {
     if (activeTab !== "accueil") return;
-
     const token = getToken();
-    let mounted = true;
     fetch("/api/inscriptions/catalogue", {
       headers: { Authorization: `Bearer ${token}` }
     })
-      .then((res) => {
-        if (!res.ok) throw new Error("Échec du chargement du catalogue");
-        return res.json();
-      })
+      .then((res) => res.json())
       .then((data) => {
-        if (mounted) {
-          setCatalogueCours(data.cours || []);
-          setCatalogueFormations(data.formations || []);
-        }
+        setCatalogueCours(data.cours || []);
+        setCatalogueFormations(data.formations || []);
       })
-      .catch((err) => {
-        if (mounted) console.error(err);
-      });
-    return () => {
-      mounted = false;
-    };
+      .catch(console.error);
   }, [activeTab]);
 
-  // Fonction d'inscription
   const handleInscription = async (type: 'cours' | 'formation', id: string) => {
     setInscriptionLoading(true);
-    const token = getToken();
     try {
       const res = await fetch(`/api/inscriptions/${type}`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
         body: JSON.stringify(type === 'cours' ? { coursId: id } : { formationId: id })
       });
-      if (!res.ok) {
-        const data = await res.json();
-        setErrorMessage(data.message || "Erreur lors de l'inscription");
-        return;
-      }
+      if (!res.ok) throw new Error("Erreur d'inscription");
+      
       setErrorMessage("Inscription réussie !");
       setSelectedItem(null);
       // Rafraîchir les données immédiatement
@@ -225,53 +220,14 @@ export function DashboardStudent({ user, onLogout }: Props) {
     }
   };
 
-  // Filtrer le catalogue selon la recherche
-  const filteredCours = catalogueCours.filter(c =>
-    c.title.toLowerCase().includes(catalogueSearch.toLowerCase()) ||
-    (c.description?.toLowerCase().includes(catalogueSearch.toLowerCase()))
+  const filteredCours = catalogueCours.filter(c => 
+    c.title.toLowerCase().includes(catalogueSearch.toLowerCase())
   );
-  const filteredFormations = catalogueFormations.filter(f =>
-    f.title.toLowerCase().includes(catalogueSearch.toLowerCase()) ||
-    (f.description?.toLowerCase().includes(catalogueSearch.toLowerCase()))
+  const filteredFormations = catalogueFormations.filter(f => 
+    f.title.toLowerCase().includes(catalogueSearch.toLowerCase())
   );
 
-  // Si on est sur la page Support, afficher le composant Support
-  if (showSupport) {
-    return <Support user={user} onBack={() => setShowSupport(false)} />;
-  }
-
-  if (loading) {
-    return (
-      <div className="dashboard-container" style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh" }}>
-        <p>Chargement...</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="dashboard-container" style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh" }}>
-        <p style={{ color: "#ef4444" }}>Erreur: {error}</p>
-      </div>
-    );
-  }
-
-  const renderStars = (rating: number) => (
-    <div style={{ display: "flex", gap: "2px" }}>
-      {[1, 2, 3, 4, 5].map((star) => (
-        <svg
-          key={star}
-          style={{ width: "16px", height: "16px", color: "#fbbf24" }}
-          fill={star <= rating ? "currentColor" : "none"}
-          stroke="currentColor"
-          strokeWidth="1.5"
-          viewBox="0 0 24 24"
-        >
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-        </svg>
-      ))}
-    </div>
-  );
+  if (showSupport) return <Support user={user} onBack={() => setShowSupport(false)} />;
 
   return (
     <div className="dashboard-container">
@@ -279,196 +235,48 @@ export function DashboardStudent({ user, onLogout }: Props) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h1>apprentisSage</h1>
           <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-            <button onClick={toggleDarkMode} className="btn">
-              {darkMode ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
-            <button className="btn" style={{ position: "relative" }}>
-              🔔
-              <span style={{
-                position: "absolute",
-                top: "-5px",
-                right: "-5px",
-                backgroundColor: "#ef4444",
-                color: "white",
-                borderRadius: "50%",
-                width: "18px",
-                height: "18px",
-                fontSize: "0.7rem",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontWeight: "bold"
-              }}>
-                3
-              </span>
-            </button>
-            <div 
-              style={{ position: "relative" }}
-            >
-            {/* Profile dropdown button */}
-              <button
-              className="btn"
-              style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
-              onClick={() => setShowProfileMenu(!showProfileMenu)}
-            >
-              <img
-                src={avatarSrc}
-                alt="Avatar"
-                style={{
-                  width: "32px",
-                  height: "32px",
-                  borderRadius: "50%",
-                  objectFit: "cover",
-                }}
-              />
-              {currentUser.firstName}
-            </button>
-
-            {showProfileMenu && (
-              <div style={{
-                position: "absolute",
-                top: "100%",
-                right: 0,
-                marginTop: "0.5rem",
-                backgroundColor: "white",
-                border: "1px solid #e5e7eb",
-                borderRadius: "8px",
-                boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-                minWidth: "200px",
-                zIndex: 1000
-              }}>
-                <div style={{
-                  padding: "0.75rem 1rem",
-                  borderBottom: "1px solid #e5e7eb",
-                  color: "#111827",
-                  fontWeight: "600"
-                }}>
-                  {currentUser.firstName} {currentUser.lastName}
+            <button onClick={toggleDarkMode} className="btn">{darkMode ? <Sun size={20} /> : <Moon size={20} />}</button>
+            <div style={{ position: "relative" }}>
+              <button className="btn" onClick={() => setShowProfileMenu(!showProfileMenu)} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <img src={avatarSrc} alt="Avatar" style={{ width: "32px", height: "32px", borderRadius: "50%", objectFit: "cover" }} />
+                {currentUser.firstName}
+              </button>
+              {showProfileMenu && (
+                <div className="profile-dropdown" style={{ position: "absolute", top: "100%", right: 0, background: "white", boxShadow: "0 4px 12px rgba(0,0,0,0.1)", borderRadius: "8px", zIndex: 1000, minWidth: "180px" }}>
+                  <button onClick={() => { setShowProfileModal(true); setShowProfileMenu(false); }} style={{ width: "100%", padding: "10px", textAlign: "left", border: "none", background: "none" }}>👤 Mon profil</button>
+                  <button onClick={onLogout} style={{ width: "100%", padding: "10px", textAlign: "left", border: "none", background: "none", color: "red" }}> <LogOut size={14}/> Déconnexion</button>
                 </div>
-                <button 
-                  style={{
-                    width: "100%",
-                    padding: "0.75rem 1rem",
-                    textAlign: "left",
-                    border: "none",
-                    background: "none",
-                    cursor: "pointer",
-                    color: "#111827",
-                    transition: "background-color 0.2s"
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#f3f4f6"}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
-                  onClick={() => {
-                    setShowProfileModal(true); // Open ProfileModal
-                    setShowProfileMenu(false);
-                  }}
-                >
-                  👤 Mon profil
-                </button>
-                <button 
-                  style={{
-                    width: "100%",
-                    padding: "0.75rem 1rem",
-                    textAlign: "left",
-                    border: "none",
-                    background: "none",
-                    cursor: "pointer",
-                    color: "#111827",
-                    transition: "background-color 0.2s"
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#f3f4f6"}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
-                  onClick={() => {
-                    alert("Paramètres");
-                    setShowProfileMenu(false);
-                  }}
-                >
-                  ⚙️ Paramètres
-                </button>
-                <button 
-                  style={{
-                    width: "100%",
-                    padding: "0.75rem 1rem",
-                    textAlign: "left",
-                    border: "none",
-                    background: "none",
-                    cursor: "pointer",
-                    color: "#ef4444",
-                    transition: "background-color 0.2s",
-                    borderTop: "1px solid #e5e7eb"
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#fef2f2"}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
-                  onClick={() => {
-                    onLogout();
-                    setShowProfileMenu(false);
-                  }}
-                >
-                  <LogOut size={16} style={{ display: "inline", marginRight: "0.5rem" }} />
-                  Déconnexion
-                </button>
-              </div>
-            )}
-
-            {/* Render ProfileModal */}
-            {showProfileModal && (
-              <ProfileModal
-                user={currentUser}
-                onClose={() => setShowProfileModal(false)}
-                onUpdate={(updatedUser) => {
-                  localStorage.setItem("user", JSON.stringify(updatedUser));
-                  setCurrentUser(updatedUser); // <— THIS is key
-                }}
-              />
-            )}
-
+              )}
             </div>
           </div>
         </div>
       </header>
 
+      {showProfileModal && (
+        <ProfileModal 
+          user={currentUser} 
+          onClose={() => setShowProfileModal(false)} 
+          onUpdate={(updated) => { localStorage.setItem("user", JSON.stringify(updated)); setCurrentUser(updated); }} 
+        />
+      )}
+
       <nav className="dashboard-nav">
         {["Accueil", "Cours", "Formation", "Quiz", "Support"].map((tab) => (
-          <button
-            key={tab}
-            className={activeTab === tab.toLowerCase() ? "active" : ""}
-            onClick={() => {
-              if (tab === "Support") {
-                setShowSupport(true);
-              } else {
-                setActiveTab(tab.toLowerCase());
-              }
-            }}
-          >
+          <button key={tab} className={activeTab === tab.toLowerCase() ? "active" : ""} onClick={() => tab === "Support" ? setShowSupport(true) : setActiveTab(tab.toLowerCase())}>
             {tab}
           </button>
         ))}
       </nav>
 
       <main className="dashboard-main">
-        {/* Affichage du catalogue (Accueil) */}
         {activeTab === "accueil" && (
-          <div style={{ width: "100%", padding: "0 1rem" }}>
-            {/* Barre de recherche */}
-            <div style={{ marginBottom: "1.5rem", position: "relative" }}>
-              <Search size={20} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#9ca3af" }} />
-              <input
-                type="text"
-                placeholder="Rechercher un cours ou une formation..."
-                value={catalogueSearch}
-                onChange={(e) => setCatalogueSearch(e.target.value)}
-                style={{
-                  width: "100%",
-                  padding: "0.75rem 1rem 0.75rem 2.5rem",
-                  border: "1px solid #e5e7eb",
-                  borderRadius: "8px",
-                  fontSize: "1rem"
-                }}
-              />
+          <div style={{ width: "100%" }}>
+            <div className="search-bar-container" style={{ position: "relative", marginBottom: "20px" }}>
+              <Search style={{ position: "absolute", left: "10px", top: "10px" }} size={18} color="#9ca3af" />
+              <input type="text" placeholder="Rechercher dans le catalogue..." value={catalogueSearch} onChange={(e) => setCatalogueSearch(e.target.value)} style={{ width: "100%", padding: "10px 40px", borderRadius: "8px", border: "1px solid #ddd" }} />
             </div>
 
             <div style={{ display: "flex", gap: "2rem" }}>
-              {/* Colonne gauche: Formations */}
               <div style={{ flex: 1 }}>
                 <h2 style={{ marginBottom: "1rem", fontSize: "1.25rem", fontWeight: "bold", display: "flex", alignItems: "center", gap: "0.5rem" }}>
                   <GraduationCap size={22} /> Formations disponibles ({filteredFormations.length})
@@ -509,7 +317,6 @@ export function DashboardStudent({ user, onLogout }: Props) {
                 </div>
               </div>
 
-              {/* Colonne droite: Cours */}
               <div style={{ flex: 1 }}>
                 <h2 style={{ marginBottom: "1rem", fontSize: "1.25rem", fontWeight: "bold", display: "flex", alignItems: "center", gap: "0.5rem" }}>
                   <BookOpen size={22} /> Cours disponibles ({filteredCours.length})
@@ -753,83 +560,28 @@ export function DashboardStudent({ user, onLogout }: Props) {
                       <span>📝 {course.quizCount || 0} Quiz</span>
                     </div>
                   </div>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-
-        <div style={{ flex: 1 }}>
-          <div className="card">
-            <input
-              type="text"
-              placeholder="Sujet"
-              className="input-search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-
-            <button className="btn">Search</button>
+                  <p style={{ margin: "8px 0", fontSize: "0.9rem", fontWeight: "600", color: "#059669" }}>
+                    Formateur : {item.teacherName || getTeacherName(item)}
+                  </p>
+                  <p style={{ color: "#6b7280", fontSize: "0.85rem" }}>
+                    {item.description ? `${item.description.slice(0, 100)}...` : "Aucune description disponible."}
+                  </p>
+                </div>
+              ))}
+              {(activeTab === "cours" ? courses : formations).length === 0 && !loading && (
+                <p>Vous n'avez pas encore d'inscriptions dans cette catégorie.</p>
+              )}
+            </div>
           </div>
-
-          <div className="suggestions-grid">
-            {suggestions.map((suggestion) => (
-              <div key={suggestion.id} className="card">
-                <h4>{suggestion.title}</h4>
-                <p>{suggestion.description}</p>
-                {renderStars(suggestion.rating)}
-                <button
-                  onClick={() => toggleFavorite(suggestion.id)}
-                  style={{ background: "none", border: "none", cursor: "pointer" }}
-                >
-                  <Heart fill={favorites.includes(suggestion.id) ? "#ef4444" : "none"} />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
+        )}
       </main>
 
-      {/* Modal d'inscription */}
       {selectedItem && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 2000
-          }}
-          onClick={() => setSelectedItem(null)}
-        >
-          <div
-            style={{
-              backgroundColor: "white",
-              borderRadius: "12px",
-              padding: "2rem",
-              maxWidth: "500px",
-              width: "90%",
-              maxHeight: "80vh",
-              overflowY: "auto"
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-              <h2 style={{ margin: 0, fontSize: "1.5rem", fontWeight: "600", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                {selectedItem.type === 'formation' ? <GraduationCap size={24} color="#059669" /> : <BookOpen size={24} color="#059669" />}
-                {selectedItem.item.title}
-              </h2>
-              <button
-                onClick={() => setSelectedItem(null)}
-                style={{ background: "none", border: "none", cursor: "pointer", padding: "0.5rem" }}
-              >
-                <X size={24} color="#6b7280" />
-              </button>
+        <div className="modal-overlay" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 2000 }}>
+          <div className="modal-content" style={{ background: "white", padding: "2rem", borderRadius: "12px", maxWidth: "500px", width: "90%" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "1rem" }}>
+              <h2 style={{ margin: 0 }}>{selectedItem.item.title}</h2>
+              <X onClick={() => setSelectedItem(null)} style={{ cursor: "pointer" }} />
             </div>
 
             {selectedItem.item.description && (
@@ -859,35 +611,27 @@ export function DashboardStudent({ user, onLogout }: Props) {
                 <span>📖 {(selectedItem.item as Cours).lecons?.length || 0} Lecons</span>
                 <span>📝 {((selectedItem.item as Cours).lecons || []).filter((l: any) => l.quizId).length} Quiz</span>
               </div>
-            )}
+            </div>
 
-            <button
+            <p style={{ color: "#4b5563", marginBottom: "1.5rem" }}>{selectedItem.item.description || "Découvrez le contenu de cette ressource pédagogique."}</p>
+            
+            <button 
+              className="btn-primary" 
               onClick={() => handleInscription(selectedItem.type, selectedItem.item.id)}
               disabled={inscriptionLoading}
-              style={{
-                width: "100%",
-                padding: "0.875rem",
-                backgroundColor: inscriptionLoading ? "#9ca3af" : "#059669",
-                color: "white",
-                border: "none",
-                borderRadius: "8px",
-                fontSize: "1rem",
-                fontWeight: "600",
-                cursor: inscriptionLoading ? "not-allowed" : "pointer"
-              }}
+              style={{ width: "100%", padding: "12px", background: "#059669", color: "white", border: "none", borderRadius: "8px", fontWeight: "bold" }}
             >
-              {inscriptionLoading ? "Inscription en cours..." : "S'inscrire"}
+              {inscriptionLoading ? "Inscription en cours..." : "Confirmer mon inscription"}
             </button>
           </div>
-          
-        {errorMessage && (
-        <div className="quiz-error">
-          {errorMessage}
-        </div>
-        )}
         </div>
       )}
 
+      {errorMessage && (
+        <div className="toast-error" style={{ position: "fixed", bottom: "20px", right: "20px", background: errorMessage.includes("réussie") ? "#059669" : "#ef4444", color: "white", padding: "10px 20px", borderRadius: "8px", zIndex: 3000 }}>
+          {errorMessage}
+        </div>
+      )}
     </div>
   );
 }
