@@ -34,10 +34,21 @@ export async function getFormationById(req: Request, res: Response) {
   const { id } = req.params;
   if (!id) return res.status(400).json({ message: "ID requis." });
 
-  try {
+ try {
     const formation = await prisma.formation.findUnique({
       where: { id },
-      include: { cours: true, inheritedCategories: true },
+      include: { 
+        inheritedCategories: true,
+        inscriptions: true, 
+        cours: {
+          include: {
+            inscriptions: true 
+          }
+        },
+        teacher: { 
+          select: { firstName: true, lastName: true }
+        } 
+      },
     });
 
     if (!formation) return res.status(404).json({ message: "Formation introuvable." });
@@ -63,8 +74,19 @@ export async function getAllFormations(req: Request, res: Response) {
     const formations = await prisma.formation.findMany({
       where: filter,
       include: { 
-        cours: true, 
-        inheritedCategories: true 
+        inscriptions: true, 
+        cours: {
+          include: {
+            inscriptions: true 
+          }
+        },
+        inheritedCategories: true,
+        teacher: { 
+          select: {
+            firstName: true,
+            lastName: true
+          }
+        }
       },
     });
     res.status(200).json(formations);

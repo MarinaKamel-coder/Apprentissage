@@ -51,7 +51,7 @@ model Formation {
   id          String  @id @default(cuid())
   title       String
   description String?
-  ImageUrl String?
+  ImageUrl    String?
 
   teacherId String
   teacher   User   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
@@ -69,7 +69,7 @@ model Cours {
   id          String  @id @default(cuid())
   title       String
   description String?
-  ImageUrl String?
+  ImageUrl    String?
 
   teacherId String
   teacher   User   @relation("TeacherCours", fields: [teacherId], references: [id], onDelete: Cascade)

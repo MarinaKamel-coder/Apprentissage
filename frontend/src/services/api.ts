@@ -154,6 +154,18 @@ export const uploadCoursImage = async (id: string, file: File) => {
   return res.json();
 };
 
+export async function deleteCours(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/cours/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+
+  if (!res.ok) {
+    const result = await res.json().catch(() => ({}));
+    throw new Error(result.message || 'Erreur lors de la suppression du cours');
+  }
+}
+
 // =======================
 // --- LEÇONS ---
 // =======================

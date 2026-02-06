@@ -49,7 +49,8 @@ app.post('/cours/:id/image', upload.single('image'), uploadCoursImage);
 // Routes publiques
 // =======================
 app.use('/auth', authRoutes); 
-app.use('/test', testRoutes); 
+app.use('/test', testRoutes);  
+
 app.use(authMiddleware);
 
 // =======================

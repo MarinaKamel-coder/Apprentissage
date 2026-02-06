@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom'; // Import du composant Link
+import { Link } from 'react-router-dom';
 import { 
   BookOpen, Search, Layers, Edit2, Save, X, 
-  Trash2, CheckSquare, Square, ChevronRight 
+  Trash2, CheckSquare, Square, ChevronRight, Users 
 } from 'lucide-react';
+
+// Services
 import { 
   getAllFormations, 
   updateFormation, 
@@ -11,9 +13,12 @@ import {
   getAllCours, 
   updateCours 
 } from '../../services/api';
+
+// Types
 import type { Formation } from '../../types/formation';
 import type { Cours } from '../../types/cours';
 
+// Style
 import "../../style/FormationPage.css";
 
 export function FormationPage() {
@@ -30,7 +35,7 @@ export function FormationPage() {
   const [selectedCoursIds, setSelectedCoursIds] = useState<string[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // --- CHARGEMENT ---
+  // --- CHARGEMENT DES DONNÉES ---
   const loadData = async () => {
     try {
       setLoading(true);
@@ -78,10 +83,10 @@ export function FormationPage() {
     try {
       setLoading(true);
       
-      // 1. Update Formation
+      // 1. Mise à jour des infos de base
       await updateFormation(id, editForm);
 
-      // 2. Sync des Cours
+      // 2. Synchronisation des cours rattachés
       const currentFormation = formations.find(f => f.id === id);
       const originalIds = currentFormation?.cours?.map(c => c.id) || [];
 
@@ -107,6 +112,8 @@ export function FormationPage() {
       prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
     );
   };
+
+  // Génération dynamique des catégories pour le filtre
   const categories = [
     'Toutes', 
     ...Array.from(new Set(
@@ -125,6 +132,7 @@ export function FormationPage() {
 
   return (
     <div className="formation-page-container fade-in">
+      {/* TOOLBAR RECHERCHE & FILTRE */}
       <div className="toolbar">
         <div className="search-input-wrapper" style={{ flex: 1 }}>
           <Search className="search-icon" size={18} />
@@ -136,12 +144,11 @@ export function FormationPage() {
             className="search-field"
           />
         </div>
-        {/* sélecteur de catégorie */}
+
         <div className="category-filter-wrapper">
           <Layers size={18} className="filter-icon" />
           <select 
             className="category-select"
-            aria-label='category'
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
           >
@@ -152,9 +159,8 @@ export function FormationPage() {
         </div>
       </div>
 
-      {/* Affichage du nombre de résultats  */}
       <div className="results-count">
-        {filteredFormations.length} formation(s) trouvée(s)
+        <strong>{filteredFormations.length}</strong> formation(s) trouvée(s)
       </div>
 
       {loading && !editingId ? (
@@ -163,6 +169,14 @@ export function FormationPage() {
         <div className="formations-list-detailed">
           {filteredFormations.map((f) => {
             const isEditing = editingId === f.id;
+
+            // Calcul du total des étudiants inscrits à la formation via ses cours
+            const totalStudents = f.cours?.reduce((acc, currentCours) => {
+              currentCours.inscriptions?.forEach(ins => {
+                acc.add(ins.userId); // On ajoute l'ID de l'utilisateur dans un Set
+              });
+              return acc;
+            }, new Set<string>()).size || 0;
 
             return (
               <article key={f.id} className={`formation-detailed-card ${isEditing ? 'is-editing' : ''}`}>
@@ -184,13 +198,19 @@ export function FormationPage() {
                           className="edit-input-desc"
                           value={editForm.description}
                           onChange={e => setEditForm({...editForm, description: e.target.value})}
-                          placeholder="Description..."
+                          placeholder="Description de la formation..."
                         />
                       </div>
                     ) : (
                       <>
                         <div className="info-header">
-                          <span className="card-tag">{f.inheritedCategories?.[0]?.name || 'Général'}</span>
+                          <div className="header-badges">
+                            <span className="card-tag">{f.inheritedCategories?.[0]?.name || 'Général'}</span>
+                            <span className="student-count-tag">
+                              <Users size={14} />
+                              {totalStudents} inscrit{totalStudents > 1 ? 's' : ''}
+                            </span>
+                          </div>
                           <h3>{f.title}</h3>
                         </div>
                         <p className="formation-description">{f.description}</p>
@@ -201,7 +221,7 @@ export function FormationPage() {
                   <div className="formation-actions">
                     {isEditing ? (
                       <div className="action-buttons-edit">
-                        <button onClick={() => handleSave(f.id)} className="btn-icon-save" title="Sauvegarder">
+                        <button onClick={() => handleSave(f.id)} className="btn-icon-save" title="Enregistrer">
                           <Save size={20} />
                         </button>
                         <button onClick={handleCancelEdit} className="btn-icon-cancel" title="Annuler">
@@ -221,8 +241,9 @@ export function FormationPage() {
                   </div>
                 </div>
 
+                {/* SECTION DES COURS ATTACHÉS */}
                 <div className="formation-cours-section">
-                  <h4>Modules et Cours :</h4>
+                  <h4>Modules inclus :</h4>
                   <div className="cours-selection-list">
                     {isEditing ? (
                       allCours.map(c => (
@@ -252,7 +273,7 @@ export function FormationPage() {
                           </Link>
                         ))
                       ) : (
-                        <span className="no-data-text">Aucun cours rattaché</span>
+                        <span className="no-data-text">Aucun module rattaché à cette formation.</span>
                       )
                     )}
                   </div>
@@ -263,7 +284,7 @@ export function FormationPage() {
         </div>
       )}
 
-      {errorMessage && <div className="quiz-error">{errorMessage}</div>}
+      {errorMessage && <div className="quiz-error-toast">{errorMessage}</div>}
     </div>
   );
 }
