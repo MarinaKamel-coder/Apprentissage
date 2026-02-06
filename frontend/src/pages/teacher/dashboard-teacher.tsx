@@ -308,19 +308,27 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                   <h2 className="section-title">Mes Cours</h2>
                   <div className="formations-grid">
                     {currentCours.map((item) => (
-                      <article key={item.id} className="formation-card course-card">
-                        <div className="card-media" style={{ background: '#f0f9ff' }}>
-                          <Globe size={40} color="#0ea5e9" />
-                        </div>
-                        <div className="card-body">
-                          <span className="card-tag course-tag">Cours</span>
-                          <h3 className="card-title">{item.title}</h3>
-                          <p className="card-desc">{item.description || "Pas de description"}</p>
-                          <div className="card-footer">
-                            <button type='button' title='view' className="btn-view" onClick={() => setActiveTab('cours')}>Consulter</button>
+                        <article key={item.id} className="formation-card course-card">
+                          <div className="card-media">
+                            {item.ImageUrl ? (
+                              <img 
+                                src={`${API_BASE_URL}${item.ImageUrl}`} 
+                                alt={item.title} 
+                                className="formation-cover"
+                              />
+                            ) : (
+                              <Globe size={40} color="#0ea5e9" />
+                            )}
                           </div>
-                        </div>
-                      </article>
+                          <div className="card-body">
+                            <span className="card-tag course-tag">Cours</span>
+                            <h3 className="card-title">{item.title}</h3>
+                            <p className="card-desc">{item.description || "Pas de description"}</p>
+                            <div className="card-footer">
+                              <button type='button' title='view' className="btn-view" onClick={() => setActiveTab('cours')}>Consulter</button>
+                            </div>
+                          </div>
+                        </article>
                     ))}
                     {currentCours.length === 0 && <p className="empty-msg">Aucun cours disponible.</p>}
                   </div>

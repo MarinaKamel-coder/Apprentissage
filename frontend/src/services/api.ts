@@ -133,6 +133,27 @@ export async function updateCours(id: string, data: any): Promise<Cours> {
   return result.cours;
 }
 
+export const uploadCoursImage = async (id: string, file: File) => {
+  const token = localStorage.getItem("token");
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const res = await fetch(`${API_BASE_URL}/cours/${id}/image`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.message || "Erreur upload image cours");
+  }
+
+  return res.json();
+};
+
 // =======================
 // --- LEÇONS ---
 // =======================

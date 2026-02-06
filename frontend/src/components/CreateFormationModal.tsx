@@ -118,7 +118,6 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
       <div className="modal-content formation-modal">
         <div className="modal-header">
           <div className="title-with-icon">
-            <Layout className="text-green" size={24} />
             <h2>Nouvelle Formation</h2>
           </div>
           <button type='button' title='closeButton' onClick={onClose} className="btn-close"><X size={24} /></button>
@@ -129,18 +128,15 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
 
           <div className="form-group">
             <label>Image de la formation</label>
-
-            <div className="formation-image-upload" onClick={() => document.getElementById("formation-image-input")?.click()}>
+            <div className="image-upload" onClick={() => document.getElementById("formation-image-input")?.click()}>
               {imagePreview ? (
                 <img
                   src={imagePreview}
                   alt="Formation preview"
-                  className="formation-image-preview"
+                  className="image-preview"
                 />
               ) : (
-                <div className="formation-image-placeholder">
-                  <span className="plus-icon">+</span>
-                  <p>Ajouter une image</p>
+                <div className="image-preview">
                 </div>
               )}
 
