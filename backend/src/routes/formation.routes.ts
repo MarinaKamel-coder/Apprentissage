@@ -1,7 +1,9 @@
 import { Router } from "express";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 import { requireRole } from "../middlewares/roles.middleware.js";
+import { upload } from "../middlewares/uploadAvatar.middleware.js";
 import { Role } from "../generated/prisma/client.js";
+
 
 import {
   getAllFormations,
@@ -9,6 +11,7 @@ import {
   createFormation,
   updateFormation,
   deleteFormation,
+  uploadFormationImage 
 } from "../controllers/formation.controller.js";
 
 const router = Router();
@@ -30,6 +33,13 @@ router.put(
   authMiddleware,
   requireRole(Role.enseignant, Role.admin),
   updateFormation
+);
+// POST /formations/:id/image
+router.post(
+  "/:id/image",
+  authMiddleware,
+  upload.single("image"),
+  uploadFormationImage
 );
 
 router.delete(
