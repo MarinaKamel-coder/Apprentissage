@@ -43,7 +43,7 @@ export async function getCoursById(req: Request, res: Response) {
   try {
     const cours = await prisma.cours.findUnique({
       where: { id },
-      include: { lecons: true, formation: true, categorie: true, 
+      include: { lecons: true, formation: true, categorie: true, inscriptions: true,
         teacher: { 
           select: {
             firstName: true,
@@ -79,6 +79,7 @@ export async function getAllCours(req: Request, res: Response) {
     const cours = await prisma.cours.findMany({
       where: filter,
       include: { 
+        inscriptions: true,
         lecons: {
           // Filtre les leçons publiées si c'est un étudiant qui regarde
           where: user.role === "etudiant" ? { published: true } : {}

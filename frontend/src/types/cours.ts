@@ -9,6 +9,7 @@ export interface Cours {
   title: string;
   description: string;
   categorieId: string;
+  inscriptions?: any[];
   // Champs manquants nécessaires pour les relations
   teacherId: string;
   formationId: string | null; 
