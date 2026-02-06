@@ -6,12 +6,13 @@ import type { Formation } from '../../types/formation';
 import type { DashboardStudentProps as Props } from '../../types/dashboard';
 import { Support } from '../Support';
 import "../../style/DashboardStudent.css";
+import { API_BASE_URL } from '../../config';
 import { ProfileModal } from '../../components/ProfileModal';
 import StudentQuiz from '../../components/StudentQuiz';
 
 export function DashboardStudent({ user, onLogout }: Props) {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("cours");
+  const [activeTab, setActiveTab] = useState("accueil");
   const [darkMode, setDarkMode] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showSupport, setShowSupport] = useState(false);
@@ -30,6 +31,10 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const [selectedItem, setSelectedItem] = useState<{ type: 'cours' | 'formation'; item: any } | null>(null);
   const [inscriptionLoading, setInscriptionLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // Pagination individuelle pour Accueil
+  const [formationsPage, setFormationsPage] = useState(1);
+  const [coursPage, setCoursPage] = useState(1);
+  const ITEMS_PER_PAGE = 8; // 2 colonnes x 4 lignes
   // Quiz states
   const [quizList, setQuizList] = useState<{ quizId: string; leconTitle: string; coursTitle: string; coursId: string }[]>([]);
   const [selectedQuizId, setSelectedQuizId] = useState<string | null>(null);
@@ -171,7 +176,13 @@ export function DashboardStudent({ user, onLogout }: Props) {
     <div className="dashboard-container">
       <header className="dashboard-header">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h1>apprentisSage</h1>
+          <div className="logo-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <img src="/assets/logo.jpg" alt="Logo" className="logo-img" style={{ width: 48, height: 48, borderRadius: 6 }} />
+            <span className="logo-text" style={{ display: 'flex', gap: '0.25rem', alignItems: 'baseline', fontSize: '1.25rem', fontWeight: 700 }}>
+              <span className="text-white">apprentis</span>
+              <span className="text-green">Sage</span>
+            </span>
+          </div>
           <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
             <button onClick={toggleDarkMode} className="btn">{darkMode ? <Sun size={20} /> : <Moon size={20} />}</button>
             <div style={{ position: "relative" }}>
@@ -198,12 +209,21 @@ export function DashboardStudent({ user, onLogout }: Props) {
         />
       )}
 
-      <nav className="dashboard-nav">
-        {["Accueil", "Cours", "Formation", "Quiz", "Support"].map((tab) => (
-          <button key={tab} className={activeTab === tab.toLowerCase() ? "active" : ""} onClick={() => tab === "Support" ? setShowSupport(true) : setActiveTab(tab.toLowerCase())}>
-            {tab}
-          </button>
-        ))}
+      <nav className="secondary-nav" style={{ backgroundColor: '#047857' }}>
+        <div className="nav-container">
+          <div className="nav-tabs">
+            {["Accueil", "Cours", "Formation", "Quiz", "Support"].map((tab) => (
+              <button
+                type='button'
+                key={tab}
+                className={`nav-tab-item ${activeTab === tab.toLowerCase() ? 'active' : ''}`}
+                onClick={() => tab === "Support" ? setShowSupport(true) : setActiveTab(tab.toLowerCase())}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+        </div>
       </nav>
 
       <main className="dashboard-main">
@@ -217,24 +237,94 @@ export function DashboardStudent({ user, onLogout }: Props) {
             <div style={{ display: "flex", gap: "2rem" }}>
               <div style={{ flex: 1 }}>
                 <h2 style={{ fontSize: "1.2rem", marginBottom: "1rem" }}><GraduationCap size={20}/> Formations disponibles</h2>
-                {filteredFormations.map(f => (
-                  <div key={f.id} className="card" onClick={() => setSelectedItem({ type: 'formation', item: f })} style={{ cursor: "pointer", marginBottom: "10px" }}>
-                    <h3 style={{ fontSize: "1rem", margin: 0 }}>{f.title}</h3>
-                    <p style={{ fontSize: "0.85rem", color: "#6b7280", margin: "5px 0" }}>👨‍🏫 {getTeacherName(f)}</p>
-                    <span style={{ fontSize: "0.8rem", color: "#059669" }}>{f.cours?.length || 0} modules</span>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem' }}>
+                {filteredFormations.slice((formationsPage-1)*ITEMS_PER_PAGE, formationsPage*ITEMS_PER_PAGE).map(f => {
+                  const courseCount = Array.isArray(f.cours) ? f.cours.length : 0;
+                  const leconCount = Array.isArray(f.cours) ? f.cours.reduce((s: number, c: any) => s + ((Array.isArray(c.lecons) ? c.lecons.length : 0)), 0) : 0;
+                  const quizCount = Array.isArray(f.cours) ? f.cours.reduce((s: number, c: any) => s + ((Array.isArray(c.lecons) ? c.lecons.filter((l: any) => l.quizId).length : 0)), 0) : 0;
+
+                  return (
+                    <div key={f.id} className="card catalogue-card" onClick={() => setSelectedItem({ type: 'formation', item: f })} style={{ cursor: "pointer", marginBottom: "10px", display: 'block' }}>
+                      <div style={{ width: '100%', height: 120, overflow: 'hidden', borderRadius: 8, background: '#f3f4f6' }}>
+                        {f.ImageUrl ? (
+                          <img src={`${API_BASE_URL}${f.ImageUrl}`} alt={f.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        ) : (
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}><GraduationCap size={36} /></div>
+                        )}
+                      </div>
+                      <div style={{ padding: '8px 0' }}>
+                        <h3 style={{ fontSize: "1rem", margin: 0 }}>{f.title}</h3>
+                        <p style={{ fontSize: "0.85rem", color: "#6b7280", margin: "6px 0" }}>👨‍🏫 {getTeacherName(f)}</p>
+                        <div style={{ display: 'flex', gap: '0.75rem', marginTop: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '0.85rem', color: '#059669' }}>{`📚 ${courseCount === 1 ? 'Cour' : 'Cours'} ${courseCount}`}</span>
+                          <span style={{ fontSize: '0.85rem', color: '#6b7280' }}>{`📖 ${leconCount === 1 ? 'Lecon' : 'Lecons'} ${leconCount}`}</span>
+                          <span style={{ fontSize: '0.85rem', color: '#6b7280' }}>{`📝 ${quizCount === 1 ? 'Quiz' : 'Quizs'} ${quizCount}`}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                </div>
+
+                {/* Pagination formations (indépendante) */}
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '12px' }}>
+                  <button className="page-arrow" onClick={() => setFormationsPage(p => Math.max(1, p - 1))} disabled={formationsPage === 1}>◀</button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span>Page</span>
+                    <input type="number" value={formationsPage} onChange={(e) => {
+                      const maxP = Math.max(1, Math.ceil(filteredFormations.length / ITEMS_PER_PAGE));
+                      const v = Math.max(1, Math.min(maxP, Number(e.target.value || 1)));
+                      setFormationsPage(v);
+                    }} style={{ width: '60px', textAlign: 'center' }} />
+                    <span>/ {Math.max(1, Math.ceil(filteredFormations.length / ITEMS_PER_PAGE))}</span>
                   </div>
-                ))}
+                  <button className="page-arrow" onClick={() => setFormationsPage(p => Math.min(Math.max(1, Math.ceil(filteredFormations.length / ITEMS_PER_PAGE)), p + 1))} disabled={formationsPage >= Math.max(1, Math.ceil(filteredFormations.length / ITEMS_PER_PAGE))}>▶</button>
+                </div>
               </div>
 
               <div style={{ flex: 1 }}>
                 <h2 style={{ fontSize: "1.2rem", marginBottom: "1rem" }}><BookOpen size={20}/> Cours individuels</h2>
-                {filteredCours.map(c => (
-                  <div key={c.id} className="card" onClick={() => setSelectedItem({ type: 'cours', item: c })} style={{ cursor: "pointer", marginBottom: "10px" }}>
-                    <h3 style={{ fontSize: "1rem", margin: 0 }}>{c.title}</h3>
-                    <p style={{ fontSize: "0.85rem", color: "#6b7280", margin: "5px 0" }}>👨‍🏫 {getTeacherName(c)}</p>
-                    <span className="badge">{c.categorie?.name || "Général"}</span>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem' }}>
+                {filteredCours.slice((coursPage-1)*ITEMS_PER_PAGE, coursPage*ITEMS_PER_PAGE).map(c => {
+                  const leconCount = Array.isArray(c.lecons) ? c.lecons.length : (c.lessonCount ?? 0);
+                  const quizCount = Array.isArray(c.lecons) ? c.lecons.filter((l: any) => l.quizId).length : 0;
+
+                  return (
+                    <div key={c.id} className="card catalogue-card" onClick={() => setSelectedItem({ type: 'cours', item: c })} style={{ cursor: "pointer", marginBottom: "10px", display: 'block' }}>
+                      <div style={{ width: '100%', height: 120, overflow: 'hidden', borderRadius: 8, background: '#f3f4f6' }}>
+                        {c.ImageUrl ? (
+                          <img src={`${API_BASE_URL}${c.ImageUrl}`} alt={c.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        ) : (
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}><BookOpen size={36} /></div>
+                        )}
+                      </div>
+                      <div style={{ padding: '8px 0' }}>
+                        <h3 style={{ fontSize: "1rem", margin: 0 }}>{c.title}</h3>
+                        <p style={{ fontSize: "0.85rem", color: "#6b7280", margin: "6px 0" }}>👨‍🏫 {getTeacherName(c)}</p>
+                        <div style={{ display: 'flex', gap: '0.75rem', marginTop: '6px', alignItems: 'center' }}>
+                          <span style={{ fontSize: '0.85rem', color: '#6b7280' }}>{`📖 ${leconCount === 1 ? 'Lecon' : 'Lecons'} ${leconCount}`}</span>
+                          <span style={{ fontSize: '0.85rem', color: '#6b7280' }}>{`📝 ${quizCount === 1 ? 'Quiz' : 'Quizs'} ${quizCount}`}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                </div>
+
+                {/* Pagination cours (indépendante) */}
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1rem', marginTop: '12px' }}>
+                  <button className="page-arrow" onClick={() => setCoursPage(p => Math.max(1, p - 1))} disabled={coursPage === 1}>◀</button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span>Page</span>
+                    <input type="number" value={coursPage} onChange={(e) => {
+                      const maxP = Math.max(1, Math.ceil(filteredCours.length / ITEMS_PER_PAGE));
+                      const v = Math.max(1, Math.min(maxP, Number(e.target.value || 1)));
+                      setCoursPage(v);
+                    }} style={{ width: '60px', textAlign: 'center' }} />
+                    <span>/ {Math.max(1, Math.ceil(filteredCours.length / ITEMS_PER_PAGE))}</span>
                   </div>
-                ))}
+                  <button className="page-arrow" onClick={() => setCoursPage(p => Math.min(Math.max(1, Math.ceil(filteredCours.length / ITEMS_PER_PAGE)), p + 1))} disabled={coursPage >= Math.max(1, Math.ceil(filteredCours.length / ITEMS_PER_PAGE))}>▶</button>
+                </div>
               </div>
             </div>
           </div>
