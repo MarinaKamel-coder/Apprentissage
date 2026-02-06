@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, BookOpen, GraduationCap, Play, User as UserIcon } from "lucide-react";
+import { ArrowLeft, BookOpen, GraduationCap } from "lucide-react";
 import type { Cours } from "../../types/cours";
 import type { Categorie } from "../../types/categorie";
 import "../../style/CoursesPage.css";
@@ -26,18 +26,22 @@ export function FormationDetailPage() {
 
   const [formation, setFormation] = useState<FormationDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!id) return;
-    setLoading(true);
 
-    // 1. Vérifier l'inscription
+ 
+useEffect(() => {
+  if (!id) return;
+  let mounted = true;
+
+  const fetchFormation = () => {
+    // Vérifier l'inscription
     fetch("/api/inscriptions", {
       headers: getAuthHeaders()
     })
       .then((res) => {
-        if (!res.ok) throw new Error("Erreur de vérification des inscriptions");
+        if (!res.ok) throw new Error("Erreur de vérification");
         return res.json();
       })
       .then((inscriptions) => {
@@ -45,6 +49,38 @@ export function FormationDetailPage() {
           (insc: any) => insc.formationId === id
         );
         if (!estInscrit) throw new Error("Vous n'êtes pas inscrit à cette formation");
+
+        // Charger les détails
+        return fetch(`/api/formations/${id}`, {
+          headers: getAuthHeaders()
+        });
+      })
+      .then((res) => {
+        if (!res.ok) throw new Error("Formation introuvable");
+        return res.json();
+      })
+      .then((data) => {
+        if (mounted) setFormation(data);
+      })
+      .catch((err) => {
+        if (mounted) setErrorMessage(err.message);
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+  };
+
+  setLoading(true);
+  fetchFormation();
+
+  // Auto-refresh toutes les 30 secondes
+  const interval = setInterval(fetchFormation, 30000);
+
+  return () => {
+    mounted = false;
+    clearInterval(interval);
+  };
+}, [id]);
 
         // 2. Charger les détails de la formation
         return fetch(`/api/formations/${id}`, {
@@ -241,10 +277,16 @@ export function FormationDetailPage() {
                       </p>
                     )}
                   </div>
-
-                  <div style={{ marginTop: "1.5rem", display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.9rem", color: "#059669", fontWeight: "600" }}>
-                    <Play size={16} fill="#059669" />
-                    <span>Commencer le module</span>
+                  <div style={{
+                    marginTop: "0.75rem",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "1rem",
+                    fontSize: "0.85rem",
+                    color: "#374151"
+                  }}>
+                    <span>📖 {cours.lecons?.length || 0} Lecons</span>
+                    <span>📝 {(cours.lecons || []).filter((l: any) => l.quizId).length} Quiz</span>
                   </div>
                 </div>
               ))}

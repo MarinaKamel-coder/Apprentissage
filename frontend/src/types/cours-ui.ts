@@ -10,5 +10,6 @@ export type CourseUI = Partial<Cours> & {
   duration?: string;
   categorieName?: string;
   lessonCount?: number;
+  quizCount?: number;
   hasVideo?: boolean;
 };

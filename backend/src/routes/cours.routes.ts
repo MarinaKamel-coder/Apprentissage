@@ -12,7 +12,7 @@ import { Role } from "../generated/prisma/client.js";
 
 const router = Router();
 
-// Public
+// Routes de lecture (auth global via app.use dans app.ts)
 router.get("/", getAllCours);
 router.get("/:id", getCoursById);
 

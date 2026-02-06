@@ -1,16 +1,31 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Moon, Sun, LogOut, GraduationCap, BookOpen, Search, X, User as UserIcon } from "lucide-react";
+import { Heart, Moon, Sun, LogOut, GraduationCap, BookOpen, Search, X, ClipboardList } from "lucide-react";
+import type { CourseUI as Course } from '../../types/cours-ui';
+import type { Suggestion } from '../../types/suggestion';
+import type { Formation } from '../../types/formation';
+import type { Cours } from '../../types/cours';
 import type { User } from '../../types/user';
 import type { Formation } from '../../types/formation';
 import type { DashboardStudentProps as Props } from '../../types/dashboard';
 import { Support } from '../Support';
 import "../../style/DashboardStudent.css";
 import { ProfileModal } from '../../components/ProfileModal';
+import { StudentQuiz } from '../../components/StudentQuiz';
+
+// Info quiz extraite des inscriptions
+interface QuizInfo {
+  quizId: string;
+  leconTitle: string;
+  coursTitle: string;
+  coursId: string;
+}
 
 export function DashboardStudent({ user, onLogout }: Props) {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("cours");
+  const [activeTab, setActiveTab] = useState("accueil");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [favorites, setFavorites] = useState<number[]>([]);
   const [darkMode, setDarkMode] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showSupport, setShowSupport] = useState(false);
@@ -52,44 +67,118 @@ export function DashboardStudent({ user, onLogout }: Props) {
     document.documentElement.setAttribute("data-theme", !darkMode ? "dark" : "light");
   };
 
-  // Récupération des inscriptions (Mes Cours / Mes Formations)
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [formations, setFormations] = useState<Formation[]>([]);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // États pour le catalogue (accueil)
+  const [catalogueCours, setCatalogueCours] = useState<Cours[]>([]);
+  const [catalogueFormations, setCatalogueFormations] = useState<Formation[]>([]);
+  const [catalogueSearch, setCatalogueSearch] = useState("");
+  const [selectedItem, setSelectedItem] = useState<{ type: 'cours' | 'formation'; item: Cours | Formation } | null>(null);
+  const [inscriptionLoading, setInscriptionLoading] = useState(false);
+
+  // États pour l'onglet Quiz
+  const [quizList, setQuizList] = useState<QuizInfo[]>([]);
+  const [selectedQuizId, setSelectedQuizId] = useState<string | null>(null);
+
+  // Récupérer le token
+  const getToken = () => {
+    return localStorage.getItem("token"); //  token stored separately
+  };
+  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+
+  // Charger les cours et formations auxquels l'étudiant est inscrit
   useEffect(() => {
     let mounted = true;
-    setLoading(true);
-    const token = getToken();
-    
-    fetch("/api/inscriptions", {
-      headers: { Authorization: `Bearer ${token}` }
-    })
-      .then(async (res) => {
-        if (!res.ok) throw new Error("Erreur lors du chargement des inscriptions");
-        return res.json();
-      })
-      .then((data) => {
-        if (!mounted) return;
-        
-        // On map les cours en extrayant le prof depuis l'objet imbriqué
-        const coursInscrits = data
-          .filter((i: any) => i.cours)
-          .map((i: any) => ({
-            ...i.cours,
-            teacherName: getTeacherName(i.cours),
-            categorieName: i.cours.categorie?.name || "Sans catégorie",
-            lessonCount: i.cours.lecons?.length || 0,
-          }));
-        
-        const formationsInscrites = data
-          .filter((i: any) => i.formation)
-          .map((i: any) => ({
-            ...i.formation,
-            teacherName: getTeacherName(i.formation)
-          }));
 
-        setCourses(coursInscrits);
-        setFormations(formationsInscrites);
+    const fetchInscriptions = () => {
+      const token = getToken();
+      fetch("/api/inscriptions", {
+        headers: { Authorization: `Bearer ${token}` }
       })
-      .catch((err) => mounted && setErrorMessage(err.message))
-      .finally(() => mounted && setLoading(false));
+        .then(async (res) => {
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            console.error("Erreur API inscriptions:", res.status, errData);
+            throw new Error(errData.message || `Erreur ${res.status}`);
+          }
+          return res.json();
+        })
+        .then((data) => {
+          if (!mounted) return;
+          // Extraire les cours inscrits
+          const coursInscrits = data
+            .filter((inscription: any) => inscription.cours)
+            .map((inscription: any) => {
+              const cours = inscription.cours;
+              const hasVideo = cours.lecons?.some((lecon: any) => lecon.videoUrl);
+              const quizCountCours = (cours.lecons || []).filter((l: any) => l.quizId).length;
+              return {
+                id: cours.id,
+                title: cours.title,
+                description: cours.description || "Aucune description",
+                thumbnail: "/placeholder-course.jpg",
+                progress: 0,
+                type: hasVideo ? "video" as const : "image" as const,
+                categorieName: cours.categorie?.name || "Sans catégorie",
+                lessonCount: cours.lecons?.length || 0,
+                quizCount: quizCountCours,
+                hasVideo,
+              };
+            });
+          setCourses(coursInscrits);
+
+          // Extraire les formations inscrites
+          const formationsInscrites = data
+            .filter((inscription: any) => inscription.formation)
+            .map((inscription: any) => inscription.formation);
+          setFormations(formationsInscrites);
+
+          // Extraire les quiz disponibles depuis les leçons des cours inscrits
+          const quizzes: QuizInfo[] = [];
+          data
+            .filter((inscription: any) => inscription.cours)
+            .forEach((inscription: any) => {
+              const cours = inscription.cours;
+              (cours.lecons || []).forEach((lecon: any) => {
+                if (lecon.quizId) {
+                  quizzes.push({
+                    quizId: lecon.quizId,
+                    leconTitle: lecon.title,
+                    coursTitle: cours.title,
+                    coursId: cours.id,
+                  });
+                }
+              });
+            });
+          setQuizList(quizzes);
+
+          setSuggestions([]);
+        })
+        .catch((err) => {
+          if (mounted) setErrorMessage(err.message);
+        })
+        .finally(() => {
+          if (mounted) setLoading(false);
+        });
+    };
+
+    setLoading(true);
+    fetchInscriptions();
+
+    // Auto-refresh toutes les 30 secondes
+    const interval = setInterval(fetchInscriptions, 30000);
+
+    return () => {
+      mounted = false;
+      clearInterval(interval);
+    };
+  }, [refreshTrigger]);
 
     return () => { mounted = false; };
   }, []);
@@ -121,8 +210,9 @@ export function DashboardStudent({ user, onLogout }: Props) {
       
       setErrorMessage("Inscription réussie !");
       setSelectedItem(null);
-      // On redirige et on force un rafraîchissement propre
-      setTimeout(() => window.location.reload(), 1000);
+      // Rafraîchir les données immédiatement
+      setRefreshTrigger(prev => prev + 1);
+      setActiveTab("cours");
     } catch (err) {
       setErrorMessage("Erreur lors de l'inscription");
     } finally {
@@ -188,39 +278,287 @@ export function DashboardStudent({ user, onLogout }: Props) {
 
             <div style={{ display: "flex", gap: "2rem" }}>
               <div style={{ flex: 1 }}>
-                <h2 style={{ fontSize: "1.2rem", marginBottom: "1rem" }}><GraduationCap size={20}/> Formations disponibles</h2>
-                {filteredFormations.map(f => (
-                  <div key={f.id} className="card" onClick={() => setSelectedItem({ type: 'formation', item: f })} style={{ cursor: "pointer", marginBottom: "10px" }}>
-                    <h3 style={{ fontSize: "1rem", margin: 0 }}>{f.title}</h3>
-                    <p style={{ fontSize: "0.85rem", color: "#6b7280", margin: "5px 0" }}>👨‍🏫 {getTeacherName(f)}</p>
-                    <span style={{ fontSize: "0.8rem", color: "#059669" }}>{f.cours?.length || 0} modules</span>
-                  </div>
-                ))}
+                <h2 style={{ marginBottom: "1rem", fontSize: "1.25rem", fontWeight: "bold", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                  <GraduationCap size={22} /> Formations disponibles ({filteredFormations.length})
+                </h2>
+                <div style={{ maxHeight: "500px", overflowY: "auto" }}>
+                  {filteredFormations.length === 0 ? (
+                    <div className="card" style={{ padding: "2rem", textAlign: "center", color: "#9ca3af" }}>
+                      <p>Aucune formation disponible</p>
+                    </div>
+                  ) : (
+                    filteredFormations.map((formation) => (
+                      <div
+                        key={formation.id}
+                        className="card"
+                        style={{ marginBottom: "0.75rem", padding: "1rem", cursor: "pointer" }}
+                        onClick={() => setSelectedItem({ type: 'formation', item: formation })}
+                      >
+                        <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: "600" }}>{formation.title}</h3>
+                        {formation.description && (
+                          <p style={{ color: "#6b7280", fontSize: "0.85rem", margin: "0.5rem 0", lineHeight: "1.4" }}>
+                            {formation.description.length > 80 ? formation.description.slice(0, 80) + "..." : formation.description}
+                          </p>
+                        )}
+                        <div style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "1rem",
+                          fontSize: "0.85rem",
+                          color: "#374151"
+                        }}>
+                          <span>📚 {formation.cours?.length || 0} Cours</span>
+                          <span>📖 {(formation.cours || []).reduce((acc: number, c: any) => acc + (c.lecons?.length || 0), 0)} Lecons</span>
+                          <span>📝 {(formation.cours || []).reduce((acc: number, c: any) => acc + ((c.lecons || []).filter((l: any) => l.quizId).length), 0)} Quiz</span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
 
               <div style={{ flex: 1 }}>
-                <h2 style={{ fontSize: "1.2rem", marginBottom: "1rem" }}><BookOpen size={20}/> Cours individuels</h2>
-                {filteredCours.map(c => (
-                  <div key={c.id} className="card" onClick={() => setSelectedItem({ type: 'cours', item: c })} style={{ cursor: "pointer", marginBottom: "10px" }}>
-                    <h3 style={{ fontSize: "1rem", margin: 0 }}>{c.title}</h3>
-                    <p style={{ fontSize: "0.85rem", color: "#6b7280", margin: "5px 0" }}>👨‍🏫 {getTeacherName(c)}</p>
-                    <span className="badge">{c.categorie?.name || "Général"}</span>
-                  </div>
-                ))}
+                <h2 style={{ marginBottom: "1rem", fontSize: "1.25rem", fontWeight: "bold", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                  <BookOpen size={22} /> Cours disponibles ({filteredCours.length})
+                </h2>
+                <div style={{ maxHeight: "500px", overflowY: "auto" }}>
+                  {filteredCours.length === 0 ? (
+                    <div className="card" style={{ padding: "2rem", textAlign: "center", color: "#9ca3af" }}>
+                      <p>Aucun cours disponible</p>
+                    </div>
+                  ) : (
+                    filteredCours.map((cours) => (
+                      <div
+                        key={cours.id}
+                        className="card"
+                        style={{ marginBottom: "0.75rem", padding: "1rem", cursor: "pointer" }}
+                        onClick={() => setSelectedItem({ type: 'cours', item: cours as any })}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                          <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: "600" }}>{cours.title}</h3>
+                          {cours.categorie && (
+                            <span style={{ backgroundColor: "#059669", color: "white", padding: "0.125rem 0.5rem", borderRadius: "4px", fontSize: "0.7rem" }}>
+                              {cours.categorie.name}
+                            </span>
+                          )}
+                        </div>
+                        {cours.description && (
+                          <p style={{ color: "#6b7280", fontSize: "0.85rem", margin: "0.5rem 0", lineHeight: "1.4" }}>
+                            {cours.description.length > 80 ? cours.description.slice(0, 80) + "..." : cours.description}
+                          </p>
+                        )}
+                        <div style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "1rem",
+                          fontSize: "0.85rem",
+                          color: "#374151"
+                        }}>
+                          <span>📖 {cours.lecons?.length || 0} Lecons</span>
+                          <span>📝 {(cours.lecons || []).filter((l: any) => l.quizId).length} Quiz</span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
             </div>
           </div>
         )}
 
-        {(activeTab === "cours" || activeTab === "formation") && (
-          <div style={{ width: "100%" }}>
-            <h2 style={{ marginBottom: "1rem" }}>{activeTab === "cours" ? "Mes Cours Inscrits" : "Mes Formations Suivies"}</h2>
-            <div className="items-grid">
-              {(activeTab === "cours" ? courses : formations).map((item) => (
-                <div key={item.id} className="card" onClick={() => navigate(`/dashboard/${activeTab}/${item.id}`)} style={{ cursor: "pointer", marginBottom: "15px" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <h3 style={{ margin: 0 }}>{item.title}</h3>
-                    {item.categorieName && <span className="badge">{item.categorieName}</span>}
+        <div style={{ flex: 1.5, display: activeTab === "accueil" ? "none" : "block" }}>
+          {/* Affichage des formations */}
+          {activeTab === "formation" && (
+            <>
+              <h2 style={{ marginBottom: "1rem", fontSize: "1.5rem", fontWeight: "bold", color: "var(--text-main)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <GraduationCap size={24} /> Mes formations
+              </h2>
+              <div style={{
+                maxHeight: "600px",
+                overflowY: "auto",
+                paddingRight: "0.5rem",
+                scrollbarWidth: "thin",
+                scrollbarColor: "#059669 #e5e7eb"
+              }}>
+                {formations.length === 0 ? (
+                  <div className="card" style={{ padding: "2rem", textAlign: "center", color: "#9ca3af" }}>
+                    <GraduationCap size={48} style={{ marginBottom: "1rem", opacity: 0.5 }} />
+                    <p>Aucune formation disponible</p>
+                  </div>
+                ) : (
+                  formations.map((formation) => (
+                    <div
+                      key={formation.id}
+                      className="card"
+                      style={{ marginBottom: "1rem", padding: "1rem", cursor: "pointer", transition: "transform 0.2s, box-shadow 0.2s" }}
+                      onClick={() => navigate(`/dashboard/formation/${formation.id}`)}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.transform = "translateY(-2px)";
+                        e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.1)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.transform = "translateY(0)";
+                        e.currentTarget.style.boxShadow = "";
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem" }}>
+                        <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: "600", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                          <GraduationCap size={18} color="#059669" />
+                          {formation.title}
+                        </h3>
+                      </div>
+                      {formation.description && (
+                        <p style={{
+                          color: "#6b7280",
+                          fontSize: "0.9rem",
+                          marginBottom: "0.75rem",
+                          lineHeight: "1.4"
+                        }}>
+                          {formation.description}
+                        </p>
+                      )}
+                      <div style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "1rem",
+                        fontSize: "0.85rem",
+                        color: "#374151"
+                      }}>
+                        <span>📚 {formation.cours?.length || 0} Cours</span>
+                        <span>📖 {(formation.cours || []).reduce((acc: number, c: any) => acc + (c.lecons?.length || 0), 0)} Lecons</span>
+                        <span>📝 {(formation.cours || []).reduce((acc: number, c: any) => acc + ((c.lecons || []).filter((l: any) => l.quizId).length), 0)} Quiz</span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </>
+          )}
+
+          {/* Affichage de l'onglet Quiz */}
+          {activeTab === "quiz" && (
+            <>
+              {selectedQuizId ? (
+                <StudentQuiz
+                  quizId={selectedQuizId}
+                  onClose={() => {
+                    const quiz = quizList.find(q => q.quizId === selectedQuizId);
+                    if (quiz) {
+                      navigate(`/dashboard/cours/${quiz.coursId}`);
+                    } else {
+                      setSelectedQuizId(null);
+                    }
+                  }}
+                />
+              ) : (
+                <>
+                  <h2 style={{ marginBottom: "1rem", fontSize: "1.5rem", fontWeight: "bold", color: "var(--text-main)", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                    <ClipboardList size={24} /> Mes quiz
+                  </h2>
+                  <div style={{
+                    maxHeight: "600px",
+                    overflowY: "auto",
+                    paddingRight: "0.5rem",
+                    scrollbarWidth: "thin",
+                    scrollbarColor: "#059669 #e5e7eb"
+                  }}>
+                    {quizList.length === 0 ? (
+                      <div className="card" style={{ padding: "2rem", textAlign: "center", color: "#9ca3af" }}>
+                        <ClipboardList size={48} style={{ marginBottom: "1rem", opacity: 0.5 }} />
+                        <p>Aucun quiz disponible</p>
+                        <p style={{ fontSize: "0.85rem" }}>Les quiz apparaitront ici lorsque vos cours en contiendront.</p>
+                      </div>
+                    ) : (
+                      quizList.map((q) => (
+                        <div
+                          key={q.quizId}
+                          className="card"
+                          style={{ marginBottom: "1rem", padding: "1rem", cursor: "pointer", transition: "transform 0.2s, box-shadow 0.2s" }}
+                          onClick={() => setSelectedQuizId(q.quizId)}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.transform = "translateY(-2px)";
+                            e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.1)";
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.transform = "translateY(0)";
+                            e.currentTarget.style.boxShadow = "";
+                          }}
+                        >
+                          <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: "600", display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
+                            <ClipboardList size={18} color="#059669" />
+                            Quiz — {q.leconTitle}
+                          </h3>
+                          <div style={{ display: "flex", alignItems: "center", gap: "1rem", fontSize: "0.85rem", color: "#374151" }}>
+                            <span>📚 {q.coursTitle}</span>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </>
+              )}
+            </>
+          )}
+
+          {/* Affichage des cours */}
+          {activeTab === "cours" && (
+            <>
+              <h2 style={{ marginBottom: "1rem", fontSize: "1.5rem", fontWeight: "bold", color: "var(--text-main)" }}>
+                Historique des cours
+              </h2>
+              <div style={{
+                maxHeight: "600px",
+                overflowY: "auto",
+                paddingRight: "0.5rem",
+                scrollbarWidth: "thin",
+                scrollbarColor: "#059669 #e5e7eb"
+              }}>
+                {courses.map((course) => (
+                  <div
+                    key={course.id}
+                    className="card"
+                    style={{ marginBottom: "1rem", padding: "1rem", cursor: "pointer", transition: "transform 0.2s, box-shadow 0.2s" }}
+                    onClick={() => navigate(`/dashboard/cours/${course.id}`)}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = "translateY(-2px)";
+                      e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.1)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = "translateY(0)";
+                      e.currentTarget.style.boxShadow = "";
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.5rem" }}>
+                      <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: "600" }}>{course.title}</h3>
+                      <span style={{
+                        backgroundColor: "#059669",
+                        color: "white",
+                        padding: "0.25rem 0.5rem",
+                        borderRadius: "4px",
+                        fontSize: "0.75rem",
+                        fontWeight: "500"
+                      }}>
+                        {course.categorieName}
+                      </span>
+                    </div>
+                    <p style={{
+                      color: "#6b7280",
+                      fontSize: "0.9rem",
+                      marginBottom: "0.75rem",
+                      lineHeight: "1.4"
+                    }}>
+                      {course.description}
+                    </p>
+                    <div style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "1rem",
+                      fontSize: "0.85rem",
+                      color: "#374151"
+                    }}>
+                      <span>📖 {course.lessonCount} Lecons</span>
+                      <span>📝 {course.quizCount || 0} Quiz</span>
+                    </div>
                   </div>
                   <p style={{ margin: "8px 0", fontSize: "0.9rem", fontWeight: "600", color: "#059669" }}>
                     Formateur : {item.teacherName || getTeacherName(item)}
@@ -245,12 +583,33 @@ export function DashboardStudent({ user, onLogout }: Props) {
               <h2 style={{ margin: 0 }}>{selectedItem.item.title}</h2>
               <X onClick={() => setSelectedItem(null)} style={{ cursor: "pointer" }} />
             </div>
-            
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "1.5rem", padding: "10px", background: "#f9fafb", borderRadius: "8px" }}>
-              <div style={{ padding: "8px", background: "#e5e7eb", borderRadius: "50%" }}><UserIcon size={20}/></div>
-              <div>
-                <p style={{ margin: 0, fontWeight: "bold", fontSize: "0.9rem" }}>{getTeacherName(selectedItem.item)}</p>
-                <p style={{ margin: 0, fontSize: "0.75rem", color: "#6b7280" }}>Instructeur référent</p>
+
+            {selectedItem.item.description && (
+              <p style={{ color: "#6b7280", lineHeight: "1.6", marginBottom: "1.5rem" }}>
+                {selectedItem.item.description}
+              </p>
+            )}
+
+            {selectedItem.type === 'formation' && (selectedItem.item as Formation).cours && (
+              <div style={{ marginBottom: "1.5rem" }}>
+                <h3 style={{ fontSize: "1rem", fontWeight: "600", marginBottom: "0.75rem" }}>
+                  Cours inclus ({(selectedItem.item as Formation).cours.length})
+                </h3>
+                <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#374151" }}>
+                  {(selectedItem.item as Formation).cours.slice(0, 5).map((c) => (
+                    <li key={c.id} style={{ marginBottom: "0.25rem" }}>{c.title}</li>
+                  ))}
+                  {(selectedItem.item as Formation).cours.length > 5 && (
+                    <li style={{ color: "#9ca3af" }}>+ {(selectedItem.item as Formation).cours.length - 5} autres cours</li>
+                  )}
+                </ul>
+              </div>
+            )}
+
+            {selectedItem.type === 'cours' && (selectedItem.item as Cours).lecons && (
+              <div style={{ marginBottom: "1.5rem", display: "flex", gap: "1rem", fontSize: "0.9rem", color: "#374151" }}>
+                <span>📖 {(selectedItem.item as Cours).lecons?.length || 0} Lecons</span>
+                <span>📝 {((selectedItem.item as Cours).lecons || []).filter((l: any) => l.quizId).length} Quiz</span>
               </div>
             </div>
 
