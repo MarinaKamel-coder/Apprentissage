@@ -28,6 +28,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const [catalogueCours, setCatalogueCours] = useState<any[]>([]);
   const [catalogueFormations, setCatalogueFormations] = useState<any[]>([]);
   const [catalogueSearch, setCatalogueSearch] = useState("");
+  const [searchScope, setSearchScope] = useState({ formations: true, courses: true, categories: true, teachers: true });
   const [selectedItem, setSelectedItem] = useState<{ type: 'cours' | 'formation'; item: any } | null>(null);
   const [inscriptionLoading, setInscriptionLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -163,12 +164,48 @@ export function DashboardStudent({ user, onLogout }: Props) {
     }
   };
 
-  const filteredCours = catalogueCours.filter(c => 
-    c.title.toLowerCase().includes(catalogueSearch.toLowerCase())
-  );
-  const filteredFormations = catalogueFormations.filter(f => 
-    f.title.toLowerCase().includes(catalogueSearch.toLowerCase())
-  );
+  const query = (catalogueSearch || '').trim().toLowerCase();
+  // helper to remove accents and normalize for accent-insensitive search
+  const normalize = (s: string) => (s || '').normalize('NFD').replace(/[^A-Za-z0-9\s]/g, '').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  const qNorm = normalize(query);
+
+  const filteredCours = catalogueCours.filter(c => {
+    if (!query) return true;
+    const titleMatch = (c.title || '').toLowerCase().includes(query);
+    const categoryMatch = normalize(c.categorie?.name || 'Général').includes(qNorm);
+    const teacherMatch = normalize(getTeacherName(c) || '').includes(qNorm);
+
+    // If no scope selected, treat as all selected
+    const anySelected = searchScope.courses || searchScope.categories || searchScope.teachers;
+    const scope = anySelected ? searchScope : { formations: true, courses: true, categories: true, teachers: true };
+
+    const checks: boolean[] = [];
+    if (scope.courses) checks.push(titleMatch);
+    if (scope.categories) checks.push(categoryMatch);
+    if (scope.teachers) checks.push(teacherMatch);
+
+    return checks.some(Boolean);
+  });
+
+  const filteredFormations = catalogueFormations.filter(f => {
+    if (!query) return true;
+    const titleMatch = normalize(f.title || '').includes(qNorm);
+    const teacherMatch = normalize(getTeacherName(f) || '').includes(qNorm);
+    const categoryNames = Array.isArray(f.inheritedCategories) && f.inheritedCategories.length ? f.inheritedCategories.map((cat: any) => normalize(cat.name || '')) : [normalize('Général')];
+    const categoryMatch = categoryNames.some((n: string) => n.includes(qNorm));
+    const courseTitleMatch = Array.isArray(f.cours) && f.cours.some((c: any) => normalize(c.title || '').includes(qNorm));
+
+    const anySelected = searchScope.formations || searchScope.courses || searchScope.categories || searchScope.teachers;
+    const scope = anySelected ? searchScope : { formations: true, courses: true, categories: true, teachers: true };
+
+    const checks: boolean[] = [];
+    if (scope.formations) checks.push(titleMatch);
+    if (scope.teachers) checks.push(teacherMatch);
+    if (scope.categories) checks.push(categoryMatch);
+    if (scope.courses) checks.push(courseTitleMatch);
+
+    return checks.some(Boolean);
+  });
 
   if (showSupport) return <Support user={user} onBack={() => setShowSupport(false)} />;
 
@@ -229,9 +266,29 @@ export function DashboardStudent({ user, onLogout }: Props) {
       <main className="dashboard-main">
         {activeTab === "accueil" && (
           <div style={{ width: "100%" }}>
-            <div className="search-bar-container" style={{ position: "relative", marginBottom: "20px" }}>
-              <Search style={{ position: "absolute", left: "10px", top: "10px" }} size={18} color="#9ca3af" />
-              <input type="text" placeholder="Rechercher dans le catalogue..." value={catalogueSearch} onChange={(e) => setCatalogueSearch(e.target.value)} style={{ width: "100%", padding: "10px 40px", borderRadius: "8px", border: "1px solid #ddd" }} />
+            <div style={{ marginBottom: "12px", display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                <div style={{ fontSize: '0.9rem', color: '#374151', marginLeft: '4px', fontWeight: 600 }}>Rechercher par :</div>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginLeft: '6px' }}>
+                  <label style={{ fontSize: '0.85rem', display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <input type="checkbox" style={{ accentColor: '#059669', width: 16, height: 16 }} checked={searchScope.formations} onChange={(e) => setSearchScope(s => ({ ...s, formations: e.target.checked }))} /> Formations
+                  </label>
+                  <label style={{ fontSize: '0.85rem', display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <input type="checkbox" style={{ accentColor: '#059669', width: 16, height: 16 }} checked={searchScope.courses} onChange={(e) => setSearchScope(s => ({ ...s, courses: e.target.checked }))} /> Cours
+                  </label>
+                  <label style={{ fontSize: '0.85rem', display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <input type="checkbox" style={{ accentColor: '#059669', width: 16, height: 16 }} checked={searchScope.categories} onChange={(e) => setSearchScope(s => ({ ...s, categories: e.target.checked }))} /> Catégories
+                  </label>
+                  <label style={{ fontSize: '0.85rem', display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <input type="checkbox" style={{ accentColor: '#059669', width: 16, height: 16 }} checked={searchScope.teachers} onChange={(e) => setSearchScope(s => ({ ...s, teachers: e.target.checked }))} /> Enseignants
+                  </label>
+                </div>
+              </div>
+
+              <div className="search-bar-container" style={{ position: "relative" }}>
+                <Search style={{ position: "absolute", left: "10px", top: "10px" }} size={18} color="#9ca3af" />
+                <input type="text" placeholder="Rechercher dans le catalogue..." value={catalogueSearch} onChange={(e) => setCatalogueSearch(e.target.value)} style={{ width: "100%", padding: "10px 40px", borderRadius: "8px", border: "1px solid #ddd" }} />
+              </div>
             </div>
 
             <div style={{ display: "flex", gap: "2rem" }}>
@@ -253,7 +310,10 @@ export function DashboardStudent({ user, onLogout }: Props) {
                         )}
                       </div>
                       <div style={{ padding: '8px 0' }}>
-                        <h3 style={{ fontSize: "1rem", margin: 0 }}>{f.title}</h3>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                          <h3 style={{ fontSize: "1rem", margin: 0 }}>{f.title}</h3>
+                          <span className="badge" style={{ fontSize: '0.75rem' }}>{f.inheritedCategories?.[0]?.name || 'Général'}</span>
+                        </div>
                         <p style={{ fontSize: "0.85rem", color: "#6b7280", margin: "6px 0" }}>👨‍🏫 {getTeacherName(f)}</p>
                         <div style={{ display: 'flex', gap: '0.75rem', marginTop: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
                           <span style={{ fontSize: '0.85rem', color: '#059669' }}>{`📚 ${courseCount === 1 ? 'Cour' : 'Cours'} ${courseCount}`}</span>
@@ -299,7 +359,10 @@ export function DashboardStudent({ user, onLogout }: Props) {
                         )}
                       </div>
                       <div style={{ padding: '8px 0' }}>
-                        <h3 style={{ fontSize: "1rem", margin: 0 }}>{c.title}</h3>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                          <h3 style={{ fontSize: "1rem", margin: 0 }}>{c.title}</h3>
+                          {c.categorie?.name && <span className="badge" style={{ fontSize: '0.75rem' }}>{c.categorie.name}</span>}
+                        </div>
                         <p style={{ fontSize: "0.85rem", color: "#6b7280", margin: "6px 0" }}>👨‍🏫 {getTeacherName(c)}</p>
                         <div style={{ display: 'flex', gap: '0.75rem', marginTop: '6px', alignItems: 'center' }}>
                           <span style={{ fontSize: '0.85rem', color: '#6b7280' }}>{`📖 ${leconCount === 1 ? 'Lecon' : 'Lecons'} ${leconCount}`}</span>
