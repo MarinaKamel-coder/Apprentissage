@@ -3,7 +3,7 @@ import prisma from "../prisma/client.js";
 
 // Créer une formation → admin ou enseignant
 export async function createFormation(req: Request, res: Response) {
-  const { title, description, categories } = req.body;
+  const { title, description, categories, ImageUrl} = req.body;
 
   if (!req.user) return res.status(401).json({ message: "Non authentifié." });
   if (!["admin", "enseignant"].includes(req.user.role))
@@ -16,6 +16,7 @@ export async function createFormation(req: Request, res: Response) {
       data: {
         title,
         description: description ?? null,
+        ImageUrl : null,
         teacherId: req.user.id, 
         inheritedCategories: { connect: Array.isArray(categories) ? categories.map((id: string) => ({ id })) : [] },
       },
@@ -36,14 +37,7 @@ export async function getFormationById(req: Request, res: Response) {
   try {
     const formation = await prisma.formation.findUnique({
       where: { id },
-      include: { cours: true, inheritedCategories: true, 
-        teacher: { 
-          select: {
-            firstName: true,
-            lastName: true
-          }
-        } 
-      },
+      include: { cours: true, inheritedCategories: true },
     });
 
     if (!formation) return res.status(404).json({ message: "Formation introuvable." });
@@ -70,13 +64,7 @@ export async function getAllFormations(req: Request, res: Response) {
       where: filter,
       include: { 
         cours: true, 
-        inheritedCategories: true,
-        teacher: { 
-          select: {
-            firstName: true,
-            lastName: true
-          }
-        }
+        inheritedCategories: true 
       },
     });
     res.status(200).json(formations);
@@ -91,7 +79,7 @@ export async function updateFormation(req: Request, res: Response) {
   const { id } = req.params;
   if (!id) return res.status(400).json({ message: "ID requis." });
 
-  const { title, description, categories } = req.body;
+  const { title, description, categories, ImageUrl } = req.body;
 
   if (!req.user) return res.status(401).json({ message: "Non authentifié." });
   if (!["admin", "enseignant"].includes(req.user.role))
@@ -108,6 +96,7 @@ export async function updateFormation(req: Request, res: Response) {
       data: {
         title,
         description,
+        ImageUrl,
         inheritedCategories: { set: [], connect: Array.isArray(categories) ? categories.map((id: string) => ({ id })) : [] },
       },
     });
@@ -140,3 +129,18 @@ export async function deleteFormation(req: Request, res: Response) {
     res.status(500).json({ message: "Erreur lors de la suppression de la formation." });
   }
 }
+
+// Upload de l'image de la formation
+export const uploadFormationImage = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  if (!req.file) return res.status(400).json({ message: "Fichier manquant" });
+
+  const imageUrl = `/uploads/${req.file.filename}`;
+
+  const formation = await prisma.formation.update({
+    where: { id : id as string },
+    data: { ImageUrl : imageUrl },
+  });
+
+  res.json({ formation });
+};

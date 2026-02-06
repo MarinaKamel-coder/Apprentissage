@@ -18,13 +18,16 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
   const [description, setDescription] = useState('');
   const [categorieId, setCategorieId] = useState('');
   const [selectedCoursIds, setSelectedCoursIds] = useState<string[]>([]);
-  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
-
   
   // --- ÉTATS UI ---
   const [categories, setCategories] = useState<Categorie[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  //-- card images --
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+
 
   // Charger les catégories au montage
   useEffect(() => {
@@ -67,7 +70,23 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
 
       const newFormationId = response.formation.id;
 
-      // 2. Liaison des cours 
+      // 2. Upload image if exists
+      if (imageFile) {
+        const formData = new FormData();
+        formData.append("image", imageFile);
+
+        const token = localStorage.getItem("token");
+
+        await fetch(`/api/formations/${newFormationId}/image`, {
+          method: "POST",
+          body: formData,
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+      }
+
+      // 3. Liaison des cours 
       if (selectedCoursIds.length > 0) {
         await Promise.all(
           selectedCoursIds.map(cid => 
@@ -76,16 +95,19 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
         );
       }
 
-      // 3. Finalisation
+      // 4. Finalisation
       onSuccess();
       onClose();
+
       // Reset
       setTitle('');
       setDescription('');
       setSelectedCoursIds([]);
+      setImageFile(null);
+      setImagePreview(null);  
     } catch (err: any) {
       console.error(err);
-      setErrorMessage("Erreur lors de la création");
+      setError("Erreur lors de la création");
     } finally {
       setLoading(false);
     }
@@ -96,7 +118,6 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
       <div className="modal-content formation-modal">
         <div className="modal-header">
           <div className="title-with-icon">
-            <Layout className="text-green" size={24} />
             <h2>Nouvelle Formation</h2>
           </div>
           <button type='button' title='closeButton' onClick={onClose} className="btn-close"><X size={24} /></button>
@@ -105,6 +126,38 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
         <form onSubmit={handleSubmit} className="modal-body">
           {error && <div className="error-message">{error}</div>}
 
+          <div className="form-group">
+            <label>Image de la formation</label>
+            <div className="image-upload" onClick={() => document.getElementById("formation-image-input")?.click()}>
+              {imagePreview ? (
+                <img
+                  src={imagePreview}
+                  alt="Formation preview"
+                  className="image-preview"
+                />
+              ) : (
+                <div className="image-preview">
+                </div>
+              )}
+
+              <input
+                id="formation-image-input"
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  setImageFile(file);
+
+                  const reader = new FileReader();
+                  reader.onload = () => setImagePreview(reader.result as string);
+                  reader.readAsDataURL(file);
+                }}
+              />
+            </div>
+          </div>
+          
           <div className="form-group">
             <label>Titre de la formation</label>
             <input 
@@ -172,12 +225,6 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
             </button>
           </div>
         </form>
-        
-        {errorMessage && (
-        <div className="quiz-error">
-          {errorMessage}
-        </div>
-        )}
       </div>
     </div>
   );

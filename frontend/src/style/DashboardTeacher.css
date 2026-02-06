@@ -345,6 +345,13 @@ box-shadow: 0 0 0 2px rgba(0, 101, 124, 0.15);
     align-items: center; 
     justify-content: center; 
 }
+.card-media img, 
+.card-media svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
 
 .card-body { padding: 1.5rem; }
 .card-tag { 
@@ -594,3 +601,71 @@ background: var(--color-sage);
   margin-bottom: 0.75rem;
   font-size: 0.8rem;
 }
+
+
+/* --- IMAGE UPLOAD PREVIEW (formations & cours) --- */
+.image-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 0.5rem;
+  cursor: pointer;
+  position: relative;
+}
+
+.image-upload label {
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+/* Image preview itself */
+.image-preview {
+  width: 200px;
+  height: 120px;
+  border-radius: 12px;
+  object-fit: cover;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  position: relative;
+  background-color: #f9fafb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  
+}
+
+/* Overlay for "add image" */
+.image-preview::before {
+  content: 'Ajouter une image';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #9ca3af;
+  font-size: 0.9rem;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0.9;
+  margin-bottom: 1rem;
+  transition: opacity 0.2s;
+}
+
+/* Hide overlay when image is loaded */
+.image-preview[src]::before {
+  content: '';
+  opacity: 0;
+}
+
+/* Border and shadow hover effect */
+.image-preview:hover {
+  border: 2px dashed #059669;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  transform: scale(1.05);
+}
+
+
+
+
