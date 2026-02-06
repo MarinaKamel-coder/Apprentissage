@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom'; // Import du composant Link
 import { 
-  Layout, BookOpen, ChevronRight, Search, Layers, 
-  Edit2, Save, X, Trash2, CheckSquare, Square 
+  BookOpen, Search, Layers, Edit2, Save, X, 
+  Trash2, CheckSquare, Square, ChevronRight 
 } from 'lucide-react';
 import { 
   getAllFormations, 
@@ -21,12 +22,13 @@ export function FormationPage() {
   const [allCours, setAllCours] = useState<Cours[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('Toutes');
 
   // États d'édition
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({ title: '', description: '' });
   const [selectedCoursIds, setSelectedCoursIds] = useState<string[]>([]);
-  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // --- CHARGEMENT ---
   const loadData = async () => {
@@ -68,7 +70,6 @@ export function FormationPage() {
       await deleteFormation(id);
       await loadData();
     } catch (err) {
-      console.error("Erreur de suppression:", err);
       setErrorMessage("Erreur lors de la suppression");
     }
   };
@@ -77,10 +78,10 @@ export function FormationPage() {
     try {
       setLoading(true);
       
-      // 1. Update Formation (Titre & Description)
+      // 1. Update Formation
       await updateFormation(id, editForm);
 
-      // 2. Sync des Cours (Lier les nouveaux, détacher les anciens)
+      // 2. Sync des Cours
       const currentFormation = formations.find(f => f.id === id);
       const originalIds = currentFormation?.cours?.map(c => c.id) || [];
 
@@ -95,7 +96,6 @@ export function FormationPage() {
       setEditingId(null);
       await loadData();
     } catch (error) {
-      console.error("Erreur d'enregistrement:", error);
       setErrorMessage("Erreur lors de l'enregistrement");
     } finally {
       setLoading(false);
@@ -107,11 +107,21 @@ export function FormationPage() {
       prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
     );
   };
+  const categories = [
+    'Toutes', 
+    ...Array.from(new Set(
+      formations.flatMap(f => f.inheritedCategories?.map(cat => cat.name) || [])
+    ))
+  ];
 
   // --- FILTRAGE ---
-  const filteredFormations = formations.filter(f =>
-    f.title.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredFormations = formations.filter(f => {
+    const matchesSearch = f.title.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = selectedCategory === 'Toutes' || 
+      f.inheritedCategories?.some(cat => cat.name === selectedCategory);
+    
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <div className="formation-page-container fade-in">
@@ -126,6 +136,25 @@ export function FormationPage() {
             className="search-field"
           />
         </div>
+        {/* sélecteur de catégorie */}
+        <div className="category-filter-wrapper">
+          <Layers size={18} className="filter-icon" />
+          <select 
+            className="category-select"
+            aria-label='category'
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+          >
+            {categories.map(cat => (
+              <option key={cat} value={cat}>{cat}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Affichage du nombre de résultats  */}
+      <div className="results-count">
+        {filteredFormations.length} formation(s) trouvée(s)
       </div>
 
       {loading && !editingId ? (
@@ -210,9 +239,17 @@ export function FormationPage() {
                     ) : (
                       f.cours && f.cours.length > 0 ? (
                         f.cours.map(c => (
-                          <div key={c.id} className="mini-cours-badge">
-                            <BookOpen size={12} /> {c.title}
-                          </div>
+                          <Link 
+                            to={`/dashboard/cours/${c.id}`} 
+                            key={c.id} 
+                            className="mini-cours-badge-link"
+                          >
+                            <div className="badge-content">
+                              <BookOpen size={14} />
+                              <span>{c.title}</span>
+                            </div>
+                            <ChevronRight size={12} className="chevron" />
+                          </Link>
                         ))
                       ) : (
                         <span className="no-data-text">Aucun cours rattaché</span>
@@ -223,14 +260,10 @@ export function FormationPage() {
               </article>
             );
           })}
-
-        {errorMessage && (
-        <div className="quiz-error">
-          {errorMessage}
-        </div>
-        )}
         </div>
       )}
+
+      {errorMessage && <div className="quiz-error">{errorMessage}</div>}
     </div>
   );
 }
