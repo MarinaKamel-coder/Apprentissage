@@ -98,6 +98,27 @@ export async function deleteFormation(id: string) {
   return result;
 }
 
+export async function uploadFormationImage(id: string, file: File) {
+  const token = localStorage.getItem("token");
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const res = await fetch(`${API_BASE_URL}/formations/${id}/image`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.message || "Erreur upload image formation");
+  }
+
+  return res.json();
+}
+
 // =======================
 // --- COURS ---
 // =======================

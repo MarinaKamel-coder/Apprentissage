@@ -12,4 +12,5 @@ export interface Formation {
     teacherId: string;
     createdAt: string;
     modifiedAt: string;
+    ImageUrl: string | null;
 }

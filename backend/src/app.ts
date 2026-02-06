@@ -12,7 +12,10 @@ import { authMiddleware } from './middlewares/auth.middleware.js';
 import questionRoutes from './routes/question.routes';
 import reponseRoutes from './routes/reponse.routes';
 import inscriptionRoutes from './routes/inscription.routes.js';
+
 import path from "path";
+import { upload } from './middlewares/uploadAvatar.middleware';
+import { uploadFormationImage } from './controllers/formation.controller';
 
 const app = express();
 
@@ -37,6 +40,9 @@ app.use("/uploads", (req, res, next) => {
   next();
 }, express.static(path.join(process.cwd(), "uploads")));
 
+app.post('/formations/:id/image', upload.single('image'), uploadFormationImage);
+
+app.use(authMiddleware);
 
 // =======================
 // Routes publiques

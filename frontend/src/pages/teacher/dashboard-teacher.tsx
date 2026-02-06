@@ -23,6 +23,7 @@ import { getAllFormations, getAllCategories,getAllCours } from '../../services/a
 // Styles
 import '../../style/DashboardTeacher.css'; 
 import '../../style/QuizPage.css';
+import { API_BASE_URL } from '../../config';
 
 interface Props {
   user: User;
@@ -260,7 +261,17 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                 <div className="formations-grid">
                   {currentItems.map((formation) => (
                     <article key={formation.id} className="formation-card">
-                      <div className="card-media"><Layout size={40} color="#00657C" /></div>
+                      <div className="card-media">
+                          {formation.ImageUrl ? (
+                            <img 
+                              src={`${API_BASE_URL}${formation.ImageUrl}`} 
+                              alt={formation.title} 
+                              className="formation-cover"
+                            />
+                          ) : (
+                            <Layout size={40} color="#00657C" />
+                          )}
+                        </div>
                       <div className="card-body">
                         <span className="card-tag">{formation.inheritedCategories?.[0]?.name || 'Général'}</span>
                         <h3 className="card-title">{formation.title}</h3>

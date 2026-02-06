@@ -345,6 +345,13 @@ box-shadow: 0 0 0 2px rgba(0, 101, 124, 0.15);
     align-items: center; 
     justify-content: center; 
 }
+.card-media img, 
+.card-media svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
 
 .card-body { padding: 1.5rem; }
 .card-tag { 
@@ -594,3 +601,61 @@ background: var(--color-sage);
   margin-bottom: 0.75rem;
   font-size: 0.8rem;
 }
+
+/* Container for the image preview */
+.formation-image-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 0.5rem;
+  cursor: pointer;
+}
+
+/* Image preview itself */
+.formation-image-preview {
+  width: 200px;
+  height: 120px;
+  border-radius: 12px;
+  object-fit: cover;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: #9ca3af;
+  background-color: #f9fafb;
+  position: relative;
+}
+
+/* Dashed outline when no image is uploaded */
+.formation-image-preview::before {
+  content: '+';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #9ca3af;
+  font-size: 2.5rem;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* Only show dashed border when no image is loaded */
+.formation-image-preview[src] {
+  border: 2px solid #ccc;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.formation-image-preview:hover {
+  border-color: #059669;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  transform: scale(1.05);
+}
+
+.formation-image-upload label {
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+  color: #374151;
+}
+
