@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Moon, Sun, LogOut, GraduationCap, BookOpen, Search, X, User as UserIcon } from "lucide-react";
+import { Moon, Sun, LogOut, GraduationCap, BookOpen, Search, X, User as UserIcon, ClipboardList } from "lucide-react";
 import type { User } from '../../types/user';
 import type { Formation } from '../../types/formation';
 import type { DashboardStudentProps as Props } from '../../types/dashboard';
 import { Support } from '../Support';
 import "../../style/DashboardStudent.css";
 import { ProfileModal } from '../../components/ProfileModal';
+import StudentQuiz from '../../components/StudentQuiz';
 
 export function DashboardStudent({ user, onLogout }: Props) {
   const navigate = useNavigate();
@@ -29,6 +30,10 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const [selectedItem, setSelectedItem] = useState<{ type: 'cours' | 'formation'; item: any } | null>(null);
   const [inscriptionLoading, setInscriptionLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // Quiz states
+  const [quizList, setQuizList] = useState<{ quizId: string; leconTitle: string; coursTitle: string; coursId: string }[]>([]);
+  const [selectedQuizId, setSelectedQuizId] = useState<string | null>(null);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   const getToken = () => localStorage.getItem("token");
 
@@ -52,47 +57,70 @@ export function DashboardStudent({ user, onLogout }: Props) {
     document.documentElement.setAttribute("data-theme", !darkMode ? "dark" : "light");
   };
 
-  // Récupération des inscriptions (Mes Cours / Mes Formations)
+  // Récupération des inscriptions (Mes Cours / Mes Formations + quiz extraction)
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    const token = getToken();
-    
-    fetch("/api/inscriptions", {
-      headers: { Authorization: `Bearer ${token}` }
-    })
-      .then(async (res) => {
-        if (!res.ok) throw new Error("Erreur lors du chargement des inscriptions");
-        return res.json();
-      })
-      .then((data) => {
-        if (!mounted) return;
-        
-        // On map les cours en extrayant le prof depuis l'objet imbriqué
-        const coursInscrits = data
-          .filter((i: any) => i.cours)
-          .map((i: any) => ({
-            ...i.cours,
-            teacherName: getTeacherName(i.cours),
-            categorieName: i.cours.categorie?.name || "Sans catégorie",
-            lessonCount: i.cours.lecons?.length || 0,
-          }));
-        
-        const formationsInscrites = data
-          .filter((i: any) => i.formation)
-          .map((i: any) => ({
-            ...i.formation,
-            teacherName: getTeacherName(i.formation)
-          }));
 
-        setCourses(coursInscrits);
-        setFormations(formationsInscrites);
+    const fetchInscriptions = () => {
+      const token = getToken();
+      fetch("/api/inscriptions", {
+        headers: { Authorization: `Bearer ${token}` }
       })
-      .catch((err) => mounted && setErrorMessage(err.message))
-      .finally(() => mounted && setLoading(false));
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Erreur lors du chargement des inscriptions");
+          return res.json();
+        })
+        .then((data) => {
+          if (!mounted) return;
 
-    return () => { mounted = false; };
-  }, []);
+          const coursInscrits = data
+            .filter((i: any) => i.cours)
+            .map((i: any) => ({
+              ...i.cours,
+              teacherName: getTeacherName(i.cours),
+              categorieName: i.cours.categorie?.name || "Sans catégorie",
+              lessonCount: i.cours.lecons?.length || 0,
+            }));
+
+          const formationsInscrites = data
+            .filter((i: any) => i.formation)
+            .map((i: any) => ({
+              ...i.formation,
+              teacherName: getTeacherName(i.formation)
+            }));
+
+          setCourses(coursInscrits);
+          setFormations(formationsInscrites);
+
+          // Extraire les quiz disponibles depuis les leçons des cours inscrits
+          const quizzes: { quizId: string; leconTitle: string; coursTitle: string; coursId: string }[] = [];
+          data
+            .filter((inscription: any) => inscription.cours)
+            .forEach((inscription: any) => {
+              const cours = inscription.cours;
+              (cours.lecons || []).forEach((lecon: any) => {
+                if (lecon.quizId) {
+                  quizzes.push({
+                    quizId: lecon.quizId,
+                    leconTitle: lecon.title,
+                    coursTitle: cours.title,
+                    coursId: cours.id,
+                  });
+                }
+              });
+            });
+          setQuizList(quizzes);
+        })
+        .catch((err) => mounted && setErrorMessage(err.message))
+        .finally(() => mounted && setLoading(false));
+    };
+
+    fetchInscriptions();
+    const interval = setInterval(fetchInscriptions, 30000);
+
+    return () => { mounted = false; clearInterval(interval); };
+  }, [refreshTrigger]);
 
   // Récupération du catalogue (Accueil)
   useEffect(() => {
@@ -267,6 +295,28 @@ export function DashboardStudent({ user, onLogout }: Props) {
           </div>
         </div>
       )}
+
+        {activeTab === "quiz" && (
+          <div style={{ width: "100%" }}>
+            <h2 style={{ marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.5rem" }}><ClipboardList size={20}/> Mes quiz</h2>
+            {selectedQuizId ? (
+              <StudentQuiz quizId={selectedQuizId} onClose={() => setSelectedQuizId(null)} />
+            ) : (
+              <div className="items-grid">
+                {quizList.length === 0 && !loading ? (
+                  <p>Aucun quiz disponible pour le moment.</p>
+                ) : (
+                  quizList.map((q) => (
+                    <div key={q.quizId} className="card" onClick={() => setSelectedQuizId(q.quizId)} style={{ cursor: "pointer", marginBottom: "10px" }}>
+                      <h3 style={{ fontSize: "1rem", margin: 0 }}>{q.leconTitle}</h3>
+                      <p style={{ fontSize: "0.85rem", color: "#6b7280", margin: "5px 0" }}>{q.coursTitle}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
       {errorMessage && (
         <div className="toast-error" style={{ position: "fixed", bottom: "20px", right: "20px", background: errorMessage.includes("réussie") ? "#059669" : "#ef4444", color: "white", padding: "10px 20px", borderRadius: "8px", zIndex: 3000 }}>
