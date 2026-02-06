@@ -23,6 +23,7 @@ import { getAllFormations, getAllCategories,getAllCours } from '../../services/a
 // Styles
 import '../../style/DashboardTeacher.css'; 
 import '../../style/QuizPage.css';
+import { API_BASE_URL } from '../../config';
 
 interface Props {
   user: User;
@@ -270,10 +271,22 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                 {/* SECTION FORMATIONS */}
                 <div className="section-group">
                   <h2 className="section-title">Mes Formations</h2>
+
+
                   <div className="formations-grid">
-                    {currentFormations.map((formation) => (
-                      <article key={formation.id} className="formation-card">
-                        <div className="card-media"><Layout size={40} color="#00657C" /></div>
+                  {currentFormations.map((formation) => (
+                    <article key={formation.id} className="formation-card">
+                      <div className="card-media">
+                          {formation.ImageUrl ? (
+                            <img 
+                              src={`${API_BASE_URL}${formation.ImageUrl}`} 
+                              alt={formation.title} 
+                              className="formation-cover"
+                            />
+                          ) : (
+                            <Layout size={40} color="#00657C" />
+                          )}
+                        </div>
                         <div className="card-body">
                           <span className="card-tag">{formation.inheritedCategories?.[0]?.name || 'Général'}</span>
                           <h3 className="card-title">{formation.title}</h3>
@@ -282,6 +295,8 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                             <button type='button' title='view' className="btn-view" onClick={() => setActiveTab('formation')}>Consulter</button>
                           </div>
                         </div>
+
+
                       </article>
                     ))}
                     {currentFormations.length === 0 && <p className="empty-msg">Aucune formation trouvée.</p>}
