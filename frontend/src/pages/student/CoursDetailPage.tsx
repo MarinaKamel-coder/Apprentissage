@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, BookOpen, PlayCircle, User as UserIcon, GraduationCap } from "lucide-react";
 import { LeconView } from "../../components/LeconView";
+import StudentQuiz from "../../components/StudentQuiz";
 import type { Lecon } from "../../types/lecon";
 import "../../style/CoursesPage.css";
 import { getAuthHeaders } from "../../services/api";
@@ -28,6 +29,7 @@ export function CoursDetailPage() {
   const [selectedLecon, setSelectedLecon] = useState<Lecon | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [showQuizModal, setShowQuizModal] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -216,6 +218,16 @@ export function CoursDetailPage() {
                 {selectedLecon.description && (
                   <p style={{ color: "#4b5563", fontSize: "1.05rem", lineHeight: "1.6" }}>{selectedLecon.description}</p>
                 )}
+                {selectedLecon.quizId && (
+                  <div style={{ marginTop: "1rem" }}>
+                    <button
+                      onClick={() => setShowQuizModal(true)}
+                      style={{ padding: "10px 14px", backgroundColor: "#059669", color: "white", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: 700 }}
+                    >
+                      Ouvrir le quiz
+                    </button>
+                  </div>
+                )}
                 
                 {/* Rappel de l'enseignant sous la vidéo/contenu */}
                 <div style={{ marginTop: "1rem", display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.5rem 1rem", backgroundColor: "#f9fafb", borderRadius: "8px", width: "fit-content" }}>
@@ -246,6 +258,17 @@ export function CoursDetailPage() {
       {errorMessage && (
         <div style={{ position: "fixed", bottom: "20px", right: "20px", backgroundColor: "#fee2e2", color: "#b91c1c", padding: "1rem", borderRadius: "8px", boxShadow: "0 4px 12px rgba(0,0,0,0.1)", zIndex: 100, border: "1px solid #fecaca" }}>
           {errorMessage}
+        </div>
+      )}
+
+      {showQuizModal && selectedLecon && selectedLecon.quizId && (
+        <div className="modal-overlay" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 3000 }}>
+          <div style={{ background: "white", padding: "1rem", borderRadius: "12px", width: "95%", maxWidth: "900px", maxHeight: "90vh", overflow: "auto" }}>
+            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+              <button onClick={() => setShowQuizModal(false)} style={{ background: "none", border: "none", fontSize: "1rem", cursor: "pointer" }}>✕</button>
+            </div>
+            <StudentQuiz quizId={selectedLecon.quizId} onClose={() => setShowQuizModal(false)} />
+          </div>
         </div>
       )}
     </div>
