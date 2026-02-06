@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, BookOpen, PlayCircle, CheckCircle, ClipboardList, User as UserIcon, GraduationCap} from "lucide-react";
+import { ArrowLeft, BookOpen, PlayCircle, User as UserIcon, GraduationCap } from "lucide-react";
 import { LeconView } from "../../components/LeconView";
 import type { Lecon } from "../../types/lecon";
 import "../../style/CoursesPage.css";
@@ -27,59 +27,21 @@ export function CoursDetailPage() {
   const [cours, setCours] = useState<CoursDetail | null>(null);
   const [selectedLecon, setSelectedLecon] = useState<Lecon | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!id) return;
 
-useEffect(() => {
-  if (!id) return;
-  let mounted = true;
+    const fetchCours = async () => {
+      setLoading(true);
+      try {
+        // 1. Vérifier l'inscription
+        const resIns = await fetch("/api/inscriptions", { headers: getAuthHeaders() });
+        if (!resIns.ok) throw new Error("Erreur de vérification des droits");
+        const inscriptions = await resIns.json();
 
-  const fetchCours = async () => {
-    try {
-      // 1. Verify inscription
-      const resIns = await fetch("/api/inscriptions", { headers: getAuthHeaders() });
-      if (!resIns.ok) throw new Error("Erreur de vérification");
-      const inscriptions = await resIns.json();
-
-      const estInscrit = inscriptions.some((insc: any) => insc.coursId === id);
-      if (!estInscrit) throw new Error("Vous n'êtes pas inscrit à ce cours");
-
-      // 2. Fetch course details
-      const resCours = await fetch(`/api/cours/${id}`, { headers: getAuthHeaders() });
-      if (!resCours.ok) throw new Error("Cours introuvable");
-
-      const data = await resCours.json();
-      if (!mounted) return;
-      const leconsAffichees = data.lecons?.filter((l: any) => l.published !== false) || [];
-      setCours({
-        ...data,
-        lecons: leconsAffichees
-      });
-      if (leconsAffichees.length > 0 && !selectedLecon) {
-        setSelectedLecon(leconsAffichees[0]);
-      }
-    } catch (err: any) {
-      if (mounted) {
-        console.error(err);
-        setErrorMessage(err.message);
-      }
-    } finally {
-      if (mounted) setLoading(false);
-    }
-  };
-
-  setLoading(true);
-  fetchCours();
-
-  // Auto-refresh toutes les 30 secondes
-  const interval = setInterval(fetchCours, 30000);
-
-  return () => {
-    mounted = false;
-    clearInterval(interval);
-  };
-}, [id]);
+        const estInscrit = inscriptions.some((insc: any) => insc.coursId === id);
+        if (!estInscrit) throw new Error("Vous n'êtes pas inscrit à ce cours");
 
         // 2. Charger les détails du cours avec le teacher
         const resCours = await fetch(`/api/cours/${id}`, { headers: getAuthHeaders() });
@@ -228,18 +190,6 @@ useEffect(() => {
                               <PlayCircle size={12} fill="#d1fae5" />
                               <span>Vidéo incluse</span>
                             </div>
-                          )}
-                        </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                          {lecon.videoUrl && (
-                            <span style={{ fontSize: "0.75rem", color: "#059669", display: "flex", alignItems: "center", gap: "0.25rem" }}>
-                              <PlayCircle size={12} /> Vidéo
-                            </span>
-                          )}
-                          {lecon.quizId && (
-                            <span style={{ fontSize: "0.75rem", color: "#059669", display: "flex", alignItems: "center", gap: "0.25rem" }}>
-                              <ClipboardList size={12} /> Quiz
-                            </span>
                           )}
                         </div>
                       </div>

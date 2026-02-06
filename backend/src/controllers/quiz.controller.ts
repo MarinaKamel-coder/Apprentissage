@@ -79,7 +79,7 @@ export async function getQuizById(req: Request, res: Response) {
   try {
     const quiz = await prisma.quiz.findUnique({
       where: { id },
-      include: { lecon: true, questions: { include: { options: true } }, teacher: true },
+      include: { lecon: true, questions: true, teacher: true },
     });
 
     if (!quiz) return res.status(404).json({ message: "Quiz introuvable." });
