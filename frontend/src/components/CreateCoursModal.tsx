@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'; 
-import { X } from 'lucide-react';
-import { createCours, getAllCategories, createCategorie } from '../services/api';
+import { Loader2, X } from 'lucide-react';
+import { createCours, getAllCategories, createCategorie, uploadCoursImage } from '../services/api';
 import type { Formation } from '../types/formation';
 import '../style/DashboardTeacher.css';
 
@@ -16,6 +16,8 @@ export function CreateCoursModal({ formations, onClose, onSuccess }: Props) {
   const [formationId, setFormationId] = useState('');
   const [categorieId, setCategorieId] = useState('');
   const [categories, setCategories] = useState<any[]>([]);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   
   // États pour l'ajout rapide sans bouton
   const [isAddingNewCat, setIsAddingNewCat] = useState(false);
@@ -78,12 +80,17 @@ export function CreateCoursModal({ formations, onClose, onSuccess }: Props) {
     setLoading(true);
     setError('');
     try {
-      await createCours({ 
+      const coursResponse = await createCours({ 
         title, 
         description, 
         formationId: formationId || null, 
         categorieId 
       });
+
+      if (imageFile) {
+          await uploadCoursImage(coursResponse.cours.id, imageFile);
+        }
+
       onSuccess();
       onClose();
     } catch (err: any) {
@@ -108,6 +115,40 @@ export function CreateCoursModal({ formations, onClose, onSuccess }: Props) {
         {error && <div className="error-alert" role="alert">{error}</div>}
 
         <form onSubmit={handleSubmit}>
+
+          {/* IMAGE PREVIEW */}
+          <div className="form-group">
+            <label>Image du cours</label>
+            <div
+              className="image-upload"
+              onClick={() => document.getElementById("cours-image-input")?.click()}>
+              {imagePreview ? (
+                <img
+                  src={imagePreview}
+                  alt="Cours preview"
+                  className="image-preview"
+                />
+              ) : (
+                <div className="image-preview" />
+              )}
+
+              <input
+                id="cours-image-input"
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  setImageFile(file);
+                  const reader = new FileReader();
+                  reader.onload = () => setImagePreview(reader.result as string);
+                  reader.readAsDataURL(file);
+                }}
+              />
+            </div>
+          </div>
+
           {/* SECTION CATEGORIE */}
           <div className="input-group">
             <label htmlFor="category-select">Catégorie du cours *</label>
@@ -192,9 +233,24 @@ export function CreateCoursModal({ formations, onClose, onSuccess }: Props) {
             />
           </div>
 
-          <button type="submit" className="btn-primary" disabled={loading}>
-            {loading ? 'Création en cours...' : 'Publier le cours'}
-          </button>
+          <div className="modal-footer">
+            <button 
+              type="button" 
+              onClick={onClose} 
+              className="btn-secondary" 
+              disabled={loading}
+            >
+              Annuler
+            </button>
+            <button 
+              type="submit" 
+              className="btn-primary" 
+              disabled={loading}
+            >
+              {loading ? <Loader2 className="animate-spin" size={18} /> : "Publier le cours"}
+            </button>
+          </div>
+
         </form>
 
         {errorMessage && (

@@ -184,3 +184,23 @@ export async function deleteCours(req: Request, res: Response) {
     res.status(500).json({ message: "Erreur lors de la suppression du cours." });
   }
 }
+
+// Upload de l'image pour un cours
+export const uploadCoursImage = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  if (!req.file) return res.status(400).json({ message: "Fichier manquant" });
+
+  const imageUrl = `/uploads/${req.file.filename}`;
+
+  try {
+    const cours = await prisma.cours.update({
+      where: { id : id as string },
+      data: { ImageUrl: imageUrl }, // match schema name
+    });
+
+    res.status(200).json({ cours });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Erreur serveur" });
+  }
+};

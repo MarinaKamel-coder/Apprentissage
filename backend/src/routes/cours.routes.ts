@@ -5,10 +5,12 @@ import {
   getAllCours,
   updateCours,
   deleteCours,
+  uploadCoursImage,
 } from "../controllers/cours.controller.js";
 import { requireRole } from "../middlewares/roles.middleware.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 import { Role } from "../generated/prisma/client.js";
+import { upload } from "../middlewares/uploadAvatar.middleware.js";
 
 const router = Router();
 
@@ -30,6 +32,9 @@ router.put(
   requireRole(Role.enseignant, Role.admin),
   updateCours
 );
+
+// Upload image for a cours
+router.post("/:id/image", upload.single("image"), uploadCoursImage);
 
 router.delete(
   "/:id",
