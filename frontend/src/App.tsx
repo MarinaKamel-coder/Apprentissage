@@ -7,6 +7,7 @@ import { CoursDetailPage } from './pages/student/CoursDetailPage';
 import { FormationDetailPage } from './pages/student/FormationDetailPage';
 import type { User } from './types/user';
 import { Role } from './types/role';
+import { CoursesPage } from './pages/teacher/CoursesPage';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -58,6 +59,18 @@ export default function App() {
               user.role === Role.ETUDIANT ?
                 <DashboardStudent user={user} onLogout={handleLogout} /> :
                 <DashboardTeacher user={user} onLogout={handleLogout} />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* Route détail d'un cours pour enseignant */}
+        <Route
+          path="/dashboard/cours/:id"
+          element={
+            user && user.role === Role.ENSEIGNANT ? (
+              <CoursesPage />
             ) : (
               <Navigate to="/" replace />
             )

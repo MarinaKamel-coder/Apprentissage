@@ -200,7 +200,42 @@
   color: #94a3b8;
   font-size: 0.9rem;
 }
+.toolbar {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 25px;
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
 
+.category-filter-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f8fafc;
+  padding: 8px 15px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.category-select {
+  border: none;
+  background: transparent;
+  font-weight: 500;
+  color: #00657C;
+  cursor: pointer;
+  outline: none;
+}
+
+.results-count {
+  font-size: 0.9rem;
+  color: #64748b;
+  margin-bottom: 15px;
+  font-style: italic;
+}
 /* Spinner */
 .loading-state {
   display: flex;
@@ -223,11 +258,48 @@
 }
 
 /* error message */ 
-.quiz-message {
+.quiz-error {
   background-color: rgb(230, 230, 230);
   color: red;
   padding: 0.75rem;
   border-radius: 8px;
   margin-bottom: 0.75rem;
   font-size: 0.8rem;
+}
+.mini-cours-badge-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 4px;
+  text-decoration: none;
+  color: #374151;
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+  min-width: 200px;
+}
+
+.mini-cours-badge-link:hover {
+  background-color: #e6f0f2;
+  border-color: #00657C;
+  color: #00657C;
+  transform: translateX(4px);
+}
+
+.badge-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mini-cours-badge-link .chevron {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.mini-cours-badge-link:hover .chevron {
+  opacity: 1;
 }
