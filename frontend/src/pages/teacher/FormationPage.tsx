@@ -171,13 +171,10 @@ export function FormationPage() {
             const isEditing = editingId === f.id;
 
             // Calcul du total des étudiants inscrits à la formation via ses cours
-            const totalStudents = f.cours?.reduce((acc, currentCours) => {
-              currentCours.inscriptions?.forEach(ins => {
-                acc.add(ins.userId); // On ajoute l'ID de l'utilisateur dans un Set
-              });
-              return acc;
-            }, new Set<string>()).size || 0;
-
+            const totalStudents = f.inscriptions
+              ? f.inscriptions.filter((ins: { formationId: string; }) => ins.formationId === f.id).length
+              : 0;
+              
             return (
               <article key={f.id} className={`formation-detailed-card ${isEditing ? 'is-editing' : ''}`}>
                 <div className="formation-card-main">
