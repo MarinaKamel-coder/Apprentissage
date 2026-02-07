@@ -69,13 +69,20 @@ export default function App() {
         <Route
           path="/dashboard/cours/:id"
           element={
-            user && user.role === Role.ENSEIGNANT ? (
-              <CoursesPage />
+            user ? (
+              user.role === Role.ETUDIANT ? (
+                <CoursDetailPage />
+              ) : user.role === Role.ENSEIGNANT ? (
+                <CoursesPage />
+              ) : (
+                <Navigate to="/" replace />
+              )
             ) : (
               <Navigate to="/" replace />
             )
           }
         />
+
 
         {/* Route détail d'un cours pour étudiants */}
         <Route
