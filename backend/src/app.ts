@@ -52,7 +52,6 @@ app.use('/auth', authRoutes);
 app.use('/test', testRoutes);  
 
 
-
 // =======================
 // Routes protégées → JWT requis
 // =======================

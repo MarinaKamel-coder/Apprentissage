@@ -174,7 +174,6 @@ export function FormationPage() {
             const totalStudents = f.inscriptions
               ? f.inscriptions.filter((ins: { formationId: string; }) => ins.formationId === f.id).length
               : 0;
-              
             return (
               <article key={f.id} className={`formation-detailed-card ${isEditing ? 'is-editing' : ''}`}>
                 <div className="formation-card-main">

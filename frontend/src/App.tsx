@@ -66,7 +66,7 @@ export default function App() {
         />
 
         {/* Route détail d'un cours pour enseignant */}
-        <Route
+         <Route
           path="/dashboard/cours/:id"
           element={
             user ? (
@@ -83,7 +83,7 @@ export default function App() {
           }
         />
 
-
+        
         {/* Route détail d'un cours pour étudiants */}
         <Route
           path="/dashboard/cours/:id"

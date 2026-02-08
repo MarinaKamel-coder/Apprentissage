@@ -185,7 +185,8 @@ export async function getCatalogue(req: Request, res: Response) {
         },
         lecons: {
           where: { published: true }
-        } 
+        },
+        inscriptions: true 
       }
     });
 
@@ -204,11 +205,20 @@ export async function getCatalogue(req: Request, res: Response) {
             }
           }
         }, 
-        inheritedCategories: true 
+        inheritedCategories: true, 
+        inscriptions: true
       }
     });
 
-    res.status(200).json({ cours, formations });
+
+    const coursWithCount = cours.map(c => ({ ...c, studentCount: c.inscriptions.length }));
+    const formationsWithCount = formations.map(f => ({ ...f, studentCount: f.inscriptions.length }));
+
+    res.status(200).json({ 
+      formations: formationsWithCount, 
+      cours: coursWithCount
+    });
+          
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Erreur serveur." });

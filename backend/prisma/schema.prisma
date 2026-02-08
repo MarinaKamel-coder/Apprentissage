@@ -37,6 +37,7 @@ enum Role {
   admin
   enseignant
   etudiant
+  guest
 }
 
 model Categorie {
