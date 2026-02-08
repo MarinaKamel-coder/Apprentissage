@@ -1,1 +1,2 @@
 export const API_BASE_URL = "http://localhost:3000"; 
+export const GUEST_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IllPVVJfR1VFU1RfSURfSEVSRSIsInJvbGUiOiJldHVkaWFudCIsImlhdCI6MTc3MDU2NTMzNywiZXhwIjoxNzczMTU3MzM3fQ.oF2pKUedRPRo5-LjBSb9yd7gBe4ay7ivThELBj5Z6G8"

@@ -1,43 +1,20 @@
-/*
-  Warnings:
+-- CreateEnum
+CREATE TYPE "Role" AS ENUM ('admin', 'enseignant', 'etudiant', 'guest');
 
-  - You are about to drop the column `description` on the `Formation` table. All the data in the column will be lost.
-  - You are about to drop the column `updatedAt` on the `Formation` table. All the data in the column will be lost.
-  - You are about to drop the column `leconId` on the `Quiz` table. All the data in the column will be lost.
-  - You are about to drop the column `updatedAt` on the `Quiz` table. All the data in the column will be lost.
-  - You are about to drop the `Lecons` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Section` table. If the table is not empty, all the data it contains will be lost.
-  - Added the required column `modifiedAt` to the `Formation` table without a default value. This is not possible if the table is not empty.
-  - Added the required column `modifiedAt` to the `Quiz` table without a default value. This is not possible if the table is not empty.
+-- CreateTable
+CREATE TABLE "User" (
+    "id" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "password" TEXT NOT NULL,
+    "firstName" TEXT NOT NULL,
+    "lastName" TEXT NOT NULL,
+    "role" "Role" NOT NULL DEFAULT 'etudiant',
+    "avatarUrl" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "modifiedAt" TIMESTAMP(3) NOT NULL,
 
-*/
--- DropForeignKey
-ALTER TABLE "Formation" DROP CONSTRAINT "Formation_teacherId_fkey";
-
--- DropForeignKey
-ALTER TABLE "Lecons" DROP CONSTRAINT "Lecons_formationId_fkey";
-
--- DropForeignKey
-ALTER TABLE "Quiz" DROP CONSTRAINT "Quiz_leconId_fkey";
-
--- DropForeignKey
-ALTER TABLE "Section" DROP CONSTRAINT "Section_leconId_fkey";
-
--- AlterTable
-ALTER TABLE "Formation" DROP COLUMN "description",
-DROP COLUMN "updatedAt",
-ADD COLUMN     "modifiedAt" TIMESTAMP(3) NOT NULL;
-
--- AlterTable
-ALTER TABLE "Quiz" DROP COLUMN "leconId",
-DROP COLUMN "updatedAt",
-ADD COLUMN     "modifiedAt" TIMESTAMP(3) NOT NULL;
-
--- DropTable
-DROP TABLE "Lecons";
-
--- DropTable
-DROP TABLE "Section";
+    CONSTRAINT "User_pkey" PRIMARY KEY ("id")
+);
 
 -- CreateTable
 CREATE TABLE "Categorie" (
@@ -48,9 +25,24 @@ CREATE TABLE "Categorie" (
 );
 
 -- CreateTable
+CREATE TABLE "Formation" (
+    "id" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "description" TEXT,
+    "ImageUrl" TEXT,
+    "teacherId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "modifiedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Formation_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "Cours" (
     "id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
+    "description" TEXT,
+    "ImageUrl" TEXT,
     "teacherId" TEXT NOT NULL,
     "formationId" TEXT,
     "categorieId" TEXT NOT NULL,
@@ -64,7 +56,10 @@ CREATE TABLE "Cours" (
 CREATE TABLE "Lecon" (
     "id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
+    "description" TEXT,
+    "published" BOOLEAN NOT NULL DEFAULT true,
     "body" TEXT,
+    "videoUrl" TEXT,
     "teacherId" TEXT NOT NULL,
     "coursId" TEXT NOT NULL,
     "quizId" TEXT,
@@ -73,14 +68,45 @@ CREATE TABLE "Lecon" (
 );
 
 -- CreateTable
+CREATE TABLE "Quiz" (
+    "id" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "description" TEXT,
+    "teacherId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "modifiedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Quiz_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "Question" (
     "id" TEXT NOT NULL,
     "text" TEXT NOT NULL,
-    "options" TEXT[],
-    "answer" TEXT NOT NULL,
     "quizId" TEXT NOT NULL,
 
     CONSTRAINT "Question_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Reponse" (
+    "id" TEXT NOT NULL,
+    "text" TEXT NOT NULL,
+    "bonneReponse" BOOLEAN NOT NULL,
+    "questionID" TEXT NOT NULL,
+
+    CONSTRAINT "Reponse_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Inscription" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "coursId" TEXT,
+    "formationId" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "Inscription_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -92,10 +118,19 @@ CREATE TABLE "_FormationCategories" (
 );
 
 -- CreateIndex
+CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Categorie_name_key" ON "Categorie"("name");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Lecon_quizId_key" ON "Lecon"("quizId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Inscription_userId_coursId_key" ON "Inscription"("userId", "coursId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Inscription_userId_formationId_key" ON "Inscription"("userId", "formationId");
 
 -- CreateIndex
 CREATE INDEX "_FormationCategories_B_index" ON "_FormationCategories"("B");
@@ -122,7 +157,22 @@ ALTER TABLE "Lecon" ADD CONSTRAINT "Lecon_coursId_fkey" FOREIGN KEY ("coursId") 
 ALTER TABLE "Lecon" ADD CONSTRAINT "Lecon_quizId_fkey" FOREIGN KEY ("quizId") REFERENCES "Quiz"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "Quiz" ADD CONSTRAINT "Quiz_teacherId_fkey" FOREIGN KEY ("teacherId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "Question" ADD CONSTRAINT "Question_quizId_fkey" FOREIGN KEY ("quizId") REFERENCES "Quiz"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Reponse" ADD CONSTRAINT "Reponse_questionID_fkey" FOREIGN KEY ("questionID") REFERENCES "Question"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Inscription" ADD CONSTRAINT "Inscription_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Inscription" ADD CONSTRAINT "Inscription_coursId_fkey" FOREIGN KEY ("coursId") REFERENCES "Cours"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Inscription" ADD CONSTRAINT "Inscription_formationId_fkey" FOREIGN KEY ("formationId") REFERENCES "Formation"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "_FormationCategories" ADD CONSTRAINT "_FormationCategories_A_fkey" FOREIGN KEY ("A") REFERENCES "Categorie"("id") ON DELETE CASCADE ON UPDATE CASCADE;
