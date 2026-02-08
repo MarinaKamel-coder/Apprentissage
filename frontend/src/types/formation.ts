@@ -2,6 +2,7 @@ import type { Categorie } from "./categorie";
 import type { Cours } from "./cours";
 
 export interface Formation {
+    inscriptions: any;
     ImageUrl: any;
     id: string;
     title: string;

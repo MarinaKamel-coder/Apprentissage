@@ -165,7 +165,7 @@ export function Index({ onLoginSuccess, userFromApp, onLogout }: IndexProps) {
                     <h3>{c.title}</h3>
                     <p>{c.teacher?.firstName} {c.teacher?.lastName}</p>
                     <div className="meta">
-                      <span><Users size={16} /> {c.inscriptions || 0}</span>
+                      <span><Users size={16} /> {c.studentCount}</span>
                       <span><Clock size={16} /> {c.duration || 'N/A'}</span>
                     </div>
                   </div>
@@ -193,7 +193,7 @@ export function Index({ onLoginSuccess, userFromApp, onLogout }: IndexProps) {
                     <h3>{f.title}</h3>
                     <p>{f.teacher?.firstName} {f.teacher?.lastName}</p>
                     <div className="meta">
-                      <span><Users size={16} /> {f.inscriptions || 0}</span>
+                      <span><Users size={16} /> {f.studentCount || 0}</span>
                       <span><Clock size={16} /> {f.duration || 'N/A'}</span>
                     </div>
                   </div>
