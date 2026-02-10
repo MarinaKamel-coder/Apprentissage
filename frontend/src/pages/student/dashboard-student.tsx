@@ -17,11 +17,17 @@ import '../../style/student/studentDashboard/CoursFormationCards.css'
 import '../../style/student/studentDashboard/modalInscription.css'
 import '../../style/student/studentDashboard/quizCard.css'
 import '../../style/student/studentDashboard/MenuBar.css'
+import '../../style/student/StudentQuiz.css'
 
 export function DashboardStudent({ user, onLogout }: Props) {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("accueil");
-  const [darkMode, setDarkMode] = useState(false);
+  const [activeTab, setActiveTab] = useState(() => {
+    return localStorage.getItem("studentActiveTab") || "accueil";
+  });
+  const [darkMode, setDarkMode] = useState(() => {
+    const saved = localStorage.getItem("darkMode");
+    return saved === "true";
+  });
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showSupport, setShowSupport] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -69,10 +75,23 @@ export function DashboardStudent({ user, onLogout }: Props) {
     
   };
 
-  const toggleDarkMode = () => {
-    setDarkMode(!darkMode);
-    document.documentElement.setAttribute("data-theme", !darkMode ? "dark" : "light");
-  };
+    const toggleDarkMode = () => {
+      const next = !darkMode;
+      setDarkMode(next);
+      localStorage.setItem("darkMode", String(next));
+      document.documentElement.setAttribute("data-theme", next ? "dark" : "light");
+    };
+
+    // dark mode refresh fixer
+    useEffect(() => {
+      document.documentElement.setAttribute("data-theme", darkMode ? "dark" : "light");
+    }, [darkMode]);
+
+    // tab refresh fixer
+    useEffect(() => {
+    localStorage.setItem("studentActiveTab", activeTab);
+    }, [activeTab]);
+
 
   // Récupération des inscriptions (Mes Cours / Mes Formations + quiz extraction)
   useEffect(() => {
