@@ -94,8 +94,14 @@ export function DashboardStudent({ user, onLogout }: Props) {
 
     // tab refresh fixer
     useEffect(() => {
-    localStorage.setItem("studentActiveTab", activeTab);
+        localStorage.setItem("studentActiveTab", activeTab);
     }, [activeTab]);
+
+    // search refresher 
+    useEffect(() => {
+      setMyItemsPage(1);
+    }, [activeTab, myItemsSearch]);
+
 
 
   // Récupération des inscriptions (Mes Cours / Mes Formations + quiz extraction)
@@ -472,7 +478,9 @@ export function DashboardStudent({ user, onLogout }: Props) {
           </div>
 
         <div className="items-grid-student">
-          {filteredMyItems.map(item => (
+          {filteredMyItems
+          .slice((myItemsPage - 1) * MY_ITEMS_PER_PAGE, myItemsPage * MY_ITEMS_PER_PAGE)
+          .map(item => (
             <div key={item.id} className="card my-card-student" onClick={() => navigate(`/dashboard/${activeTab}/${item.id}`)}>
               <div className="card-image-student">
                 {item.ImageUrl ? (
@@ -493,7 +501,19 @@ export function DashboardStudent({ user, onLogout }: Props) {
               </div>
             </div>
           ))}
+
         </div>
+            <div className="pagination-student">
+              <button className="page-arrow-student" onClick={() => setMyItemsPage(p => Math.max(1, p - 1))} disabled={myItemsPage === 1}>
+                ◀
+              </button>
+              <span>
+                Page {myItemsPage} / {Math.max(1, Math.ceil(filteredMyItems.length / MY_ITEMS_PER_PAGE))}
+              </span>
+              <button className="page-arrow-student" onClick={() => setMyItemsPage(p => Math.min(Math.ceil(filteredMyItems.length / MY_ITEMS_PER_PAGE), p + 1))}>
+                ▶
+              </button>
+            </div>
       </div>
     )}
   </main>
