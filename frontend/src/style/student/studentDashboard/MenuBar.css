@@ -1,0 +1,116 @@
+.secondary-nav-student {
+  background-color: #059669; 
+  padding: 0.5rem 0;
+  max-width: 550px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center; 
+  align-items: center;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  transition: all 0.2s ease;
+}
+
+/* Default tab style */
+.secondary-nav-student .nav-tab-item-student {
+  padding: 0.5rem 1rem;
+  margin: 0 4px;
+  border-radius: 8px; /* slightly rounded tabs */
+  background-color: rgba(255, 255, 255, 0.1); /* default light */
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Hover effect */
+.secondary-nav-student .nav-tab-item-student:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Active tab */
+.secondary-nav-student .nav-tab-item-student.active-student {
+  background-color: rgba(0,0,0,0.2); /* darker when selected */
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2); /* subtle depth */
+}
+
+
+
+.nav-container-student {
+  display: flex;
+  justify-content: center;
+  width: fit-content; 
+}
+
+.nav-tabs-student {
+  display: flex;
+  gap: 1rem;
+}
+
+.nav-tab-item-student {
+  background: none;
+  border: none;
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff; /* light green text */
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.nav-tab-item-student:hover {
+  background-color: #34d399; /* lighter green on hover */
+}
+
+.nav-tab-item.active-student {
+  background-color: #059669; 
+  color: #f0fdf4; 
+}
+
+
+/********************************************DARK THEME ***********************************/
+/* === Secondary Nav Container === */
+[data-theme="dark"] .secondary-nav-student {
+  background-color: #012d21; 
+  padding: 0.5rem 0;
+  max-width: 550px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+/* Default tab style */
+[data-theme="dark"] .secondary-nav-student .nav-tab-item-student {
+  background-color: rgba(255, 255, 255, 0.05); /* subtle light overlay */
+  color: var(--text-main); /* main text color */
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+/* Hover effect */
+[data-theme="dark"] .secondary-nav-student .nav-tab-item-student:hover {
+  background-color: rgba(2, 23, 1, 0.15); /* slightly brighter on hover */
+}
+
+/* Active tab */
+[data-theme="dark"] .secondary-nav-student .nav-tab-item-student.active-student {
+  background-color: rgba(255, 255, 255, 0.1); /* subtle contrast for active tab */
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(255,255,255,0.1); /* soft highlight shadow */
+  color: #fdfdfd; /* green accent for active */
+}
+
+[data-theme="dark"] .nav-tab-item-student:hover {
+  background-color: rgba(12, 115, 80, 0.2); /* subtle green hover */
+}
+
+[data-theme="dark"] .nav-tab-item.active-student {
+  background-color: #10b981; /* green for active tab */
+  color: #2052be; /* dark text for contrast */
+}

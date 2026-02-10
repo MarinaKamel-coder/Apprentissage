@@ -25,10 +25,17 @@ export function Index({ onLoginSuccess, userFromApp, onLogout }: IndexProps) {
 
   const navigate = useNavigate();
 
-  const toggleDarkMode = () => {
-    setDarkMode(!darkMode);
-    document.documentElement.classList.toggle('dark');
-  };
+const toggleDarkMode = () => {
+  const html = document.documentElement;
+  if (html.getAttribute('data-theme') === 'dark') {
+    html.removeAttribute('data-theme');
+    setDarkMode(false);
+  } else {
+    html.setAttribute('data-theme', 'dark');
+    setDarkMode(true);
+  }
+};
+
 
   const handleAuthSuccess = (user: User) => {
     onLoginSuccess(user);
