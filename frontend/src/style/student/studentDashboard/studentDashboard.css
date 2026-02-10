@@ -4,6 +4,9 @@
 }
 
 .dashboard-header-student {
+  position: sticky;
+  top: 0;           /* stick to top */
+  z-index: 1000;    /* make sure it’s above other content */
   padding: 1rem 2rem;
   background: #111827;
   color: white;
@@ -91,7 +94,12 @@
 }
 
 .secondary-nav-student {
-  background-color: #bb4c4c;
+  position: sticky;
+  top: 75px; 
+  z-index: 999;
+  padding: 1rem 2rem;
+  background: #111827;
+  color: white;
 }
 
 .nav-tabs-student {
