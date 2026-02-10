@@ -45,7 +45,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const [formationsPage, setFormationsPage] = useState(1);
   const [currentPage, setCurrentPage] = useState(1); // pagination for "Mes Cours / Formations"
   const [coursPage, setCoursPage] = useState(1);
-  const ITEMS_PER_PAGE = 9; // 2 colonnes x 4 lignes
+  const ITEMS_PER_PAGE = 8; // 2 colonnes x 4 lignes
 
   // Quiz states
   const [quizList, setQuizList] = useState<{ quizId: string; leconTitle: string; coursTitle: string; coursId: string }[]>([]);

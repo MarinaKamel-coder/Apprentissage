@@ -128,7 +128,6 @@ const toggleDarkMode = () => {
           </div>
 
           <div className="search-wrapper">
-            <Search className="search-icon" />
             <input
               className="search-input"
               type="text"
@@ -139,7 +138,7 @@ const toggleDarkMode = () => {
           </div>
 
           <div className="actions">
-            <button onClick={toggleDarkMode}>{darkMode ? <Sun /> : <Moon />}</button>
+            <button onClick={toggleDarkMode} >{darkMode ? <Sun /> : <Moon />}</button>
             <button onClick={() => setAuthMode('signin')}>Se connecter</button>
             <button className="primary" onClick={() => setAuthMode('signup')}>
               S'inscrire
