@@ -139,9 +139,6 @@ const toggleDarkMode = () => {
           </div>
 
           <div className="actions">
-            <button onClick={() => setLanguage(language === 'fr' ? 'en' : 'fr')}>
-              <Globe /> {language.toUpperCase()}
-            </button>
             <button onClick={toggleDarkMode}>{darkMode ? <Sun /> : <Moon />}</button>
             <button onClick={() => setAuthMode('signin')}>Se connecter</button>
             <button className="primary" onClick={() => setAuthMode('signup')}>
@@ -161,9 +158,10 @@ const toggleDarkMode = () => {
               <p>Chargement...</p>
             ) : (
               courses
-                .filter((c) => c.title.toLowerCase().includes(searchQuery.toLowerCase()))
-                .map((c) => (
-                  <div key={c.id} className="card">
+                  .filter((c) => c.title.toLowerCase().includes(searchQuery.toLowerCase()))
+                  .slice(0, 9) // <- limit to 10
+                  .map((c) => (
+                    <div key={c.id} className="card">
                     <img
                       src={c.ImageUrl ? `${API_BASE_URL}${c.ImageUrl}` : '/assets/default-course.jpg'}
                       alt={c.title}
@@ -189,8 +187,9 @@ const toggleDarkMode = () => {
               <p>Chargement...</p>
             ) : (
               formations
-                .filter((f) => f.title.toLowerCase().includes(searchQuery.toLowerCase()))
-                .map((f) => (
+                  .filter((f) => f.title.toLowerCase().includes(searchQuery.toLowerCase()))
+                  .slice(0, 9) // limit of 10 cards
+                  .map((f) => (
                   <div key={f.id} className="card">
                     <img
                       src={f.ImageUrl ? `${API_BASE_URL}${f.ImageUrl}` : '/assets/default-course.jpg'}
