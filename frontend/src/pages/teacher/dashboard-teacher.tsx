@@ -151,11 +151,9 @@ export function DashboardTeacher({ user, onLogout }: Props) {
           </div>
 
           <div className="header-actions">
-            <button type='button' title='langue' className="icon-btn"><Globe size={20} /></button>
             <button type='button' onClick={toggleDarkMode} className="icon-btn">
               {darkMode ? <Sun size={20} /> : <Moon size={20} />}
             </button>
-            <button type='button' title='mail' className="icon-btn"><Mail size={20} /></button>
             
             {/* MENU PROFIL DYNAMIQUE */}
             <div className="profile-menu-container" ref={menuRef}>
@@ -186,10 +184,6 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                       setShowProfileMenu(false);  // close dropdown
                     }}>
                     <UserIcon size={16} /> Mon profil
-                  </button>
-
-                  <button type='button' title='dropdown' className="dropdown-item" onClick={() => setShowProfileMenu(false)}>
-                    <Settings size={16} /> Paramètres
                   </button>
                   <button type='button' title='dropdown' className="dropdown-item logout" onClick={onLogout}>
                     <LogOut size={16} /> Quitter
@@ -265,7 +259,7 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                       {categories.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                     </select>
                   </div>
-                  <button type='button' className='btn-progression-icon' title='progressionButton'> <LineChart size={24} /> </button>
+                  
                 </div>
 
                 {/* SECTION FORMATIONS */}

@@ -703,3 +703,122 @@ textarea.form-input.desc-box {
   font-size: 0.8rem;
 }
 
+/* ============================================================
+   DARK MODE - DASHBOARD COURS
+   ============================================================ */
+
+[data-theme="dark"] {
+  /* Fond global et conteneurs */
+  --color-bg-dark: #0f172a;
+  --color-card-dark: #1e293b;
+  --color-border-dark: #334155;
+  --color-text-main: #f8fafc;
+  --color-text-muted: #94a3b8;
+  --color-sidebar-dark: #020617; /* Sidebar encore plus sombre */
+}
+
+/* Application du Dark Mode */
+[data-theme="dark"] body,
+[data-theme="dark"] .courses-dashboard-layout,
+[data-theme="dark"] .courses-detail-container {
+  background-color: var(--color-bg-dark) !important;
+  color: var(--color-text-main);
+}
+
+/* Sidebar */
+[data-theme="dark"] .courses-nav-sidebar {
+  background: var(--color-sidebar-dark);
+  border-right: 1px solid var(--color-border-dark);
+}
+
+/* Header de détail */
+[data-theme="dark"] .detail-header {
+  background: var(--color-card-dark);
+  border-bottom: 1px solid var(--color-border-dark);
+}
+
+[data-theme="dark"] .header-central-info h1 {
+  color: var(--color-text-main);
+}
+
+/* Cartes de Leçons */
+[data-theme="dark"] .lecon-card {
+  background: var(--color-card-dark);
+  border: 1px solid var(--color-border-dark);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .lecon-status-bar {
+  border-bottom: 1px solid var(--color-border-dark);
+}
+
+[data-theme="dark"] .lecon-label {
+  color: var(--color-text-main);
+}
+
+[data-theme="dark"] .static-field {
+  background: #0f172a;
+  border-color: var(--color-border-dark);
+  color: var(--color-text-muted);
+}
+
+/* Boutons et Éléments de Sidebar Droite */
+[data-theme="dark"] .sidebar-sticky,
+[data-theme="dark"] .quiz-sidebar {
+  background: var(--color-card-dark);
+  border-color: var(--color-border-dark);
+}
+
+[data-theme="dark"] .quiz-button {
+  background: #334155;
+  color: var(--color-text-main);
+  border-color: #475569;
+}
+
+/* Modales */
+[data-theme="dark"] .modal-content {
+  background: var(--color-card-dark) !important;
+  color: var(--color-text-main);
+}
+
+[data-theme="dark"] .modal-header {
+  background-color: var(--color-card-dark);
+  border-bottom: 1px solid var(--color-border-dark);
+}
+
+[data-theme="dark"] .modal-actions {
+  background: #1e293b;
+  border-top: 1px solid var(--color-border-dark);
+}
+
+[data-theme="dark"] .modal-title h2 {
+  color: white;
+}
+
+/* Correction spécifique pour l'Éditeur Quill en mode sombre */
+[data-theme="dark"] .quill-container .ql-toolbar.ql-snow {
+  background-color: #334155 !important;
+  border-color: var(--color-border-dark) !important;
+}
+
+[data-theme="dark"] .ql-snow .ql-stroke {
+  stroke: #cbd5e0 !important; /* Rend les icônes de la barre d'outils visibles */
+}
+
+[data-theme="dark"] .ql-snow .ql-fill {
+  fill: #cbd5e0 !important;
+}
+
+[data-theme="dark"] .ql-snow .ql-picker {
+  color: #cbd5e0 !important;
+}
+
+[data-theme="dark"] .quill-container .ql-container.ql-snow {
+  background-color: #0f172a !important;
+  border-color: var(--color-border-dark) !important;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .lecon-body-render.ql-editor {
+  color: #e2e8f0;
+}
