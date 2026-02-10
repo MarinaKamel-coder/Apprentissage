@@ -120,7 +120,7 @@ const toggleDarkMode = () => {
       <header className="header">
         <div className="header-container">
           <div className="logo-container">
-            <img src="/assets/logo.jpg" alt="ApprentisSage" />
+            <img src="/assets/logo.png" alt="ApprentisSage" />
             <span className="logo-text">
               <span className="text-green">Apprentis</span>
               <span className="text-blue">Sage</span>

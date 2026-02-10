@@ -50,7 +50,7 @@ body {
   top: 0;
   z-index: 100;
   backdrop-filter: blur(10px);       
-  background: linear-gradient(90deg, rgb(6, 173, 56), rgb(13, 54, 91));
+  background: linear-gradient(90deg, rgb(13, 54, 91), rgb(6, 173, 56) );
   color: white;
   padding: 1rem 2rem;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); 
@@ -62,10 +62,7 @@ body {
   max-width: 1200px;
   margin: 0 auto;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 1rem;
 }
 
 /* Logo */
@@ -73,6 +70,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  margin-right: auto;  
 }
 
 .logo-container img {
@@ -97,11 +95,13 @@ body {
 .text-blue { color: var(--color-blue); }
 
 
+/* CENTER: Search */
 .search-wrapper {
   position: relative;
-  flex: 1;
-  max-width: 400px;
+  flex: 0 1 400px;
+  margin: 0 auto;     
 }
+
 
 /* Input field */
 .search-input {
@@ -141,6 +141,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  margin-left: auto;    
 }
 
 .actions button {
@@ -178,17 +179,20 @@ body {
 
 /* Responsive tweaks */
 @media (max-width: 768px) {
-  .search-wrapper {
-    max-width: 100%;
-    margin: 0.5rem 0;
+  .header-container {
+    flex-direction: row;
+    align-items: center;
   }
 
-  .header-container {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
+  .search-wrapper {
+    position: static;
+    transform: none;
+    margin: 0 1rem;
+    max-width: 100%;
+    flex: 1;
   }
 }
+
 
 
 .welcome {
@@ -618,6 +622,7 @@ button[type="submit"]:hover {
 /******************************************** DARK MODE ********************************************/
 /******************************************** DARK MODE ********************************************/
 /******************************************** DARK MODE ********************************************/
+
 /* === DARK THEME VARIABLES === */
 :root[data-theme="dark"] {
   --primary-color: #0fbcf9;        /* main blue accent */
@@ -697,21 +702,36 @@ button[type="submit"]:hover {
 [data-theme="dark"] .modal-overlay {
   background: rgba(0, 0, 0, 0.7);
 }
+
 [data-theme="dark"] .modal {
   background: var(--background-panel);
   border-color: var(--color-green);
 }
+
 [data-theme="dark"] .modal.border-teacher {
   border-color: var(--color-blue);
 }
+
 [data-theme="dark"] .modal .tabs button.active.student {
   background-color: var(--color-green);
   color: var(--text-main);
 }
+
 [data-theme="dark"] .modal .tabs button.active.teacher {
   background-color: var(--color-blue);
   color: var(--text-main);
 }
+/* All tab buttons in dark mode */
+[data-theme="dark"] .modal .tabs button {
+  color: #ffffff;  /* white for inactive tabs */
+}
+
+
+[data-theme="dark"] .modal .tabs button.active.student,
+[data-theme="dark"] .modal .tabs button.active.teacher {
+  color: #ffffff;  /* ensures active tab text is white */
+}
+
 
 /* === INPUTS === */
 [data-theme="dark"] .input-group input {
@@ -719,10 +739,12 @@ button[type="submit"]:hover {
   color: var(--text-main);
   border-color: #3b3b3b;
 }
+
 [data-theme="dark"] .input-group input:focus {
   border-color: var(--primary-color);
   box-shadow: 0 0 0 3px rgba(15, 188, 249, 0.2);
 }
+
 [data-theme="dark"] .input-group svg { color: var(--text-secondary); }
 
 /* === SUBMIT BUTTON === */
@@ -730,19 +752,23 @@ button[type="submit"]:hover {
   background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
   color: var(--text-main);
 }
+
 [data-theme="dark"] button[type="submit"]:hover {
-  box-shadow: 0 5px 15px rgba(15, 188, 249, 0.4);
+  box-shadow: 0 5px 15px rgba(255, 255, 255, 0.4);
 }
 
 /* === DASHBOARD / NAV === */
 [data-theme="dark"] .dashboard-header-top { background-color: var(--background-header); }
+
 [data-theme="dark"] .dashboard-nav { background-color: #1a1c2b; }
+
 [data-theme="dark"] .nav-tabs { color: var(--text-main); }
 
 /* === TABS === */
 [data-theme="dark"] .tabs {
   background: #1a1b27;
 }
+
 [data-theme="dark"] .tabs .active {
   background: var(--primary-color);
   color: var(--text-main);
@@ -759,9 +785,12 @@ button[type="submit"]:hover {
   background-color: #0f1117;
   color: var(--text-secondary);
 }
+
 [data-theme="dark"] .footer-column h3,
 [data-theme="dark"] .footer-logo { color: var(--text-main); }
+
 [data-theme="dark"] .footer-column li { color: #9ca3af; }
+
 [data-theme="dark"] .footer-column li:hover { color: var(--color-green); }
 
 /* === CLOSE BUTTON === */
@@ -778,3 +807,5 @@ button[type="submit"]:hover {
   background: linear-gradient(135deg, #0d1117, #12151f, #1c1f2a);
   color: var(--text-main);
 }
+
+
