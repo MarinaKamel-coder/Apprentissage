@@ -342,6 +342,11 @@ export function DashboardStudent({ user, onLogout }: Props) {
   <main className="dashboard-man-student">
     {activeTab === "accueil" && (
       <div className="accueil-container-student">
+          {/* Welcome message */}
+          <div className="welcome-message-student">
+            <h2>Bienvenue, {currentUser.firstName} 👋</h2>
+            <p>Découvrez vos formations et cours disponibles ci-dessous.</p>
+          </div>
         <div className="search-section-wrapper-student">
           <div className="search-section-student">
             <div className="search-bar-container-student">

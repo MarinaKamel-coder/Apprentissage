@@ -1,3 +1,6 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+
 .dashboard-container-student {
   min-height: 100vh;
 
@@ -133,8 +136,6 @@ body {
   font-family: Arial, sans-serif;
 }
 
-
-
 /* CONTAINER */
 .dashboard-container-student {
   min-height: 100vh;
@@ -191,6 +192,17 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #047857;
 }
+
+.welcome-message-student {
+  display: flex;
+  flex-direction: column; /* stack h2 and p vertically */
+  align-items: center;    /* center horizontally */
+  text-align: center;     /* also center text inside */
+  margin: auto;    
+  margin-bottom: 20px;
+  max-width: 600px;       /* optional: limit width */
+}
+
 
 /* error message */ 
 .quiz-message-student {
