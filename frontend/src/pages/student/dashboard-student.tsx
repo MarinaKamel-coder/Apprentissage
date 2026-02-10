@@ -47,11 +47,16 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const [selectedItem, setSelectedItem] = useState<{ type: 'cours' | 'formation'; item: any } | null>(null);
   const [inscriptionLoading, setInscriptionLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  // Pagination individuelle pour Accueil
+  // for searching in cours / formations 
+  const [myItemsSearch, setMyItemsSearch] = useState("");
+  const [myItemsFilter, setMyItemsFilter] = useState("all");
+
+  // Pagination individuelle pour Accueil / Cours / Formations
   const [formationsPage, setFormationsPage] = useState(1);
-  const [currentPage, setCurrentPage] = useState(1); // pagination for "Mes Cours / Formations"
   const [coursPage, setCoursPage] = useState(1);
   const ITEMS_PER_PAGE = 8; // 2 colonnes x 4 lignes
+  const [myItemsPage, setMyItemsPage] = useState(1);
+  const MY_ITEMS_PER_PAGE = 5;
 
   // Quiz states
   const [quizList, setQuizList] = useState<{ quizId: string; leconTitle: string; coursTitle: string; coursId: string }[]>([]);
@@ -239,6 +244,38 @@ export function DashboardStudent({ user, onLogout }: Props) {
 
   if (showSupport) return <Support user={user} onBack={() => setShowSupport(false)} />;
 
+  // filtering searching bar cours/formation
+  const sourceItems = activeTab === "cours" ? courses : formations;
+
+  const filteredMyItems = sourceItems.filter(item => {
+    const q = myItemsSearch.toLowerCase().trim();
+    if (!q) return true;
+
+    const titleMatch = (item.title || "").toLowerCase().includes(q);
+    const teacherMatch = (item.teacherName || getTeacherName(item) || "").toLowerCase().includes(q);
+
+    if (activeTab === "formation") {
+      // Only search by title + teacher for formations
+      switch (myItemsFilter) {
+        case "title": return titleMatch;
+        case "teachers": return teacherMatch;
+        default: return titleMatch || teacherMatch;
+      }
+    }
+
+    // Cours → full search
+    const categoryMatch = (item.categorieName || item.categorie?.name || "").toLowerCase().includes(q);
+    const descMatch = (item.description || "").toLowerCase().includes(q);
+
+    switch (myItemsFilter) {
+      case "title": return titleMatch;
+      case "teachers": return teacherMatch;
+      case "categories": return categoryMatch;
+      default: return titleMatch || teacherMatch || categoryMatch || descMatch;
+    }
+  });
+
+
   return (
 <div className="dashboard-container-student">
   <header className="dashboard-header-student">
@@ -407,9 +444,35 @@ export function DashboardStudent({ user, onLogout }: Props) {
     {(activeTab === "cours" || activeTab === "formation") && (
       <div className="my-items-student">
         <h2>{activeTab === "cours" ? "Mes Cours Inscrits" : "Mes Formations Suivies"}</h2>
+        <div className="search-section-wrapper-student">
+            <div className="search-section-student">
+              <div className="search-bar-container-student">
+                <Search className="search-icon-student" size={18} />
+                <input
+                  type="text"
+                  placeholder={`Rechercher dans mes ${activeTab === "cours" ? "cours" : "formations"}...`}
+                  value={myItemsSearch}
+                  onChange={(e) => setMyItemsSearch(e.target.value)}
+                  className="search-input-student"
+                />
+
+                <div className="search-filters-dropdown-student">
+                  <select
+                    value={myItemsFilter}
+                    onChange={(e) => setMyItemsFilter(e.target.value)}
+                  >
+                    <option value="all">Tous</option>
+                    <option value="title">Titre</option>
+                    <option value="categories">Catégories</option>
+                    <option value="teachers">Enseignants</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
 
         <div className="items-grid-student">
-          {(activeTab === "cours" ? courses : formations).map(item => (
+          {filteredMyItems.map(item => (
             <div key={item.id} className="card my-card-student" onClick={() => navigate(`/dashboard/${activeTab}/${item.id}`)}>
               <div className="card-image-student">
                 {item.ImageUrl ? (
@@ -528,13 +591,11 @@ export function DashboardStudent({ user, onLogout }: Props) {
           onUpdate={(updated) => { localStorage.setItem("user", JSON.stringify(updated)); setCurrentUser(updated); }} 
         />
       )}
-
-  {errorMessage && (
-    <div className="toast-error-student" style={{ position: "fixed", bottom: "20px", right: "20px", background: errorMessage.includes("réussie") ? "#059669" : "#ef4444", color: "white", padding: "10px 20px", borderRadius: "8px", zIndex: 3000 }}>
-      {errorMessage}
-    </div>
-  )}
-</div>
-
+    {errorMessage && (
+      <div className="toast-error-student" style={{ position: "fixed", bottom: "20px", right: "20px", background: errorMessage.includes("réussie") ? "#059669" : "#ef4444", color: "white", padding: "10px 20px", borderRadius: "8px", zIndex: 3000 }}>
+        {errorMessage}
+      </div>
+    )}
+  </div>
   );
 }
