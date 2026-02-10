@@ -143,7 +143,7 @@ export function DashboardTeacher({ user, onLogout }: Props) {
       <header className="main-header">
         <div className="header-content">
           <div className="logo-group">
-            <img src="/assets/logo.jpg" alt="Logo" className="logo-img" />
+            <img src="/assets/logo.png" alt="Logo" className="logo-img" />
             <span className="logo-text">
               <span className="text-white">apprentis</span>
               <span className="text-green">Sage</span>
