@@ -3,7 +3,6 @@
 
 .dashboard-container-student {
   min-height: 100vh;
-
 }
 
 .dashboard-header-student {
@@ -239,8 +238,6 @@ body {
   margin-bottom: 1.5rem;
 }
 
-
-
 /****************************** **********************/
 /****************************** **********************/
 /****************************** **********************/
@@ -248,13 +245,15 @@ body {
 /****************************** **********************/
 
 :root {
-  --bg-main: #eeeeee;
+  --bg-main:  rgb(239, 239, 239);
   --bg-nav: white;
   --border-nav: #e5e7eb;
   --text-main: #111827;
   --card-bg: white;
   --card-shadow: rgba(0,0,0,0.1);
 }
+
+
 [data-theme="dark"] {
 
   background: linear-gradient(135deg, #0b0c2a, #dbdce3, #111827);
@@ -272,6 +271,11 @@ body {
   --text-muted: #9ca3af;   
 }
 
+/* Default pagination text */
+.pagination-student span {
+  color: #111; 
+  margin: 0 8px;
+}
 
 /**************************************/
 /* THEME TOGGLE BUTTON */
@@ -317,4 +321,9 @@ body {
 /* Click */
 .theme-toggle-btn:active {
   transform: scale(0.95);
+}
+
+/* Dark mode */
+[data-theme="dark"] .pagination-student span {
+  color: #fff; /* white text in dark mode */
 }
