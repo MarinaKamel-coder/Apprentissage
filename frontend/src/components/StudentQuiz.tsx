@@ -4,7 +4,7 @@ import { API_BASE_URL } from "../config";
 import { getAuthHeaders } from "../services/api";
 import type { Quiz } from "../types/quiz";
 import type { Reponse } from "../types/reponse";
-import "../style/StudentQuiz.css";
+import "../style/student/StudentQuiz.css";
 
 interface StudentQuizProps {
   quizId: string;

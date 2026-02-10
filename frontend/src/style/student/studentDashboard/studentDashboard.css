@@ -1,9 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+
 .dashboard-container-student {
   min-height: 100vh;
-
 }
 
 .dashboard-header-student {
+  position: sticky;
+  top: 0;           /* stick to top */
+  z-index: 1000;    /* make sure it’s above other content */
   padding: 1rem 2rem;
   background: #111827;
   color: white;
@@ -91,7 +96,12 @@
 }
 
 .secondary-nav-student {
-  background-color: #bb4c4c;
+  position: sticky;
+  top: 75px; 
+  z-index: 999;
+  padding: 1rem 2rem;
+  background: #111827;
+  color: white;
 }
 
 .nav-tabs-student {
@@ -124,8 +134,6 @@ html, body, #root {
 body {
   font-family: Arial, sans-serif;
 }
-
-
 
 /* CONTAINER */
 .dashboard-container-student {
@@ -184,6 +192,17 @@ body {
   background: #047857;
 }
 
+.welcome-message-student {
+  display: flex;
+  flex-direction: column; /* stack h2 and p vertically */
+  align-items: center;    /* center horizontally */
+  text-align: center;     /* also center text inside */
+  margin: auto;    
+  margin-bottom: 20px;
+  max-width: 600px;       /* optional: limit width */
+}
+
+
 /* error message */ 
 .quiz-message-student {
   background-color: rgb(230, 230, 230);
@@ -219,8 +238,6 @@ body {
   margin-bottom: 1.5rem;
 }
 
-
-
 /****************************** **********************/
 /****************************** **********************/
 /****************************** **********************/
@@ -228,13 +245,15 @@ body {
 /****************************** **********************/
 
 :root {
-  --bg-main: #eeeeee;
+  --bg-main:  rgb(239, 239, 239);
   --bg-nav: white;
   --border-nav: #e5e7eb;
   --text-main: #111827;
   --card-bg: white;
   --card-shadow: rgba(0,0,0,0.1);
 }
+
+
 [data-theme="dark"] {
 
   background: linear-gradient(135deg, #0b0c2a, #dbdce3, #111827);
@@ -252,6 +271,11 @@ body {
   --text-muted: #9ca3af;   
 }
 
+/* Default pagination text */
+.pagination-student span {
+  color: #111; 
+  margin: 0 8px;
+}
 
 /**************************************/
 /* THEME TOGGLE BUTTON */
@@ -297,4 +321,9 @@ body {
 /* Click */
 .theme-toggle-btn:active {
   transform: scale(0.95);
+}
+
+/* Dark mode */
+[data-theme="dark"] .pagination-student span {
+  color: #fff; /* white text in dark mode */
 }

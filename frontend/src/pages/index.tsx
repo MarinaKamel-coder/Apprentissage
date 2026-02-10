@@ -128,7 +128,6 @@ const toggleDarkMode = () => {
           </div>
 
           <div className="search-wrapper">
-            <Search className="search-icon" />
             <input
               className="search-input"
               type="text"
@@ -139,10 +138,7 @@ const toggleDarkMode = () => {
           </div>
 
           <div className="actions">
-            <button onClick={() => setLanguage(language === 'fr' ? 'en' : 'fr')}>
-              <Globe /> {language.toUpperCase()}
-            </button>
-            <button onClick={toggleDarkMode}>{darkMode ? <Sun /> : <Moon />}</button>
+            <button onClick={toggleDarkMode} >{darkMode ? <Sun /> : <Moon />}</button>
             <button onClick={() => setAuthMode('signin')}>Se connecter</button>
             <button className="primary" onClick={() => setAuthMode('signup')}>
               S'inscrire
@@ -161,9 +157,10 @@ const toggleDarkMode = () => {
               <p>Chargement...</p>
             ) : (
               courses
-                .filter((c) => c.title.toLowerCase().includes(searchQuery.toLowerCase()))
-                .map((c) => (
-                  <div key={c.id} className="card">
+                  .filter((c) => c.title.toLowerCase().includes(searchQuery.toLowerCase()))
+                  .slice(0, 9) // <- limit to 10
+                  .map((c) => (
+                    <div key={c.id} className="card">
                     <img
                       src={c.ImageUrl ? `${API_BASE_URL}${c.ImageUrl}` : '/assets/default-course.jpg'}
                       alt={c.title}
@@ -184,28 +181,32 @@ const toggleDarkMode = () => {
         {/* FORMATIONS */}
         <section className="section">
           <h2><TrendingUp /> Formations populaires</h2>
-          <div className="grid">
-            {loading ? (
-              <p>Chargement...</p>
-            ) : (
-              formations
-                .filter((f) => f.title.toLowerCase().includes(searchQuery.toLowerCase()))
-                .map((f) => (
-                  <div key={f.id} className="card">
-                    <img
-                      src={f.ImageUrl ? `${API_BASE_URL}${f.ImageUrl}` : '/assets/default-course.jpg'}
-                      alt={f.title}
-                      className="card-image"
-                    />
-                    <h3>{f.title}</h3>
-                    <p>{f.teacher?.firstName} {f.teacher?.lastName}</p>
-                    <div className="meta">
-                      <span><Users size={16} /> {f.studentCount || 0}</span>
-                      <span><Clock size={16} /> {f.duration || 'N/A'}</span>
+              <div className="grid">
+              {loading ? (
+                <p>Chargement...</p>
+              ) : (
+                formations
+                  .filter((f) =>
+                    f.title.toLowerCase().includes(searchQuery.toLowerCase())
+                  )
+                  .sort((a, b) => (b.inscriptions || 0) - (a.inscriptions || 0))
+                  .slice(0, 9)
+                  .map((f) => (
+                    <div key={f.id} className="card">
+                      <img
+                        src={f.ImageUrl ? `${API_BASE_URL}${f.ImageUrl}` : '/assets/default-course.jpg'}
+                        alt={f.title}
+                        className="card-image"
+                      />
+                      <h3>{f.title}</h3>
+                      <p>{f.teacher?.firstName} {f.teacher?.lastName}</p>
+                      <div className="meta">
+                        <span><Users size={16} /> {f.studentCount || 0}</span>
+                        <span><Clock size={16} /> {f.duration || 'N/A'}</span>
+                      </div>
                     </div>
-                  </div>
-                ))
-            )}
+                  ))
+              )}
           </div>
         </section>
 

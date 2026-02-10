@@ -17,11 +17,17 @@ import '../../style/student/studentDashboard/CoursFormationCards.css'
 import '../../style/student/studentDashboard/modalInscription.css'
 import '../../style/student/studentDashboard/quizCard.css'
 import '../../style/student/studentDashboard/MenuBar.css'
+import '../../style/student/StudentQuiz.css'
 
 export function DashboardStudent({ user, onLogout }: Props) {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("accueil");
-  const [darkMode, setDarkMode] = useState(false);
+  const [activeTab, setActiveTab] = useState(() => {
+    return localStorage.getItem("studentActiveTab") || "accueil";
+  });
+  const [darkMode, setDarkMode] = useState(() => {
+    const saved = localStorage.getItem("darkMode");
+    return saved === "true";
+  });
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showSupport, setShowSupport] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -41,11 +47,16 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const [selectedItem, setSelectedItem] = useState<{ type: 'cours' | 'formation'; item: any } | null>(null);
   const [inscriptionLoading, setInscriptionLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  // Pagination individuelle pour Accueil
+  // for searching in cours / formations 
+  const [myItemsSearch, setMyItemsSearch] = useState("");
+  const [myItemsFilter, setMyItemsFilter] = useState("all");
+
+  // Pagination individuelle pour Accueil / Cours / Formations
   const [formationsPage, setFormationsPage] = useState(1);
-  const [currentPage, setCurrentPage] = useState(1); // pagination for "Mes Cours / Formations"
   const [coursPage, setCoursPage] = useState(1);
-  const ITEMS_PER_PAGE = 9; // 2 colonnes x 4 lignes
+  const ITEMS_PER_PAGE = 8; // 2 colonnes x 4 lignes
+  const [myItemsPage, setMyItemsPage] = useState(1);
+  const MY_ITEMS_PER_PAGE = 5;
 
   // Quiz states
   const [quizList, setQuizList] = useState<{ quizId: string; leconTitle: string; coursTitle: string; coursId: string }[]>([]);
@@ -69,10 +80,29 @@ export function DashboardStudent({ user, onLogout }: Props) {
     
   };
 
-  const toggleDarkMode = () => {
-    setDarkMode(!darkMode);
-    document.documentElement.setAttribute("data-theme", !darkMode ? "dark" : "light");
-  };
+    const toggleDarkMode = () => {
+      const next = !darkMode;
+      setDarkMode(next);
+      localStorage.setItem("darkMode", String(next));
+      document.documentElement.setAttribute("data-theme", next ? "dark" : "light");
+    };
+
+    // dark mode refresh fixer
+    useEffect(() => {
+      document.documentElement.setAttribute("data-theme", darkMode ? "dark" : "light");
+    }, [darkMode]);
+
+    // tab refresh fixer
+    useEffect(() => {
+        localStorage.setItem("studentActiveTab", activeTab);
+    }, [activeTab]);
+
+    // search refresher 
+    useEffect(() => {
+      setMyItemsPage(1);
+    }, [activeTab, myItemsSearch]);
+
+
 
   // Récupération des inscriptions (Mes Cours / Mes Formations + quiz extraction)
   useEffect(() => {
@@ -220,6 +250,38 @@ export function DashboardStudent({ user, onLogout }: Props) {
 
   if (showSupport) return <Support user={user} onBack={() => setShowSupport(false)} />;
 
+  // filtering searching bar cours/formation
+  const sourceItems = activeTab === "cours" ? courses : formations;
+
+  const filteredMyItems = sourceItems.filter(item => {
+    const q = myItemsSearch.toLowerCase().trim();
+    if (!q) return true;
+
+    const titleMatch = (item.title || "").toLowerCase().includes(q);
+    const teacherMatch = (item.teacherName || getTeacherName(item) || "").toLowerCase().includes(q);
+
+    if (activeTab === "formation") {
+      // Only search by title + teacher for formations
+      switch (myItemsFilter) {
+        case "title": return titleMatch;
+        case "teachers": return teacherMatch;
+        default: return titleMatch || teacherMatch;
+      }
+    }
+
+    // Cours → full search
+    const categoryMatch = (item.categorieName || item.categorie?.name || "").toLowerCase().includes(q);
+    const descMatch = (item.description || "").toLowerCase().includes(q);
+
+    switch (myItemsFilter) {
+      case "title": return titleMatch;
+      case "teachers": return teacherMatch;
+      case "categories": return categoryMatch;
+      default: return titleMatch || teacherMatch || categoryMatch || descMatch;
+    }
+  });
+
+
   return (
 <div className="dashboard-container-student">
   <header className="dashboard-header-student">
@@ -280,6 +342,11 @@ export function DashboardStudent({ user, onLogout }: Props) {
   <main className="dashboard-man-student">
     {activeTab === "accueil" && (
       <div className="accueil-container-student">
+          {/* Welcome message */}
+          <div className="welcome-message-student">
+            <h2>Bienvenue, {currentUser.firstName} 👋</h2>
+            <p>Découvrez vos formations et cours disponibles ci-dessous.</p>
+          </div>
         <div className="search-section-wrapper-student">
           <div className="search-section-student">
             <div className="search-bar-container-student">
@@ -388,9 +455,37 @@ export function DashboardStudent({ user, onLogout }: Props) {
     {(activeTab === "cours" || activeTab === "formation") && (
       <div className="my-items-student">
         <h2>{activeTab === "cours" ? "Mes Cours Inscrits" : "Mes Formations Suivies"}</h2>
+        <div className="search-section-wrapper-student">
+            <div className="search-section-student">
+              <div className="search-bar-container-student">
+                <Search className="search-icon-student" size={18} />
+                <input
+                  type="text"
+                  placeholder={`Rechercher dans mes ${activeTab === "cours" ? "cours" : "formations"}...`}
+                  value={myItemsSearch}
+                  onChange={(e) => setMyItemsSearch(e.target.value)}
+                  className="search-input-student"
+                />
+
+                <div className="search-filters-dropdown-student">
+                  <select
+                    value={myItemsFilter}
+                    onChange={(e) => setMyItemsFilter(e.target.value)}
+                  >
+                    <option value="all">Tous</option>
+                    <option value="title">Titre</option>
+                    <option value="categories">Catégories</option>
+                    <option value="teachers">Enseignants</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
 
         <div className="items-grid-student">
-          {(activeTab === "cours" ? courses : formations).map(item => (
+          {filteredMyItems
+          .slice((myItemsPage - 1) * MY_ITEMS_PER_PAGE, myItemsPage * MY_ITEMS_PER_PAGE)
+          .map(item => (
             <div key={item.id} className="card my-card-student" onClick={() => navigate(`/dashboard/${activeTab}/${item.id}`)}>
               <div className="card-image-student">
                 {item.ImageUrl ? (
@@ -411,7 +506,19 @@ export function DashboardStudent({ user, onLogout }: Props) {
               </div>
             </div>
           ))}
+
         </div>
+            <div className="pagination-student">
+              <button className="page-arrow-student" onClick={() => setMyItemsPage(p => Math.max(1, p - 1))} disabled={myItemsPage === 1}>
+                ◀
+              </button>
+              <span>
+                Page {myItemsPage} / {Math.max(1, Math.ceil(filteredMyItems.length / MY_ITEMS_PER_PAGE))}
+              </span>
+              <button className="page-arrow-student" onClick={() => setMyItemsPage(p => Math.min(Math.ceil(filteredMyItems.length / MY_ITEMS_PER_PAGE), p + 1))}>
+                ▶
+              </button>
+            </div>
       </div>
     )}
   </main>
@@ -509,13 +616,11 @@ export function DashboardStudent({ user, onLogout }: Props) {
           onUpdate={(updated) => { localStorage.setItem("user", JSON.stringify(updated)); setCurrentUser(updated); }} 
         />
       )}
-
-  {errorMessage && (
-    <div className="toast-error-student" style={{ position: "fixed", bottom: "20px", right: "20px", background: errorMessage.includes("réussie") ? "#059669" : "#ef4444", color: "white", padding: "10px 20px", borderRadius: "8px", zIndex: 3000 }}>
-      {errorMessage}
-    </div>
-  )}
-</div>
-
+    {errorMessage && (
+      <div className="toast-error-student" style={{ position: "fixed", bottom: "20px", right: "20px", background: errorMessage.includes("réussie") ? "#059669" : "#ef4444", color: "white", padding: "10px 20px", borderRadius: "8px", zIndex: 3000 }}>
+        {errorMessage}
+      </div>
+    )}
+  </div>
   );
 }
