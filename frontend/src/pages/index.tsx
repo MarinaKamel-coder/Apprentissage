@@ -182,29 +182,32 @@ const toggleDarkMode = () => {
         {/* FORMATIONS */}
         <section className="section">
           <h2><TrendingUp /> Formations populaires</h2>
-          <div className="grid">
-            {loading ? (
-              <p>Chargement...</p>
-            ) : (
-              formations
-                  .filter((f) => f.title.toLowerCase().includes(searchQuery.toLowerCase()))
-                  .slice(0, 9) // limit of 10 cards
+              <div className="grid">
+              {loading ? (
+                <p>Chargement...</p>
+              ) : (
+                formations
+                  .filter((f) =>
+                    f.title.toLowerCase().includes(searchQuery.toLowerCase())
+                  )
+                  .sort((a, b) => (b.inscriptions || 0) - (a.inscriptions || 0))
+                  .slice(0, 9)
                   .map((f) => (
-                  <div key={f.id} className="card">
-                    <img
-                      src={f.ImageUrl ? `${API_BASE_URL}${f.ImageUrl}` : '/assets/default-course.jpg'}
-                      alt={f.title}
-                      className="card-image"
-                    />
-                    <h3>{f.title}</h3>
-                    <p>{f.teacher?.firstName} {f.teacher?.lastName}</p>
-                    <div className="meta">
-                      <span><Users size={16} /> {f.studentCount || 0}</span>
-                      <span><Clock size={16} /> {f.duration || 'N/A'}</span>
+                    <div key={f.id} className="card">
+                      <img
+                        src={f.ImageUrl ? `${API_BASE_URL}${f.ImageUrl}` : '/assets/default-course.jpg'}
+                        alt={f.title}
+                        className="card-image"
+                      />
+                      <h3>{f.title}</h3>
+                      <p>{f.teacher?.firstName} {f.teacher?.lastName}</p>
+                      <div className="meta">
+                        <span><Users size={16} /> {f.studentCount || 0}</span>
+                        <span><Clock size={16} /> {f.duration || 'N/A'}</span>
+                      </div>
                     </div>
-                  </div>
-                ))
-            )}
+                  ))
+              )}
           </div>
         </section>
 
