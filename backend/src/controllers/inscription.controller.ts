@@ -181,7 +181,7 @@ export async function getCatalogue(req: Request, res: Response) {
       include: { 
         categorie: true, 
         teacher: {
-          select: { firstName: true, lastName: true }
+          select: { firstName: true, lastName: true, avatarUrl: true }
         },
         lecons: {
           where: { published: true }
@@ -199,7 +199,7 @@ export async function getCatalogue(req: Request, res: Response) {
         },
         cours: {
           include: {
-            teacher: { select: { firstName: true, lastName: true } },
+            teacher: { select: { firstName: true, lastName: true, avatarUrl: true } },
             lecons: {
               where: { published: true }
             }

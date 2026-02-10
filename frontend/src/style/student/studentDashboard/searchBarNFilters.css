@@ -1,0 +1,252 @@
+/* ===== Wrapper & Section ===== */
+.search-section-wrapper-student {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  margin-bottom: 20px;
+  gap: 20px;
+  background-color: #e7e7e7;
+  padding: 5px;
+  border-radius: 50px;
+  max-width: 570px;
+}
+.search-section-student {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: fit-content;
+}
+
+/* ===== Search bar container ===== */
+.search-bar-container-student {
+  position: relative;
+  width: 560px; /* fixed width */
+}
+
+/* ===== Search input ===== */
+.search-input-student {
+  width: 100%;
+  padding: 8px 140px 8px 36px; /* right space for dropdown, left for icon */
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  font-size: 0.85rem;
+  color: #111827;
+  transition: all 0.2s ease;
+}
+
+.search-input-student:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  outline: none;
+}
+
+/* ===== Search icon inside input ===== */
+.search-icon-student {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+/* ===== Filter dropdown inside search bar ===== */
+.search-filters-dropdown-student {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Dropdown select fits height of input */
+.search-filters-dropdown-student select {
+  padding: 6px 12px;
+  border-radius: 999px; /* match search input */
+  border: 1px solid #e5e7eb;
+  height: calc(100% - 4px); /* slightly smaller than input height */
+  background-color: #fff;
+  font-size: 0.85rem;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.search-filters-dropdown-student select:hover,
+.search-filters-dropdown-student select:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+  outline: none;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 650px) {
+  .search-bar-container-student {
+    width: 100%;
+  }
+
+  .search-input-student {
+    padding-right: 120px;
+  }
+
+  .search-filters-dropdown-student {
+    right: 4px;
+  }
+}
+
+
+/* Dropdown container */
+.profile-dropdown-student {
+  position: absolute;
+  top: 100%; /* just below the profile icon/button */
+  right: 0;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  padding: 0.5rem 0;
+  min-width: 150px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Buttons inside dropdown */
+.profile-dropdown-student button {
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.profile-dropdown-student button:hover {
+  background-color: #f0f0f0;
+}
+
+/* Logout button styling */
+.logout-btn-student {
+  color: #e53935; /* red color for logout */
+  font-weight: 500;
+}
+
+/***************************************************DARK THEEM ***********************************/
+/***************************************************DARK THEEM ***********************************/
+/***************************************************DARK THEEM ***********************************/
+/***************************************************DARK THEEM ***********************************/
+/***************************************************DARK THEEM ***********************************/
+/* ===== Wrapper & Section ===== */
+[data-theme="dark"] .search-section-wrapper-student {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  margin-bottom: 20px;
+  gap: 20px;
+  background-color: var(--bg-main); /* dark wrapper background */
+  padding: 5px;
+  border-radius: 50px;
+  max-width: 570px;
+}
+
+[data-theme="dark"] .search-section-student {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: fit-content;
+}
+
+/* ===== Search bar container ===== */
+[data-theme="dark"] .search-bar-container-student {
+  position: relative;
+  width: 560px; 
+}
+
+/* ===== Search input ===== */
+[data-theme="dark"] .search-input-student {
+  width: 100%;
+  padding: 8px 140px 8px 36px;
+  border-radius: 999px;
+  border: 1px solid #374151; /* darker border */
+  font-size: 0.85rem;
+  color: var(--text-main);
+  background-color: var(--bg-nav);
+  transition: all 0.2s ease;
+}
+
+[data-theme="dark"] .search-input-student:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  outline: none;
+}
+
+/* ===== Search icon inside input ===== */
+[data-theme="dark"] .search-icon-student {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+/* ===== Filter dropdown inside search bar ===== */
+[data-theme="dark"] .search-filters-dropdown-student {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-theme="dark"] .search-filters-dropdown-student select {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #374151;
+  height: calc(100% - 4px);
+  background-color: var(--bg-nav);
+  font-size: 0.85rem;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+[data-theme="dark"] .search-filters-dropdown-student select:hover,
+[data-theme="dark"] .search-filters-dropdown-student select:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+  outline: none;
+}
+
+
+/* ===== Profile Dropdown ===== */
+[data-theme="dark"] .profile-dropdown-student {
+  background-color: var(--bg-nav);
+  border: 1px solid #374151;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+[data-theme="dark"] .profile-dropdown-student button {
+  transition: background 0.2s;
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .profile-dropdown-student button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Logout button styling */
+[data-theme="dark"] .logout-btn-student {
+  color: #f87171; /* softer red for dark mode */
+  font-weight: 500;
+}
+
+

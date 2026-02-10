@@ -561,3 +561,170 @@ button[type="submit"]:hover {
   margin-bottom: 0.75rem;
   font-size: 0.8rem;
 }
+
+/******************************************** DARK MODE ********************************************/
+/******************************************** DARK MODE ********************************************/
+/******************************************** DARK MODE ********************************************/
+/******************************************** DARK MODE ********************************************/
+/******************************************** DARK MODE ********************************************/
+/******************************************** DARK MODE ********************************************/
+/******************************************** DARK MODE ********************************************/
+/* === DARK THEME VARIABLES === */
+:root[data-theme="dark"] {
+  --primary-color: #0fbcf9;        /* main blue accent */
+  --secondary-color: #10b981;      /* green accent */
+  --color-green: #22c55e;          /* badges, highlights */
+  --color-blue: #3b82f6;           /* buttons, tabs */
+  --accent-color: #f87171;         /* errors, warnings */
+  --background-main: #121212;      /* body background */
+  --background-panel: #1f1f2e;     /* card/panel background */
+  --background-header: #0d1117;    /* headers/nav */
+  --text-main: #e5e7eb;            /* main text */
+  --text-secondary: #9ca3af;       /* secondary / muted text */
+  --card-shadow: rgba(0, 0, 0, 0.5);
+  --border-radius: 12px;
+  --transition: all 0.3s ease;
+}
+
+/* === BODY === */
+[data-theme="dark"] body {
+  background: linear-gradient(135deg, #0d1117, #12151f, #1c1f2a);
+  color: var(--text-main);
+}
+
+/* === HEADER / LOGO === */
+[data-theme="dark"] .header {
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+  color: var(--text-main);
+}
+[data-theme="dark"] .logo-text .text-green { color: var(--color-green); }
+[data-theme="dark"] .logo-text .text-blue { color: var(--color-blue); }
+
+/* === SEARCH INPUTS === */
+[data-theme="dark"] .search-input {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+}
+[data-theme="dark"] .search-input:focus {
+  border-color: var(--text-main);
+  background: rgba(255, 255, 255, 0.2);
+}
+[data-theme="dark"] .search-icon { color: var(--text-main); }
+
+/* === BUTTONS / ACTIONS === */
+[data-theme="dark"] .actions button {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+}
+[data-theme="dark"] .actions button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* === SECTIONS & HEADINGS === */
+[data-theme="dark"] .section h2 {
+  color: var(--primary-color);
+}
+
+/* === CARDS === */
+[data-theme="dark"] .card {
+  background: var(--background-panel);
+  color: var(--text-main);
+  box-shadow: var(--card-shadow);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: var(--transition);
+}
+[data-theme="dark"] .card:hover {
+  box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+}
+[data-theme="dark"] .card h3 { color: var(--text-main); }
+[data-theme="dark"] .card p { color: var(--text-secondary); }
+
+/* === META / COMMENTS === */
+[data-theme="dark"] .meta,
+[data-theme="dark"] .comment-header .star { color: var(--text-secondary); }
+[data-theme="dark"] .star.active { color: #facc15; } /* gold star */
+
+/* === MODALS === */
+[data-theme="dark"] .modal-overlay {
+  background: rgba(0, 0, 0, 0.7);
+}
+[data-theme="dark"] .modal {
+  background: var(--background-panel);
+  border-color: var(--color-green);
+}
+[data-theme="dark"] .modal.border-teacher {
+  border-color: var(--color-blue);
+}
+[data-theme="dark"] .modal .tabs button.active.student {
+  background-color: var(--color-green);
+  color: var(--text-main);
+}
+[data-theme="dark"] .modal .tabs button.active.teacher {
+  background-color: var(--color-blue);
+  color: var(--text-main);
+}
+
+/* === INPUTS === */
+[data-theme="dark"] .input-group input {
+  background: var(--background-panel);
+  color: var(--text-main);
+  border-color: #3b3b3b;
+}
+[data-theme="dark"] .input-group input:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(15, 188, 249, 0.2);
+}
+[data-theme="dark"] .input-group svg { color: var(--text-secondary); }
+
+/* === SUBMIT BUTTON === */
+[data-theme="dark"] button[type="submit"] {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: var(--text-main);
+}
+[data-theme="dark"] button[type="submit"]:hover {
+  box-shadow: 0 5px 15px rgba(15, 188, 249, 0.4);
+}
+
+/* === DASHBOARD / NAV === */
+[data-theme="dark"] .dashboard-header-top { background-color: var(--background-header); }
+[data-theme="dark"] .dashboard-nav { background-color: #1a1c2b; }
+[data-theme="dark"] .nav-tabs { color: var(--text-main); }
+
+/* === TABS === */
+[data-theme="dark"] .tabs {
+  background: #1a1b27;
+}
+[data-theme="dark"] .tabs .active {
+  background: var(--primary-color);
+  color: var(--text-main);
+}
+
+/* === ERROR MESSAGES === */
+[data-theme="dark"] .quiz-error {
+  background-color: var(--background-panel);
+  color: var(--accent-color);
+}
+
+/* === FOOTER === */
+[data-theme="dark"] .footer {
+  background-color: #0f1117;
+  color: var(--text-secondary);
+}
+[data-theme="dark"] .footer-column h3,
+[data-theme="dark"] .footer-logo { color: var(--text-main); }
+[data-theme="dark"] .footer-column li { color: #9ca3af; }
+[data-theme="dark"] .footer-column li:hover { color: var(--color-green); }
+
+/* === CLOSE BUTTON === */
+[data-theme="dark"] .close { color: #94a3b8; }
+[data-theme="dark"] .close:hover { color: var(--accent-color); }
+
+/* === AUTH FORM HEADINGS === */
+[data-theme="dark"] .auth-form h2 { color: var(--primary-color); }
+
+[data-theme="dark"] html,
+[data-theme="dark"] body,
+[data-theme="dark"] .page {
+  background: linear-gradient(135deg, #0d1117, #12151f, #1c1f2a);
+  color: var(--text-main);
+}

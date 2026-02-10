@@ -1,0 +1,122 @@
+/* Card */
+.quiz-card-student {
+  margin-left: 20px;
+  cursor:  pointer;
+  padding: 1.25rem 1.5rem;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #ffffff, #e6e6e6);
+  border: 1px solid #cccdcf;
+  min-height: 140px;
+  margin: 10px 10px 0px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.quiz-title-student {
+  margin: 30px;
+}
+.quiz-card-student:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+}
+
+.quiz-card-student:active {
+  transform: scale(0.97);
+}
+
+.quiz-card-student.selected {
+  border-color: #059669;
+  box-shadow: 0 0 0 3px rgba(5,150,105,0.25);
+}
+
+/* Leçon title */
+.quiz-lecon-student {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #059669; /* green */
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Footer line for cours title and icon */
+.quiz-footer-student {
+  font-size: 0.9rem;
+  color: #059669; 
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.course-text-student {
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  color: #059669;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Quiz info line */
+.quiz-questions-student {
+  font-size: 0.85rem;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Grid: 2 cards per row */
+.quiz-grid-student {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 800px) {
+  .quiz-grid-student {
+    grid-template-columns: 1fr;
+  }
+}
+
+/************************************** DARK THEMEE *****************/
+/************************************** DARK THEMEE *****************/
+/************************************** DARK THEMEE *****************/
+
+/* === Dark mode quiz card colors === */
+[data-theme="dark"] .quiz-card-student {
+  background: linear-gradient(135deg, #0f172a, #2c3750, #1e293b);
+  border: 1px solid #374151; 
+  color: var(--text-main); 
+  box-shadow: 0 2px 6px var(--card-shadow);
+}
+
+[data-theme="dark"] .quiz-card-student:hover {
+  box-shadow: 0 12px 28px rgba(16, 185, 129, 0.2); /* greenish hover glow */
+}
+
+[data-theme="dark"] .quiz-card-student.selected {
+  border-color: #10b981; /* green accent for selection */
+  box-shadow: 0 0 0 3 rgba(16,185,129,0.25);
+}
+
+/* Leçon title */
+[data-theme="dark"] .quiz-lecon-student {
+  color: #10b981; /* green */
+}
+
+/* Footer line for cours title and icon */
+[data-theme="dark"] .quiz-footer-student,
+[data-theme="dark"] .course-text-student {
+  color: #10b981; /* green */
+}
+
+/* Quiz info line */
+[data-theme="dark"] .quiz-questions-student {
+  color: #9ca3af; /* lighter grey for readability */
+}

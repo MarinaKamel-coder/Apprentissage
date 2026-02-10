@@ -1,0 +1,285 @@
+/* === My Items Container === */
+.my-items-student {
+  width: 100%;
+  margin-top: 24px;
+  padding: 16px;
+  background-color: #f3f4f6; /* light gray background */
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Section title */
+.my-items-student h2 {
+  font-size: 1.4rem;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #111827;
+}
+
+/* Grid for cards */
+.items-grid-student {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  align-content: start; /* prevents cards from stretching */
+}
+
+/* Individual card */
+.my-card-student {
+  background: linear-gradient(90deg, #ffffff, #e6e6e6);
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  transition: all 0.2s ease;
+  min-height: 220px; /* consistent card height */
+}
+
+.my-card-student:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+
+/* Card image */
+.card-image-student {
+  width: 100%;
+  height: 140px;
+  background: #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.card-image-student img {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.card-icon-student {
+  color: #059669;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Card body */
+.card-body-student {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Card header with category on top */
+.card-header-student {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Category badge above title */
+.card-header-student .badge-student {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #10b981; /* green */
+  margin-bottom: 4px; /* small gap */
+  font-family: 'Inter', 'Roboto', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: none;
+  padding: 0;
+}
+
+/* Card title */
+.card-header-student h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  color: #111827;
+}
+
+/* Teacher info */
+.my-teacher-student {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+/* Description */
+.my-desc-student {
+  font-size: 0.8rem;
+  color: #374151;
+  margin: 4px 0 0 0;
+  flex-grow: 1; /* optional: keeps cards equal height */
+}
+
+/* === Pagination === */
+.pagination-dashboard-student {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.page-arrow-student {
+  background: #fff;
+  border: 1px solid #d1d5db;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.15s ease;
+}
+
+.page-arrow-student:hover:not(:disabled) {
+  background: #059669;
+  color: #fff;
+  border-color: #059669;
+}
+
+.page-arrow-student:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.pagination-dashboard-student span {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #111827;
+}
+
+
+.modal-teacher-student {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.teacher-avatar-student {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid #10b981; 
+}
+
+.teacher-avatar-student img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.teacher-info-student {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.teacher-name-student {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #111827;
+}
+
+.teacher-sub-student {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+
+
+/* === Responsive === */
+@media (max-width: 1024px) {
+  .items-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+
+/**************************** DARK THEME *****************************/
+/**************************** DARK THEME *****************************/
+/**************************** DARK THEME *****************************/
+/**************************** DARK THEME *****************************/
+/**************************** DARK THEME *****************************/
+/**************************** DARK THEME *****************************/
+/**************************** DARK THEME *****************************/
+
+[data-theme="dark"] .my-items-student {
+  background: var(--bg-main);
+  box-shadow: 0 2px 6px var(--card-shadow);
+}
+
+[data-theme="dark"] .my-items-student h2 {
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .my-card-student {
+  background: linear-gradient(135deg, #0f172a, #2c3750, #1e293b);
+  box-shadow: 0 2px 6px var(--card-shadow);
+}
+
+[data-theme="dark"] .card-image-student {
+  background: #374151;
+}
+
+[data-theme="dark"] .card-icon-student {
+  color: #10b981;
+}
+
+[data-theme="dark"] .card-header-student .badge-student {
+  color: #10b981;
+}
+
+[data-theme="dark"] .card-header-student h3 {
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .my-teacher-student {
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .my-desc-student {
+  color: #d1d5db;
+}
+
+[data-theme="dark"] .page-arrow-student {
+  background: var(--bg-nav);
+  border: 1px solid #374151;
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .page-arrow-student:hover:not(:disabled) {
+  background: #10b981;
+  color: #111827;
+  border-color: #10b981;
+}
+
+[data-theme="dark"] .pagination-dashboard-student span {
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .teacher-avatar-student {
+  border: 2px solid #10b981;
+}
+
+[data-theme="dark"] .teacher-name-student {
+  color: var(--text-main);
+}
+
+[data-theme="dark"] .teacher-sub-student {
+  color: #9ca3af;
+}

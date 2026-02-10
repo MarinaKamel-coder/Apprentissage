@@ -1,0 +1,271 @@
+/* Overlay */
+.modal-overlay-student {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  padding: 16px;
+  backdrop-filter: blur(6px);
+}
+
+/* Modal content */
+.modal-content-student {
+  background: linear-gradient(90deg, #ffffff, #e6e6e6);
+  border-radius: 24px;
+  width: 100%;
+  max-width: 580px;
+  padding: 32px 24px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  box-shadow: 0 16px 36px rgba(0,0,0,0.22);
+  animation: popIn 0.3s ease-out;
+  border: 1px solid #e5e7eb;
+}
+
+/* === Top bar: teacher left, exit right === */
+.modal-top-bar-student {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 16px; 
+  padding-left: 18px;
+}
+
+/* Teacher info top-left */
+.modal-teacher-top-student {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Teacher avatar */
+.teacher-avatar-student {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+}
+.teacher-avatar-student img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Teacher info text */
+.teacher-info-student .teacher-name-student {
+  font-weight: 700;
+  font-size: 1rem;
+  margin: 0;
+  color: #111827;
+}
+.teacher-info-student .teacher-sub-student {
+  font-size: 0.85rem;
+  color: #6b7280;
+  margin: 0;
+  font-style: italic;
+}
+
+/* Exit button on the right */
+.modal-close-btn-student {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-close-btn-student svg {
+  cursor: pointer;
+  color: #9ca3af;
+  font-size: 24px;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+.modal-close-btn-student svg:hover {
+  color: #ef4444;
+  transform: rotate(90deg);
+}
+
+
+
+/* Center Image */
+.modal-center-image-student {
+  width: 100%;
+  max-width: 400px;
+  height: 220px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+}
+
+.modal-center-image-student img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  
+}
+
+/* Title + Category */
+.modal-title-category-student {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.item-title-student {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #10b981;
+  font-family: 'Poppins', sans-serif;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  margin: 0;
+}
+
+.item-category-student {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #059669;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Description */
+.modal-desc-student {
+  font-size: 0.95rem;
+  color: #374151;
+  line-height: 1.6;
+  text-align: center;
+  margin: 12px 0;
+}
+
+/* Inscription Button inside the modal */
+.modal-content-student .btn-primary-student {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 18px 28px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+  width: 100%; /* make it fill modal width */
+  max-width: 320px; /* optional max width */
+  margin: 0 auto; /* center in the modal */
+  display: block;
+}
+
+.modal-content-student .btn-primary-student:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+  background: linear-gradient(135deg, #059669, #10b981); /* reversed gradient for hover */
+}
+
+.modal-content-student .btn-primary-student:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.modal-content-student .btn-primary-student:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* Animations */
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.92) translateY(-20px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 580px) {
+  .modal-content-student {
+    max-width: 100%;
+    padding: 24px;
+  }
+  .modal-center-image-student {
+    height: 180px;
+  }
+  .item-title-student {
+    font-size: 1.3rem;
+  }
+  .item-category-student {
+    font-size: 0.85rem;
+  }
+  .btn-primary-student {
+    width: 100%;
+    padding: 14px 0;
+  }
+}
+
+
+/******************************** DARK MDOE **********************/
+/******************************** DARK MDOE **********************/
+/******************************** DARK MDOE **********************/
+/******************************** DARK MDOE **********************/
+/******************************** DARK MDOE **********************/
+
+[data-theme="dark"] .modal-content-student {
+  background: linear-gradient(135deg, #0f172a, #2c3750, #1e293b);
+  border: 1px solid #374151; 
+  box-shadow: 0 16px 36px rgba(0,0,0,0.6);
+}
+
+[data-theme="dark"] .teacher-info-student .teacher-name-student {
+  color: #f9fafb; /* light text */
+}
+
+[data-theme="dark"] .teacher-info-student .teacher-sub-student {
+  color: #9ca3af; /* lighter grey */
+}
+
+[data-theme="dark"] .modal-close-btn-student svg {
+  color: #c3ccd8; /* lighter icon */
+}
+
+[data-theme="dark"] .modal-close-btn-student svg:hover {
+  color: #ef4444; /* red on hover remains */
+}
+
+[data-theme="dark"] .modal-center-image-student {
+  box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+}
+
+[data-theme="dark"] .item-title-student {
+  color: #10b981; /* keep green accent */
+}
+
+[data-theme="dark"] .item-category-student {
+  color: #059669; /* green accent */
+}
+
+[data-theme="dark"] .modal-desc-student {
+  color: #d1d5db; /* light grey for readability */
+}
+
+[data-theme="dark"] .modal-content-student .btn-primary-student {
+  background: linear-gradient(135deg, #10b981, #047857); /* dark-green gradient */
+  color: #f9fafb; /* light text */
+  box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+}
+
+[data-theme="dark"] .modal-content-student .btn-primary-student:hover:not(:disabled) {
+  background: linear-gradient(135deg, #047857, #10b981); /* reversed gradient */
+  box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+  color: #f9fafb;
+}
+
+[data-theme="dark"] .modal-content-student .btn-primary-student:active:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  color: #f9fafb;
+}
