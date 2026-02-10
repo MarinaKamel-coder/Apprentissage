@@ -284,7 +284,7 @@ const toggleDarkMode = () => {
               <li>À propos</li>
               <li>Cours</li>
               <li>Enseignants</li>
-              <li>Contact</li>
+              <li onClick={() => navigate('/support')}>Contact</li>
             </ul>
           </div>
           <div className="footer-column">

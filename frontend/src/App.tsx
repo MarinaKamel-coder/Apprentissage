@@ -8,10 +8,21 @@ import { FormationDetailPage } from './pages/student/FormationDetailPage';
 import type { User } from './types/user';
 import { Role } from './types/role';
 import { CoursesPage } from './pages/teacher/CoursesPage';
+import { Support } from './pages/Support';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const guestUser: User = {
+    id: 'guest',
+    firstName: 'Visiteur',
+    lastName: '',
+    email: '',
+    role: Role.ETUDIANT,
+    createdAt: new Date().toISOString(),  
+    modifiedAt: new Date().toISOString(), 
+  };
 
   // Vérification de la session au chargement
   useEffect(() => {
@@ -105,6 +116,16 @@ export default function App() {
             ) : (
               <Navigate to="/" replace />
             )
+          }
+        />
+
+        <Route
+          path="/support"
+          element={
+            <Support 
+              user={user || guestUser} 
+              onBack={() => window.history.back()} 
+            />
           }
         />
 

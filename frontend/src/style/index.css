@@ -96,6 +96,7 @@ body {
 .text-green { color: var(--color-green); }
 .text-blue { color: var(--color-blue); }
 
+
 .search-wrapper {
   position: relative;
   flex: 1;

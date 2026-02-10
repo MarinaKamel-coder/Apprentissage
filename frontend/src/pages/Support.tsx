@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Mail, Phone, MessageCircle, Send, HelpCircle, BookOpen, Video } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Mail, Send, HelpCircle, ArrowLeft, MessageSquare, AtSign } from "lucide-react";
 import type { User } from '../types/user';
 import "../style/support.css";
 
@@ -9,178 +9,138 @@ interface Props {
 }
 
 export function Support({ user, onBack }: Props) {
-  const [formData, setFormData] = useState({
-    subject: "",
-    category: "technique",
-    message: ""
+  // 1. Ajout de 'email' dans l'état initial (on peut pré-remplir avec user.email si disponible)
+  const [formData, setFormData] = useState({ 
+    email: user?.email || "", 
+    subject: "", 
+    category: "technique", 
+    message: "" 
   });
+  
+  useEffect(() => {
+    setFormData(prev => ({ ...prev, email: user?.email || "" }));
+  }, [user]);
+
+  const [isSent, setIsSent] = useState(false);
+
+  const themeClass = user.role === "enseignant" ? "theme-sage" : "theme-student";
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    alert(`Message envoyé ! Nous vous répondrons bientôt à ${user.email}`);
-    setFormData({ subject: "", category: "technique", message: "" });
+    setIsSent(true);
+    
+    // Simulation d'envoi
+    setTimeout(() => {
+      console.log("Données envoyées:", formData);
+      alert(`Message envoyé de la part de ${formData.email} !`);
+      setIsSent(false);
+      // 2. Réinitialisation incluant le champ email
+      setFormData({ email: user.email || "", subject: "", category: "technique", message: "" });
+    }, 800);
   };
 
   const faqs = [
-    {
-      question: "Comment réinitialiser mon mot de passe ?",
-      answer: "Cliquez sur 'Mot de passe oublié' sur la page de connexion et suivez les instructions envoyées par email."
-    },
-    {
-      question: "Comment accéder à mes cours ?",
-      answer: "Connectez-vous et cliquez sur l'onglet 'Cours' dans le menu principal pour voir tous vos cours."
-    },
-    {
-      question: "Puis-je télécharger les vidéos de cours ?",
-      answer: "Les vidéos ne sont pas téléchargeables pour des raisons de droits d'auteur, mais vous pouvez les visionner en illimité."
-    },
-    {
-      question: "Comment contacter un enseignant ?",
-      answer: "Utilisez le système de messagerie intégré disponible sur la page de chaque cours."
-    },
-    {
-      question: "Y a-t-il une application mobile ?",
-      answer: "Oui, notre application est disponible sur iOS et Android. Recherchez 'ApprentisSage' dans votre store."
-    }
-  ];
-
-  const resources = [
-    {
-      icon: <BookOpen size={24} />,
-      title: "Documentation",
-      description: "Guide complet d'utilisation de la plateforme",
-      link: "#"
-    },
-    {
-      icon: <Video size={24} />,
-      title: "Tutoriels vidéo",
-      description: "Vidéos explicatives pas à pas",
-      link: "#"
-    },
-    {
-      icon: <MessageCircle size={24} />,
-      title: "Forum communautaire",
-      description: "Posez vos questions à la communauté",
-      link: "#"
-    }
+    { q: "Puis-je télécharger les vidéos de cours ?", a: "Les vidéos ne sont pas téléchargeables pour des raisons de droits d'auteur, mais vous pouvez les visionner en illimité." },
+    { q: "Accès aux cours ?", a: "Tout est dans votre onglet 'Mes Formations'." },
+    { q: "Application mobile ?", a: "Disponible sur iOS et Android." }
   ];
 
   return (
-    <div className="support-container">
-      {/* HEADER */}
-      <header className="support-header">
-        <button onClick={onBack} className="back-btn">
-          ← Retour au tableau de bord
-        </button>
-        <h1>Centre d'aide et support</h1>
-        <p>Nous sommes là pour vous aider</p>
-      </header>
+    <div className={`support-page ${themeClass}`}>
+      <div className="bg-blob blob-1"></div>
+      <div className="bg-blob blob-2"></div>
 
-      <div className="support-content">
-        {/* CONTACT RAPIDE */}
-        <section className="contact-methods">
-          <h2>Contactez-nous</h2>
-          <div className="contact-grid">
-            <div className="contact-card">
-              <Mail size={32} />
-              <h3>Email</h3>
-              <p>support@apprentissage.com</p>
-              <span className="response-time">Réponse sous 24h</span>
-            </div>
-            <div className="contact-card">
-              <Phone size={32} />
-              <h3>Téléphone</h3>
-              <p>+1 (555) 123-4567</p>
-              <span className="response-time">Lun-Ven 9h-18h</span>
-            </div>
-            <div className="contact-card">
-              <MessageCircle size={32} />
-              <h3>Chat en direct</h3>
-              <p>Assistance instantanée</p>
-              <button className="chat-btn">Démarrer le chat</button>
-            </div>
+      <div className="support-wrapper">
+        <header className="glass-header">
+          <button type="button" title="back" onClick={onBack} className="minimal-back">
+            <ArrowLeft size={20} />
+          </button>
+          <div className="header-text">
+            <h1>Centre d'assistance</h1>
+            <p>Nous sommes là pour vous aider.</p>
           </div>
-        </section>
+        </header>
 
-        {/* FORMULAIRE DE CONTACT */}
-        <section className="contact-form-section">
-          <h2>Envoyer un message</h2>
-          <form onSubmit={handleSubmit} className="contact-form">
-            <div className="form-group">
-              <label htmlFor="subject">Objet</label>
-              <input
-                type="text"
-                id="subject"
-                value={formData.subject}
-                onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                placeholder="Ex: Problème d'accès à un cours"
-                required
-              />
+        <main className="support-grid">
+          <div className="glass-card main-form">
+            <div className="card-header">
+              <MessageSquare className="icon-primary" />
+              <h2>Nouveau message</h2>
             </div>
+            <form onSubmit={handleSubmit}>
+              {/* 3. Ajout du champ Email au-dessus ou dans une ligne dédiée */}
+              <div className="floating-group" style={{ marginBottom: '20px' }}>
+                <input 
+                  type="email" 
+                  placeholder="Votre adresse courriel" 
+                  value={formData.email}
+                  onChange={(e) => setFormData({...formData, email: e.target.value})}
+                  required 
+                />
+              </div>
 
-            <div className="form-group">
-              <label htmlFor="category">Catégorie</label>
-              <select
-                id="category"
-                value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              >
-                <option value="technique">Problème technique</option>
-                <option value="cours">Question sur un cours</option>
-                <option value="compte">Gestion de compte</option>
-                <option value="paiement">Facturation et paiement</option>
-                <option value="autre">Autre</option>
-              </select>
-            </div>
+              <div className="input-row">
+                <div className="floating-group">
+                  <input 
+                    type="text" 
+                    placeholder="Sujet" 
+                    value={formData.subject}
+                    onChange={(e) => setFormData({...formData, subject: e.target.value})}
+                    required 
+                  />
+                </div>
+                <div className="floating-group">
+                  <select 
+                    aria-label="category"
+                    value={formData.category}
+                    onChange={(e) => setFormData({...formData, category: e.target.value})}
+                  >
+                    <option value="technique">Technique</option>
+                    <option value="pedagogique">Pédagogique</option>
+                    <option value="compte">Mon Compte</option>
+                  </select>
+                </div>
+              </div>
 
-            <div className="form-group">
-              <label htmlFor="message">Message</label>
-              <textarea
-                id="message"
+              <textarea 
+                placeholder="Comment pouvons-nous vous aider ?" 
+                rows={5}
                 value={formData.message}
-                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                placeholder="Décrivez votre problème ou votre question..."
-                rows={6}
+                onChange={(e) => setFormData({...formData, message: e.target.value})}
                 required
-              />
+              ></textarea>
+
+              <button type="submit" className="glow-button" disabled={isSent}>
+                <span>{isSent ? "Envoi..." : "Envoyer le message"}</span>
+                <Send size={18} />
+              </button>
+            </form>
+          </div>
+
+          <aside className="support-sidebar">
+            <div className="glass-card faq-compact">
+              <div className="card-header">
+                <HelpCircle className="icon-primary" />
+                <h2>FAQ</h2>
+              </div>
+              <div className="faq-mini-list">
+                {faqs.map((item, i) => (
+                  <details key={i}>
+                    <summary>{item.q}</summary>
+                    <p>{item.a}</p>
+                  </details>
+                ))}
+              </div>
             </div>
 
-            <button type="submit" className="submit-btn">
-              <Send size={20} />
-              Envoyer le message
-            </button>
-          </form>
-        </section>
-
-        {/* RESSOURCES */}
-        <section className="resources-section">
-          <h2>Ressources utiles</h2>
-          <div className="resources-grid">
-            {resources.map((resource, index) => (
-              <a href={resource.link} key={index} className="resource-card">
-                <div className="resource-icon">{resource.icon}</div>
-                <h3>{resource.title}</h3>
-                <p>{resource.description}</p>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section className="faq-section">
-          <h2>
-            <HelpCircle size={28} />
-            Questions fréquentes
-          </h2>
-          <div className="faq-list">
-            {faqs.map((faq, index) => (
-              <details key={index} className="faq-item">
-                <summary>{faq.question}</summary>
-                <p>{faq.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
+            <div className="glass-card contact-pill">
+              <div className="pill-content">
+                <Mail size={20} />
+                <span>support@apprentissage.com</span>
+              </div>
+            </div>
+          </aside>
+        </main>
       </div>
     </div>
   );

@@ -315,3 +315,116 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+/* ============================================================
+   DARK MODE - FORMATIONS LIST
+   ============================================================ */
+
+[data-theme="dark"] {
+  /* Variables spécifiques */
+  --bg-dark-page: #0f172a;
+  --bg-dark-card: #1e293b;
+  --bg-dark-section: #151f2e;
+  --border-dark: #334155;
+  --text-dark-main: #f8fafc;
+  --text-dark-muted: #94a3b8;
+}
+
+[data-theme="dark"] body, 
+[data-theme="dark"] .formation-page-container {
+  background-color: var(--bg-dark-page);
+  color: var(--text-dark-main);
+}
+
+/* Toolbar & Filtres */
+[data-theme="dark"] .toolbar {
+  background: var(--bg-dark-card);
+  border-color: var(--border-dark);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .search-field {
+  background: var(--bg-dark-page);
+  border-color: var(--border-dark);
+  color: white;
+}
+
+[data-theme="dark"] .category-filter-wrapper {
+  background: #1e293b;
+  border-color: var(--border-dark);
+}
+
+[data-theme="dark"] .category-select {
+  color: var(--color-sage-light);
+}
+
+/* Cartes de Formation */
+[data-theme="dark"] .formation-detailed-card {
+  background: var(--bg-dark-card);
+  border-color: var(--border-dark);
+}
+
+[data-theme="dark"] .info-header h3 {
+  color: white;
+}
+
+[data-theme="dark"] .formation-description {
+  color: var(--text-dark-muted);
+}
+
+/* Badges */
+[data-theme="dark"] .card-tag {
+  background: rgba(0, 101, 124, 0.2);
+  color: #4090a6;
+}
+
+[data-theme="dark"] .student-count-tag {
+  background: rgba(22, 101, 52, 0.2);
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.2);
+}
+
+/* Section des cours (Modules) */
+[data-theme="dark"] .formation-cours-section {
+  background: var(--bg-dark-section);
+  border-top-color: var(--border-dark);
+}
+
+[data-theme="dark"] .mini-cours-badge-link {
+  background-color: var(--bg-dark-card);
+  border-color: var(--border-dark);
+  color: var(--text-dark-main);
+}
+
+[data-theme="dark"] .mini-cours-badge-link:hover {
+  border-color: var(--color-sage-light);
+  background-color: var(--bg-dark-page);
+}
+
+/* Mode Édition */
+[data-theme="dark"] .formation-detailed-card.is-editing {
+  border-color: #10b981;
+  background: #152923; /* Teinte verte très sombre */
+}
+
+[data-theme="dark"] .edit-input-title, 
+[data-theme="dark"] .edit-input-desc {
+  background: var(--bg-dark-page);
+  border-color: var(--border-dark);
+  color: white;
+}
+
+[data-theme="dark"] .cours-select-pill {
+  background: var(--bg-dark-page);
+  border-color: var(--border-dark);
+  color: var(--text-dark-muted);
+}
+
+/* Boutons */
+[data-theme="dark"] .btn-icon-edit {
+  background: #334155;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .btn-icon-edit:hover {
+  background: #475569;
+}
