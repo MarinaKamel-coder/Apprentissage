@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, BookOpen, GraduationCap, Play, User as UserIcon } from "lucide-react";
 import type { Cours } from "../../types/cours";
 import type { Categorie } from "../../types/categorie";
-import "../../style/CoursesPage.css";
+import "../../style/teacher/CoursPage.css";
 import { getAuthHeaders } from "../../services/api";
 
 // Interface mise à jour pour inclure l'enseignant (user)

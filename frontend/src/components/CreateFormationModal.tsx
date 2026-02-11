@@ -120,7 +120,7 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
           <div className="title-with-icon">
             <h2>Nouvelle Formation</h2>
           </div>
-          <button type='button' title='closeButton' onClick={onClose} className="btn-close"><X size={24} /></button>
+          <button type='button' title='closeButton' onClick={onClose} className="close-button"><X size={24} /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="modal-body-scroll">

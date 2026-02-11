@@ -121,7 +121,7 @@ export const CreateQuizModal: React.FC<Props> = ({
           <div>
             <h2>Créer un Nouveau Quiz</h2>
           </div>
-          <button type='button' title='closeButton' onClick={onClose} className="close-btn"><X size={24} /></button>
+          <button type='button' title='close-Button' onClick={onClose} className="close-Button"><X size={24} /></button>
         </header>
 
         <div className="modal-body scrollable">
