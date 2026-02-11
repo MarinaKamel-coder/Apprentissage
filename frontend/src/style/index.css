@@ -48,8 +48,7 @@ body {
 .header {
   position: sticky;
   top: 0;
-  z-index: 100;
-  backdrop-filter: blur(10px);       
+  z-index: 100;      
   background: linear-gradient(90deg, rgb(6, 173, 56), rgb(13, 54, 91));
   color: white;
   padding: 1rem 2rem;
@@ -291,7 +290,7 @@ body {
 }
 
 /* Modal */
-.modal-overlay {
+.modal-over {
   position: fixed;
   top: 0;
   left: 0;
@@ -694,8 +693,9 @@ button[type="submit"]:hover {
 [data-theme="dark"] .star.active { color: #facc15; } /* gold star */
 
 /* === MODALS === */
-[data-theme="dark"] .modal-overlay {
+[data-theme="dark"] .modal-over {
   background: rgba(0, 0, 0, 0.7);
+  color: white;
 }
 [data-theme="dark"] .modal {
   background: var(--background-panel);
@@ -703,6 +703,10 @@ button[type="submit"]:hover {
 }
 [data-theme="dark"] .modal.border-teacher {
   border-color: var(--color-blue);
+}
+[data-theme="dark"] .tabs button {
+  color: #ffffff !important;  
+  transition: all 0.3s ease;
 }
 [data-theme="dark"] .modal .tabs button.active.student {
   background-color: var(--color-green);

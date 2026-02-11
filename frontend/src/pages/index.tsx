@@ -236,7 +236,7 @@ const toggleDarkMode = () => {
 
       {/* AUTH MODAL */}
       {authMode && (
-        <div className="modal-overlay">
+        <div className="modal-over">
           <div className={`modal ${userType === 'student' ? 'border-student' : 'border-teacher'}`}>
             <button type="button" className="close" title="Le X button" onClick={() => setAuthMode(null)}>
               <X />
