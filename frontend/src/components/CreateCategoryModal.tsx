@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Tag } from 'lucide-react';
 import { createCategorie } from '../services/api';
-import '../style/DashboardTeacher.css';
+import '../style/teacher/DashboardTecher.css';
 
 interface Props {
   onClose: () => void;

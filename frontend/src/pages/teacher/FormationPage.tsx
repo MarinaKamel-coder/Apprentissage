@@ -19,7 +19,7 @@ import type { Formation } from '../../types/formation';
 import type { Cours } from '../../types/cours';
 
 // Style
-import "../../style/FormationPage.css";
+import "../../style/teacher/FormationPage.css";
 
 export function FormationPage() {
   // --- ÉTATS ---

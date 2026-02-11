@@ -9,7 +9,7 @@ import type { Quiz } from '../../types/quiz';
 import type { Formation } from '../../types/formation';
 import type { Cours } from '../../types/cours';
 
-import '../../style/QuizPage.css';
+import '../../style/teacher/QuizPage.css';
 
 interface QuizPageProps {
   

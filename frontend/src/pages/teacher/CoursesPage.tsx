@@ -19,7 +19,7 @@ import { EditCoursModal } from '../../components/EditCoursModal';
 import { LeconView } from '../../components/LeconView';
 
 // Style
-import '../../style/CoursesPage.css';
+import '../../style/teacher/CoursPage.css';
 
 interface CoursesPageProps {
   onAddQuiz?: () => void;

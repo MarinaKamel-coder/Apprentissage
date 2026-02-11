@@ -381,12 +381,12 @@
 }
 
 .q-badge {
-    background: #eef7f9;
+    background: transparent;
     color: #00657C;
     padding: 6px 14px;
     border-radius: 8px;
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 1.2rem;
 }
 
 .q-input-text {
@@ -453,24 +453,46 @@
     gap: 15px;
 }
 
+.btn-save, .btn-cancel {
+  flex: 1;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display:flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
 .btn-save {
-    background: linear-gradient(135deg, #00657C, #004d5d);
-    color: white;
-    padding: 14px 30px;
-    border-radius: 14px;
-    border: none;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    transition: all 0.3s ease;
+  background-color: #3b82f6;
+  color: white;
+  border: none;
 }
 
 .btn-save:hover:not(:disabled) {
-    box-shadow: 0 8px 20px rgba(0, 77, 93, 0.3);
-    transform: translateY(-2px);
+  background-color: #2563eb;
 }
+
+.btn-cancel {
+  background-color: #ef6916b1;
+  color: #eeeff1;
+  border: 1px solid #d1d5db;
+}
+
+.btn-cancel:hover:not(:disabled) {
+  background-color: #e87d3bc5;
+  color: #1e293b;
+}
+
+.btn-save:disabled, .btn-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 
 .btn-add-q {
     width: 100%;
