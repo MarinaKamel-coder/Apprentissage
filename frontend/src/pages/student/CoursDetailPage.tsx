@@ -4,7 +4,7 @@ import { ArrowLeft, BookOpen, PlayCircle, User as UserIcon, GraduationCap } from
 import { LeconView } from "../../components/LeconView";
 import StudentQuiz from "../../components/StudentQuiz";
 import type { Lecon } from "../../types/lecon";
-import "../../style/CoursesPage.css";
+import "../../style/teacher/CoursPage.css";
 import { getAuthHeaders } from "../../services/api";
 
 interface CoursDetail {

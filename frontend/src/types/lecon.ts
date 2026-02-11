@@ -12,5 +12,6 @@ export interface Lecon {
     coursId: string;
     cours?: Cours;
     quizId?: string | null;      
-    quiz?: Quiz | null;          
+    quiz?: Quiz | null;    
+    createdAt: Date;      
 }

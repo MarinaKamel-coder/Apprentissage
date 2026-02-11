@@ -134,7 +134,7 @@ export function FormationPage() {
     <div className="formation-page-container fade-in">
       {/* TOOLBAR RECHERCHE & FILTRE */}
       <div className="toolbar">
-        <div className="search-input-wrapper" style={{ flex: 1 }}>
+        <div className="search-input-wrapper">
           <Search className="search-icon" size={18} />
           <input 
             type="text" 
@@ -148,6 +148,7 @@ export function FormationPage() {
         <div className="category-filter-wrapper">
           <Layers size={18} className="filter-icon" />
           <select 
+            aria-label='category-select'
             className="category-select"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
