@@ -1,7 +1,7 @@
 import React from 'react';
 import { X, CheckCircle2, Circle } from 'lucide-react';
 import type { Quiz } from '../types/quiz';
-import '../style/teacher/QuizPage.css';
+import '../style/QuizPage.css';
 
 export const ViewQuizModal = ({ quiz, onClose }: { quiz: Quiz, onClose: () => void }) => {
   return (

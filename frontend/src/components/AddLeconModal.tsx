@@ -4,7 +4,7 @@ import { X, Video, AlignLeft, Tag, Save, Plus, FileText } from 'lucide-react';
 import ReactQuill from 'react-quill-new'
 import 'react-quill-new/dist/quill.snow.css'; 
 import { createLecon, updateLecon } from '../services/api';
-import '../style/teacher/CoursPage.css';
+import '../style/CoursesPage.css';
 
 interface AddLeconModalProps {
   coursId: string;
