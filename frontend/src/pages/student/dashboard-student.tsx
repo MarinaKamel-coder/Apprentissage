@@ -437,6 +437,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
 
               <div className="search-filters-dropdown-student">
                 <select
+                aria-label="select-flter"
                   value={selectedFilter}
                   onChange={(e) => setSelectedFilter(e.target.value)}
                 >
@@ -545,6 +546,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
 
                 <div className="search-filters-dropdown-student">
                   <select
+                  aria-label="select-flter"
                     value={myItemsFilter}
                     onChange={(e) => setMyItemsFilter(e.target.value)}
                   >

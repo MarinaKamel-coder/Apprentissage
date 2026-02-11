@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Globe, Mail, Search, ChevronRight, Layout, PlusCircle, Moon, Sun, ChevronLeft, LogOut, User as UserIcon, Settings, LineChart} from 'lucide-react';
-import { Link } from 'react-router-dom';
+
 
 // Types
 import type { User } from '../../types/user';
@@ -21,8 +21,8 @@ import { ProfileModal } from '../../components/ProfileModal';
 import { getAllFormations, getAllCategories,getAllCours } from '../../services/api';
 
 // Styles
-import '../../style/DashboardTeacher.css'; 
-import '../../style/QuizPage.css';
+import '../../style/teacher/DashboardTecher.css'; 
+import '../../style/teacher/QuizPage.css';
 import { API_BASE_URL } from '../../config';
 
 interface Props {
@@ -32,7 +32,9 @@ interface Props {
 
 export function DashboardTeacher({ user, onLogout }: Props) {
   // --- ÉTATS PRINCIPAUX ---
-  const [activeTab, setActiveTab] = useState('accueil');
+  const [activeTab, setActiveTab] = useState(() => {
+  return localStorage.getItem('teacherActiveTab') || 'accueil';
+  });
   const [formations, setFormations] = useState<Formation[]>([]);
   const [cours, setCours] = useState<Cours[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
@@ -45,7 +47,9 @@ export function DashboardTeacher({ user, onLogout }: Props) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [showProfileMenu, setShowProfileMenu] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+  return localStorage.getItem('theme') === 'dark';
+});
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Implementation de modal de profil
@@ -103,9 +107,24 @@ export function DashboardTeacher({ user, onLogout }: Props) {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    localStorage.setItem('teacherActiveTab', activeTab);
+  }, [activeTab]);
+
+  useEffect(() => {
+  if (darkMode) {
+    document.documentElement.setAttribute("data-theme", "dark");
+    localStorage.setItem('theme', 'dark');
+  } else {
+    document.documentElement.setAttribute("data-theme", "light");
+    localStorage.setItem('theme', 'light');
+  }
+}, [darkMode]);
+
+
   // Fermer le menu au clic extérieur
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+  const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setShowProfileMenu(false);
       }
@@ -131,10 +150,10 @@ export function DashboardTeacher({ user, onLogout }: Props) {
     Math.ceil(cours.length / itemsPerPage)
   ) || 1;
 
-  const toggleDarkMode = () => {
-    setDarkMode(!darkMode);
-    document.documentElement.setAttribute("data-theme", !darkMode ? "dark" : "light");
-  };
+const toggleDarkMode = () => {
+  setDarkMode(!darkMode);
+};
+
 
   return (
     <div className="dashboard-teacher-container">
@@ -298,7 +317,7 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                 </div>
 
                 {/* SECTION COURS */}
-                <div className="section-group" style={{ marginTop: '40px' }}>
+                <div className="section-group">
                   <h2 className="section-title">Mes Cours</h2>
                   <div className="formations-grid">
                     {currentCours.map((item) => (
@@ -330,7 +349,7 @@ export function DashboardTeacher({ user, onLogout }: Props) {
 
                 {/* --- PAGINATION UNIQUE POUR TOUTE LA PAGE --- */}
                 {totalPages > 1 && (
-                  <div className="pagination" style={{ marginTop: '50px', borderTop: '1px solid #eee', paddingTop: '20px' }}>
+                  <div className="pagination">
                     <button 
                       type='button' 
                       title='pagination'

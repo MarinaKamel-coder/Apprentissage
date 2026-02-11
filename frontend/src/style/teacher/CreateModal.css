@@ -1,0 +1,667 @@
+:root {
+  --modal-bg: #ffffff;
+  --modal-header-bg: #ffffff;
+  --modal-text: #1e293b;
+  --modal-label: #475569;
+  --modal-border: #d1d5db;
+  --modal-input-bg: #ffffff;
+  --modal-overlay: rgba(15, 23, 42, 0.7);
+  --accent-primary: #3b82f6;
+  --accent-sage: #00657C;
+  --btn-cancel: #f1f5f9;
+  --btn-cancel-text: #64748b;
+}
+
+[data-theme="dark"] {
+  --modal-bg: #1e293b;        /* Bleu nuit des captures */
+  --modal-header-bg: #1e293b;
+  --modal-text: #f8fafc;
+  --modal-label: #94a3b8;
+  --modal-border: #334155;
+  --modal-input-bg: #0f172a;  /* Fond sombre pour les inputs */
+  --modal-overlay: rgba(2, 6, 17, 0.85);
+  --btn-cancel: #334155;
+  --btn-cancel-text: #cbd5e1;
+}
+
+
+/* --- OVERLAY --- */
+.modal-overlay {
+  position: relative;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(15, 23, 42, 0.8); 
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-height: 90vh;
+  z-index: 1000;
+  overflow: hidden;
+  padding: 1rem;
+}
+
+/* --- CONTENEUR MODALE --- */
+.modal-content {
+  background: #ffffff;
+  width: 100%;
+  max-width: 880px;
+  border-radius: 16px;
+  padding: 2rem;
+  position: relative;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+/* --- BOUTON FERMER --- */
+.close-button {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: #f1f5f9;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-button:hover {
+  background: #fee2e2;
+  color: #ef4444;
+  transform: rotate(90deg);
+}
+
+/* --- HEADER --- */
+.modal-header {
+  margin-bottom: 1.5rem;
+}
+
+.modal-header h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+}
+
+/* --- SECTION IMAGE UPLOAD --- */
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.5rem;
+}
+
+.image-upload {
+  width: 100%;
+  height: 180px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  transition: all 0.2s ease;
+}
+
+.image-upload:hover {
+  border-color: #3b82f6;
+  background-color: #eff6ff;
+}
+
+.image-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- INPUTS & SELECTS --- */
+.input-group {
+  margin-bottom: 1.25rem;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.5rem;
+}
+
+.form-input, .form-select {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background-color: #fff;
+  font-size: 0.95rem;
+  color: #1e293b;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-input:focus, .form-select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* --- AJOUT RAPIDE CATEGORIE --- */
+.quick-add-container {
+  background: #f0fdf4; /* Vert très léger */
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid #bcf0da;
+}
+
+.new-cat-focus {
+  border-color: #10b981 !important;
+}
+
+.input-help-text {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.add-option {
+  font-weight: 600;
+  color: #2563eb;
+  background-color: #f8fafc;
+}
+
+/* --- FOOTER & BOUTONS --- */
+.modal-footer {
+  flex-shrink: 0;
+  padding: 1.25rem 2rem;
+  background-color: transparent !important;
+  border-top: 1px solid #334155;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 0 !important;
+}
+
+.btn-primary, .btn-secondary {
+  flex: 1;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-primary {
+  background-color: #3b82f6;
+  color: white;
+  border: none;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #2563eb;
+}
+
+.btn-secondary {
+  background-color: #ef6916b1;
+  color: #eeeff1;
+  border: 1px solid #d1d5db;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #e87d3bc5;
+  color: #1e293b;
+}
+
+.btn-primary:disabled, .btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* --- ERREURS --- */
+.quiz-error, .error-alert {
+  margin: 1rem 2rem;
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* --- ANIMATIONS --- */
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Scrollbar personnalisée pour la modale */
+.modal-content::-webkit-scrollbar {
+  width: 6px;
+}
+.modal-content::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
+}
+
+
+.modal-body-scroll {
+  flex-grow: 1;
+  overflow-y: auto; /* Active le scroll uniquement ici */
+  padding: 2rem;
+}
+.cours-selection-grid {
+  max-height: 200px;
+  overflow-y: auto;
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background-color: transparent;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+/* ============================================================
+   5. ÉDITEUR REACT-QUILL (SPÉCIFIQUE LEÇON)
+   ============================================================ */
+.quill-container {
+  margin-top: 5px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--modal-border);
+}
+
+/* On garde le fond blanc pour l'édition (meilleur rendu des couleurs) */
+.quill-container .ql-toolbar.ql-snow {
+  background: #f8fafc !important;
+  border: none !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.quill-container .ql-container.ql-snow {
+  background: white !important;
+  border: none !important;
+  min-height: 200px;
+  color: #1e293b;
+}
+
+/* Masquer le tooltip buggé de Quill */
+.ql-tooltip { display: none !important; }
+.modal-actions{
+  flex-shrink: 0;
+  padding: 1.25rem 2rem;
+  background-color: var(--modal-header-bg);
+  border-top: 1px solid var(--modal-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+.btn-primary, .btn-link {
+  flex: 1;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-primary {
+  background-color: #3b82f6;
+  color: white;
+  border: none;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #2563eb;
+}
+
+.btn-link {
+  background-color: #ef6916b1;
+  color: #eeeff1;
+  border: 1px solid #d1d5db;
+}
+
+.btn-link:hover:not(:disabled) {
+  background-color: #e87d3bc5;
+  color: #1e293b;
+}
+
+.btn-primary:disabled, .btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   LECON VIEWER - STRUCTURE UNIFIÉE
+   ============================================================ */
+
+.lecon-viewer-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* Titres des sections (Vidéo / Support) */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--accent-sage, #00657C);
+}
+
+/* Conteneurs de sections */
+.video-section, .lecon-body-section {
+  background: var(--modal-input-bg, #ffffff);
+  border-radius: 16px;
+  padding: 2rem;
+  border: 1px solid var(--modal-border, #d1d5db);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+/* ============================================================
+   RENDU DU CONTENU (QL-EDITOR)
+   ============================================================ */
+
+.lecon-body-render {
+  line-height: 1.7;
+  font-size: 1.1rem;
+  color: var(--modal-text, #1e293b);
+}
+
+/* Important: Héritage des styles Quill pour les listes et polices */
+.lecon-body-render.ql-editor {
+  padding: 0 !important; /* On utilise le padding du parent section */
+  height: auto;
+  overflow-y: visible;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ============================================================
+   DARK MODE (BASÉ SUR TES CAPTURES)
+   ============================================================ */
+
+[data-theme="dark"] .video-section,
+[data-theme="dark"] .lecon-body-section {
+  background-color: #0f172a; /* Bleu nuit profond des inputs */
+  border-color: #334155;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .lecon-body-render {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .section-title {
+  color: #4fd1c5; /* Turquoise de tes boutons pour les titres en dark */
+}
+
+/* ============================================================
+   DÉTAILS HTML INTERNES (TITRES, LISTES, BLOCKQUOTES)
+   ============================================================ */
+
+.lecon-body-render h1, .lecon-body-render h2 {
+  border-bottom: 1px solid var(--modal-border);
+  padding-bottom: 0.5rem;
+  margin-top: 2rem;
+}
+
+.lecon-body-render blockquote {
+  border-left: 4px solid #4fd1c5;
+  background: rgba(79, 209, 197, 0.1);
+  padding: 1rem 1.5rem;
+  margin: 1.5rem 0;
+  border-radius: 0 8px 8px 0;
+  font-style: italic;
+}
+
+.lecon-body-render img {
+  max-width: 100%;
+  border-radius: 12px;
+  margin: 1.5rem 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Vidéo iframe responsive */
+.video-section iframe {
+  border-radius: 12px;
+  background: #000;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .lecon-viewer-container { padding: 0.75rem; }
+  .video-section, .lecon-body-section { padding: 1.25rem; }
+  .video-section iframe { height: 300px; }
+}
+
+/* ============================================================
+   CONFIGURATION COMPLÈTE DE L'ÉDITEUR QUILL (REACT-QUILL)
+   ============================================================ */
+
+/* 1. Suppression définitive de la bulle noire/bleue (Tooltip) */
+/* Ce bloc règle le problème visible dans votre inspecteur (ql-tooltip ql-hidden) */
+.ql-tooltip, 
+.ql-snow .ql-tooltip,
+.ql-hidden {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important; /* Permet aux clics de traverser l'élément */
+    z-index: -9999 !important;      /* Le place tout au fond */
+    height: 0 !important;
+    width: 0 !important;
+    overflow: hidden !important;
+    position: absolute !important;
+    left: -10000px !important;       /* L'envoie très loin de l'écran */
+}
+/* 2. Style du conteneur principal */
+.quill-container {
+    margin-top: 8px;
+    border-radius: 8px;
+    background-color: #fff;
+}
+
+/* 3. Barre d'outils (Toolbar) */
+.quill-container .ql-toolbar.ql-snow {
+    position: relative !important;
+    z-index: 10 !important;          /* Plus élevé que n'importe quel bug de Quill */
+    background-color: white !important;
+}
+
+/* Force l'affichage des groupes de boutons (formats) */
+.ql-snow.ql-toolbar .ql-formats {
+    position: relative !important;
+    z-index: 11 !important;
+}
+
+/* 4. Zone d'édition (Editor) */
+.quill-container .ql-container.ql-snow {
+    border: 1px solid #cbd5e0 !important;
+    border-top: none !important; /* Fusionne avec la barre d'outils */
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    min-height: 200px;
+    max-height: 300px !important; /* Limite la taille de la zone de texte */
+    overflow-y: auto !important;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+}
+
+.ql-editor {
+    min-height: 200px;
+    outline: none !important; /* Supprime la bordure bleue au clic */
+    line-height: 1.6;
+}
+
+/* Style du texte à l'intérieur de l'éditeur */
+.ql-editor p {
+    margin-bottom: 1em;
+}
+.ql-container.ql-snow {
+    min-height: 150px !important;
+    max-height: 300px; /* Limite la zone d'écriture avant de scroller à l'intérieur */
+    overflow-y: auto;
+}
+
+/* 5. Rendu du contenu (Mode Lecture / Preview) */
+.lecon-body-render.ql-editor {
+    padding: 0;
+    overflow-y: visible;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    color: #2d3748;
+}
+
+.lecon-body-render.ql-editor h1 {
+    font-size: 1.8rem;
+    margin-bottom: 0.8rem;
+    border-bottom: 1px solid #edf2f7;
+    padding-bottom: 10px;
+    color: #1a202c;
+}
+
+.lecon-body-render.ql-editor img {
+    max-width: 100%;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+} 
+
+/* ============================================================
+   DARK MODE POUR REACT-QUILL (Spécifique Modale Leçon)
+   ============================================================ */
+
+/* Conteneur principal de l'éditeur */
+[data-theme="dark"] .quill-container {
+    border: 1px solid var(--modal-border) !important;
+    background-color: rgb(32, 31, 31) !important;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* 1. Barre d'outils (Toolbar) */
+[data-theme="dark"] .ql-toolbar.ql-snow {
+    background-color: #1e293b !important; 
+    border: none !important;
+    border-bottom: 1px solid var(--modal-border) !important;
+}
+
+
+[data-theme="dark"] .ql-snow .ql-stroke {
+    stroke: #46b2d9 !important;
+}
+
+[data-theme="dark"] .ql-snow .ql-fill {
+    fill: #738190 !important;
+}
+
+[data-theme="dark"] .ql-snow .ql-picker {
+    color: #f0d4d4 !important; 
+}
+
+/* 3. Zone d'écriture (Editor) */
+[data-theme="dark"] .ql-container.ql-snow {
+    background-color: #0f172a !important; 
+    border: none !important;
+}
+
+[data-theme="dark"] .ql-editor {
+    color: #f8fafc !important; 
+    min-height: 200px;
+    font-family: inherit;
+}
+
+[data-theme="dark"] .ql-editor.ql-blank::before {
+    color: #64748b !important;
+    font-style: italic;
+}
+
+
+[data-theme="dark"] .ql-snow .ql-picker-options {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    border: 1px solid var(--modal-border) !important;
+}
+
+/* ============================================================
+   BOUTONS DE LA MODALE 
+   ============================================================ */
+
+[data-theme="dark"] .modal-actions {
+    display: flex;
+    justify-content: center; 
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background-color: var(--modal-bg);
+    border-top: 1px solid var(--modal-border);
+}
+
+
+[data-theme="dark"] .btn-link {
+    background-color: #a35233 !important; 
+    color: #ffffff !important;
+    border: none !important;
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    flex: 0 1 auto; 
+    min-width: 150px;
+}
+
+
+[data-theme="dark"] .btn-primary {
+    background-color: #4fd1c5 !important; 
+    color: #0f172a !important; 
+    border: none !important;
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 700;
+    flex: 0 1 auto;
+    min-width: 180px;
+}
+
+[data-theme="dark"] .btn-primary:hover {
+    background-color: #38b2ac !important;
+}

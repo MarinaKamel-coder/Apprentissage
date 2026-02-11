@@ -3,7 +3,7 @@ import { X, Check, BookOpen, Layout, Loader2 } from 'lucide-react';
 import { createFormation, updateCours, getAllCategories } from '../services/api';
 import type { Cours } from '../types/cours';
 import type { Categorie } from '../types/categorie';
-import '../style/DashboardTeacher.css'; 
+import '../style/teacher/CreateModal.css'; 
 
 interface Props {
   isOpen: boolean;
@@ -120,10 +120,10 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
           <div className="title-with-icon">
             <h2>Nouvelle Formation</h2>
           </div>
-          <button type='button' title='closeButton' onClick={onClose} className="btn-close"><X size={24} /></button>
+          <button type='button' title='closeButton' onClick={onClose} className="close-button"><X size={24} /></button>
         </div>
 
-        <form onSubmit={handleSubmit} className="modal-body">
+        <form onSubmit={handleSubmit} className="modal-body-scroll">
           {error && <div className="error-message">{error}</div>}
 
           <div className="form-group">
@@ -216,15 +216,16 @@ export function CreateFormationModal({ isOpen, coursList, onClose, onSuccess }: 
             </div>
           </div>
 
-          <div className="modal-footer">
-            <button type="button" onClick={onClose} className="btn-secondary" disabled={loading}>
-              Annuler
-            </button>
-            <button type="submit" className="btn-primary" disabled={loading}>
-              {loading ? <Loader2 className="animate-spin" size={18} /> : "Créer la formation"}
-            </button>
-          </div>
+
         </form>
+        <div className="modal-footer">
+          <button type="button" onClick={onClose} className="btn-secondary" disabled={loading}>
+            Annuler
+          </button>
+          <button type="submit" onClick={(e) => handleSubmit(e as any)} className="btn-primary" disabled={loading}>
+            {loading ? <Loader2 className="animate-spin" size={18} /> : "Créer la formation"}
+          </button>
+        </div>
       </div>
     </div>
   );

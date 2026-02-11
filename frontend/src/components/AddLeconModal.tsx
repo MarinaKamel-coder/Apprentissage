@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { X, Video, AlignLeft, Tag, Save, Plus, FileText } from 'lucide-react';
-// 1. Importez ReactQuill et son style
 import ReactQuill from 'react-quill-new'
 import 'react-quill-new/dist/quill.snow.css'; 
 import { createLecon, updateLecon } from '../services/api';
-import '../style/CoursesPage.css';
+import '../style/teacher/CreateModal.css';
 
 interface AddLeconModalProps {
   coursId: string;
@@ -86,13 +85,13 @@ export const AddLeconModal: React.FC<AddLeconModalProps> = ({ coursId, leconToEd
 
   return (
     <div className="modal-overlay">
-      <div className="modal-content" style={{ maxWidth: '800px' }}> {/* Modale un peu plus large pour l'éditeur */}
+      <div className="modal-content" style={{ maxWidth: '800px' }}> 
         <header className="modal-header">
           <div className="modal-title">
             <Plus size={20} className="text-sage" />
             <h2>{leconToEdit ? "Modifier la section" : "Ajouter une nouvelle section"}</h2>
           </div>
-          <button type='button' title='close-button' className="ferm-button" onClick={onClose}><X size={24} /></button>
+          <button type='button' title='close-button' className="close-button" onClick={onClose}><X size={24} /></button>
         </header>
 
         <form onSubmit={handleSubmit} className="modal-form">

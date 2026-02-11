@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { createCours, getAllCategories, createCategorie, uploadCoursImage } from '../services/api';
 import type { Formation } from '../types/formation';
-import '../style/DashboardTeacher.css';
+import '../style/teacher/CreateModal.css';
 
 interface Props {
   formations: Formation[];

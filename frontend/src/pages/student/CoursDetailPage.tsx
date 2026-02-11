@@ -4,6 +4,7 @@ import { ArrowLeft, BookOpen, PlayCircle, User as UserIcon, GraduationCap } from
 import { LeconView } from "../../components/LeconView";
 import StudentQuiz from "../../components/StudentQuiz";
 import type { Lecon } from "../../types/lecon";
+
 import "../../style/student/detailsPage/cours.css"
 import "../../style/student/detailsPage/darkmode.css"
 import { Sun, Moon } from "lucide-react";

@@ -48,9 +48,14 @@ body {
 .header {
   position: sticky;
   top: 0;
+<<<<<<< HEAD
   z-index: 100;
   backdrop-filter: blur(10px);       
   background: linear-gradient(90deg, rgb(13, 54, 91), rgb(6, 173, 56) );
+=======
+  z-index: 100;      
+  background: linear-gradient(90deg, rgb(6, 173, 56), rgb(13, 54, 91));
+>>>>>>> b19d9f18d83f50881af0563d3d2e6ed7c3e76b30
   color: white;
   padding: 1rem 2rem;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); 
@@ -297,7 +302,7 @@ body {
 }
 
 /* Modal */
-.modal-overlay {
+.modal-over {
   position: fixed;
   top: 0;
   left: 0;
@@ -701,8 +706,9 @@ button[type="submit"]:hover {
 [data-theme="dark"] .star.active { color: #facc15; } /* gold star */
 
 /* === MODALS === */
-[data-theme="dark"] .modal-overlay {
+[data-theme="dark"] .modal-over {
   background: rgba(0, 0, 0, 0.7);
+  color: white;
 }
 
 [data-theme="dark"] .modal {
@@ -713,7 +719,14 @@ button[type="submit"]:hover {
 [data-theme="dark"] .modal.border-teacher {
   border-color: var(--color-blue);
 }
+<<<<<<< HEAD
 
+=======
+[data-theme="dark"] .tabs button {
+  color: #ffffff !important;  
+  transition: all 0.3s ease;
+}
+>>>>>>> b19d9f18d83f50881af0563d3d2e6ed7c3e76b30
 [data-theme="dark"] .modal .tabs button.active.student {
   background-color: var(--color-green);
   color: var(--text-main);

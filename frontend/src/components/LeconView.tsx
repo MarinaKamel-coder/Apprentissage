@@ -2,7 +2,7 @@ import React from 'react';
 // On retire ReactMarkdown si on utilise un éditeur visuel
 import { FileText, PlayCircle } from 'lucide-react';
 import type { Lecon } from '../types/lecon';
-import '../style/CoursesPage.css';
+import '../style/teacher/CreateModal.css';
 
 interface LeconViewProps {
   lecon: Lecon;

@@ -3,8 +3,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, BookOpen, GraduationCap, Play, User as UserIcon } from "lucide-react";
 import type { Cours } from "../../types/cours";
 import type { Categorie } from "../../types/categorie";
-import "../../style/student/detailsPage/formation.css"
-import "../../style/student/detailsPage/darkmode.css"
+import "../../style/student/detailsPage/formation.css";
+import "../../style/student/detailsPage/darkmode.css";
 import { getAuthHeaders } from "../../services/api";
 import { Sun, Moon } from "lucide-react";
 

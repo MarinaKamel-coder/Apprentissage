@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Plus, Edit2, Trash2, MessageSquare, BookOpen, 
   Eye, X, Users, Settings 
@@ -19,7 +19,7 @@ import { EditCoursModal } from '../../components/EditCoursModal';
 import { LeconView } from '../../components/LeconView';
 
 // Style
-import '../../style/CoursesPage.css';
+import '../../style/teacher/CoursPage.css';
 
 interface CoursesPageProps {
   onAddQuiz?: () => void;
@@ -37,6 +37,8 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
   
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+
 
   // --- LOGIQUE DE DONNÉES ---
   const refreshData = async () => {
@@ -60,6 +62,13 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
   }, []);
 
   const currentCours = coursList.find(c => c.id === selectedCoursId);
+
+  const sortedLecons = useMemo(() => {
+    if (!currentCours?.lecons) return [];
+    return [...currentCours.lecons].sort((a, b) => {
+      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    });
+  }, [currentCours]);
 
   // --- ACTIONS ---
   const handleDeleteCours = async () => {
@@ -117,6 +126,7 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
           {coursList.map((c) => (
             <div key={c.id} className="menu-item-wrapper">
               <button 
+                type='button' title='coursButton'
                 className={`cours-menu-item ${selectedCoursId === c.id ? 'active' : ''}`}
                 onClick={() => setSelectedCoursId(c.id)}
               >
@@ -139,7 +149,7 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
           <>
             <header className="detail-header">
               <div className="header-left-actions">
-                <button className="btn-action-primary" onClick={() => setIsAddLeconModalOpen(true)}>
+                <button type='button' title='nouvelle-Lecon' className="btn-action-primary" onClick={() => setIsAddLeconModalOpen(true)}>
                   Nouvelle Leçon <Plus size={18} />
                 </button>
               </div>
@@ -156,10 +166,10 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
               </div>
 
               <div className="header-right-actions">
-                <button className="btn-edit-cours" onClick={() => setEditingCours(currentCours)} title="Paramètres du cours">
+                <button type='button'  className="btn-edit-cours" onClick={() => setEditingCours(currentCours)} title="Paramètres du cours">
                   <Settings size={18} />
                 </button>
-                <button className="btn-delete-cours" onClick={handleDeleteCours} title="Supprimer le cours">
+                <button type='button'  className="btn-delete-cours" onClick={handleDeleteCours} title="Supprimer le cours">
                   <Trash2 size={18} />
                 </button>
               </div>
@@ -167,12 +177,13 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
 
             <div className="layout-split">
               <main className="lessons-column">
-                {currentCours.lecons && currentCours.lecons.length > 0 ? (
-                  currentCours.lecons.map((lecon, index) => (
+                {sortedLecons.length > 0 ? (
+                  sortedLecons.map((lecon, index) => (
                     <article key={lecon.id} className="lecon-card">
                       <div className="lecon-status-bar">
                         <span className="lecon-label">Section {index + 1}</span>
                         <button 
+                          type='button' title='leconButton'
                           className={`status-toggle-btn ${lecon.published ? 'active' : 'inactive'}`}
                           onClick={() => toggleLeconStatus(lecon)}>
                           {lecon.published ? 'Publié' : 'Brouillon'}
@@ -196,15 +207,15 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
                         </div>
                         
                         <footer className="lecon-footer">
-                          <button className="btn-comment"><MessageSquare size={16} /> Commentaires</button>
+                          <button type='button' title='commentButton' className="btn-comment"><MessageSquare size={16} /> Commentaires</button>
                           <div className="management-btns">
-                            <button title="Aperçu" className="btn-preview" onClick={() => setPreviewLecon(lecon)}>
+                            <button type='button'  title="Aperçu" className="btn-preview" onClick={() => setPreviewLecon(lecon)}>
                               <Eye size={16} />
                             </button>
-                            <button title="Modifier" className="btn-edit" onClick={() => setEditingLecon(lecon)}>
+                            <button type='button'  title="Modifier" className="btn-edit" onClick={() => setEditingLecon(lecon)}>
                               <Edit2 size={16} />
                             </button>
-                            <button title="Supprimer" className="btn-delete" onClick={() => handleDeleteLecon(lecon.id)}>
+                            <button type='button'  title="Supprimer" className="btn-delete" onClick={() => handleDeleteLecon(lecon.id)}>
                               <Trash2 size={16} />
                             </button>
                           </div>
@@ -221,10 +232,9 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
                 <div className="sidebar-sticky">
                   <h4>Quiz rattachés</h4>
                   {currentCours.lecons.filter(l => l.quizId).map((lecon, idx) => (
-                    <button key={lecon.id} className="quiz-button">Quiz Leçon {idx + 1}</button>
+                    <button type='button' title='quizButton' key={lecon.id} className="quiz-button">Quiz Leçon {idx + 1}</button>
                   ))}
-                  <button className="quiz-button final">Quiz Final du Cours</button>
-                  <button onClick={onAddQuiz} className="btn-sidebar-add">
+                  <button type='button' title='addQuiz' onClick={onAddQuiz} className="btn-sidebar-add">
                     <Plus size={24} />
                   </button>
                 </div>
@@ -242,7 +252,7 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
           <div className="modal-content preview-modal">
             <header className="modal-header">
               <div className="modal-title"><Eye size={20} /> <h2>Aperçu</h2></div>
-              <button className="ferm-button" onClick={() => setPreviewLecon(null)}><X size={24} /></button>
+              <button type='button' title='fermButton' className="ferm-button" onClick={() => setPreviewLecon(null)}><X size={24} /></button>
             </header>
             <div className="preview-scroll-area">
               <LeconView lecon={previewLecon} />
@@ -272,7 +282,7 @@ export const CoursesPage: React.FC<CoursesPageProps> = ({ onAddQuiz }) => {
       {errorMessage && (
         <div className="error-toast">
           {errorMessage}
-          <button onClick={() => setErrorMessage(null)}><X size={14} /></button>
+          <button type='button' title='fermButton' onClick={() => setErrorMessage(null)}><X size={14} /></button>
         </div>
       )}
     </div>
