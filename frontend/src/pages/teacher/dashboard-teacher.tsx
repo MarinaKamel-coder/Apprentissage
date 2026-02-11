@@ -21,8 +21,8 @@ import { ProfileModal } from '../../components/ProfileModal';
 import { getAllFormations, getAllCategories,getAllCours } from '../../services/api';
 
 // Styles
-import '../../style/DashboardTeacher.css'; 
-import '../../style/QuizPage.css';
+import '../../style/teacher/DashboardTecher.css'; 
+import '../../style/teacher/QuizPage.css';
 import { API_BASE_URL } from '../../config';
 
 interface Props {

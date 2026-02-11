@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { X, Plus, Trash2, Save, Loader2, CheckSquare, Square } from 'lucide-react';
 import { createQuiz, createQuestion } from '../services/api';
 import type { Cours } from '../types/cours';
-import '../style/QuizPage.css';
+import '../style/teacher/QuizPage.css';
 
 interface Props {
   coursList: Cours[];
