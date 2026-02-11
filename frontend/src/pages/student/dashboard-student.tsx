@@ -309,7 +309,6 @@ export function DashboardStudent({ user, onLogout }: Props) {
     return checks.some(Boolean);
   });
 
-  if (showSupport) return <Support user={user} onBack={() => setShowSupport(false)} />;
 
   // filtering searching bar cours/formation
   const sourceItems = activeTab === "cours" ? courses : formations;
@@ -403,16 +402,15 @@ export function DashboardStudent({ user, onLogout }: Props) {
     <div className="nav-container-student">
       <div className="nav-tabs-student">
         {["Accueil", "Cours", "Formation", "Quiz", "Support"].map((tab) => (
-          <button
-            key={tab}
-            className={`nav-tab-item-student ${activeTab === tab.toLowerCase() ? "active-student" : ""}`}
-            onClick={() =>
-              tab === "Support" ? setShowSupport(true) : setActiveTab(tab.toLowerCase())
-            }
-          >
-            {tab}
-          </button>
-        ))}
+            <button
+              key={tab}
+              className={`nav-tab-item-student ${activeTab === tab.toLowerCase() ? "active-student" : ""}`}
+              onClick={() => setActiveTab(tab.toLowerCase())}
+            >
+              {tab}
+            </button>
+          ))}
+
       </div>
     </div>
   </nav>
@@ -599,6 +597,10 @@ export function DashboardStudent({ user, onLogout }: Props) {
             </div>
       </div>
     )}
+
+          {activeTab === "support" && (
+              <Support user={user} onBack={() => setActiveTab("accueil")} />
+            )}
   </main>
 
   {selectedItem && (
@@ -682,6 +684,8 @@ export function DashboardStudent({ user, onLogout }: Props) {
               </div>
             </div>
           </div>
+
+
 
           {selectedQuizId ? (
             <StudentQuiz quizId={selectedQuizId} onClose={() => setSelectedQuizId(null)} />
