@@ -43,6 +43,12 @@ html, body {
 [data-theme="dark"] body {
   background-color: #0f172a;
 }
+
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
 [data-theme="dark"] .page-arrow {
   background-color: #1e293b; 
   border-color: #334155;     
@@ -62,12 +68,6 @@ html, body {
   color: #475569;
   opacity: 0.3;
 }
-
-a {
-  text-decoration: none;
-  color: inherit;
-}
-
 /* --- LAYOUT --- */
 .dashboard-teacher-container { 
   width: 100%; 
