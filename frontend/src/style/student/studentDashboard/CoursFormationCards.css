@@ -3,7 +3,7 @@
   width: 100%;
   margin-top: 24px;
   padding: 16px;
-  background: linear-gradient(90deg, #ffffff, #e6e6e6);
+  background: rgb(239, 239, 239);
   box-shadow: 0 2px 6px rgba(0,0,0,0.05);
   display: flex;
   flex-direction: column;
