@@ -43,6 +43,25 @@ html, body {
 [data-theme="dark"] body {
   background-color: #0f172a;
 }
+[data-theme="dark"] .page-arrow {
+  background-color: #1e293b; 
+  border-color: #334155;     
+  color: #94a3b8;            
+}
+
+[data-theme="dark"] .page-arrow:hover:not(:disabled) {
+  background-color: #0f172a; 
+  color: #4090a6;            
+  border-color: #00657C;     
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .page-arrow:disabled {
+  background-color: #1e293b;
+  border-color: #1e293b;
+  color: #475569;
+  opacity: 0.3;
+}
 
 a {
   text-decoration: none;
