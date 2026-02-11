@@ -44,6 +44,7 @@
 /* === Individual Card === */
 .catalogue-card-student {
   display: flex;
+  height: 400px;
   flex-direction: column;
   background: linear-gradient(90deg, #ffffff, #e6e6e6);
   border-radius: 12px;

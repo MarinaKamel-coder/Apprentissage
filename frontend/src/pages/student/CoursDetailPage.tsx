@@ -4,8 +4,12 @@ import { ArrowLeft, BookOpen, PlayCircle, User as UserIcon, GraduationCap } from
 import { LeconView } from "../../components/LeconView";
 import StudentQuiz from "../../components/StudentQuiz";
 import type { Lecon } from "../../types/lecon";
-import "../../style/teacher/CoursPage.css";
+
+import "../../style/student/detailsPage/cours.css"
+import "../../style/student/detailsPage/darkmode.css"
+import { Sun, Moon } from "lucide-react";
 import { getAuthHeaders } from "../../services/api";
+
 
 interface CoursDetail {
   id: string;
@@ -13,7 +17,6 @@ interface CoursDetail {
   description: string | null;
   categorie: { name: string } | null;
   lecons: Lecon[];
-  // Ajout de l'enseignant
   teacher?: {
     firstName: string;
     lastName: string;
@@ -24,6 +27,16 @@ interface CoursDetail {
 export function CoursDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+
+  const [darkMode, setDarkMode] = useState(false);
+  const toggleDarkMode = () => {
+  setDarkMode(prev => !prev);
+    if (!darkMode) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  };
 
   const [cours, setCours] = useState<CoursDetail | null>(null);
   const [selectedLecon, setSelectedLecon] = useState<Lecon | null>(null);
@@ -37,7 +50,6 @@ export function CoursDetailPage() {
     const fetchCours = async () => {
       setLoading(true);
       try {
-        // 1. Vérifier l'inscription
         const resIns = await fetch("/api/inscriptions", { headers: getAuthHeaders() });
         if (!resIns.ok) throw new Error("Erreur de vérification des droits");
         const inscriptions = await resIns.json();
@@ -45,7 +57,6 @@ export function CoursDetailPage() {
         const estInscrit = inscriptions.some((insc: any) => insc.coursId === id);
         if (!estInscrit) throw new Error("Vous n'êtes pas inscrit à ce cours");
 
-        // 2. Charger les détails du cours avec le teacher
         const resCours = await fetch(`/api/cours/${id}`, { headers: getAuthHeaders() });
         if (!resCours.ok) throw new Error("Cours introuvable");
 
@@ -73,18 +84,18 @@ export function CoursDetailPage() {
 
   if (loading) {
     return (
-      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh" }}>
+      <div className="loading-container">
         <div className="spinner"></div>
-        <p style={{ marginLeft: "1rem" }}>Chargement de votre leçon...</p>
+        <p>Chargement de votre leçon...</p>
       </div>
     );
   }
 
   if (errorMessage || !cours) {
     return (
-      <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", minHeight: "100vh", gap: "1rem" }}>
-        <p style={{ color: "#ef4444", fontWeight: "600" }}>{errorMessage || "Cours introuvable"}</p>
-        <button onClick={() => navigate("/dashboard")} className="btn-back" style={{ display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.7rem 1.5rem", backgroundColor: "#059669", color: "white", borderRadius: "8px", border: "none", cursor: "pointer" }}>
+      <div className="error-container">
+        <p className="error-text">{errorMessage || "Cours introuvable"}</p>
+        <button onClick={() => navigate("/dashboard")} className="btn-back">
           <ArrowLeft size={16} /> Retour au dashboard
         </button>
       </div>
@@ -92,108 +103,75 @@ export function CoursDetailPage() {
   }
 
   return (
-    <div className="cours-detail-container" style={{ minHeight: "100vh", backgroundColor: "#f9fafb", display: "flex", flexDirection: "column" }}>
-      {/* Header */}
-      <header style={{
-        backgroundColor: "white",
-        borderBottom: "1px solid #e5e7eb",
-        padding: "0.75rem 2rem",
-        display: "flex",
-        alignItems: "center",
-        gap: "1.5rem",
-        zIndex: 10
-      }}>
-        <button
-          type="button"
-          title="navigate to dashboard"
-          onClick={() => navigate("/dashboard")}
-          style={{
-            background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.5rem", color: "#059669", fontWeight: "600"
-          }}
-        >
-          <ArrowLeft size={20} />
-        </button>
-        
-        <div style={{ borderLeft: "1px solid #e5e7eb", paddingLeft: "1rem" }}>
-          <h1 style={{ margin: 0, fontSize: "1.1rem", fontWeight: "700", color: "#111827" }}>{cours.title}</h1>
-          <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-            {/* AFFICHAGE TEACHER DANS LE HEADER */}
-            <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", fontSize: "0.8rem", color: "#6b7280" }}>
-              <UserIcon size={14} />
-              <span>Instructeur : <strong style={{ color: "#374151" }}>
-                {cours.teacher ? `${cours.teacher.firstName} ${cours.teacher.lastName}` : "Expert Référent"}
-              </strong></span>
+    <div className="cours-detail-container">
+        {/* Header */}
+          <header className="formation-header">
+            <button onClick={() => navigate("/dashboard")} className="btn-dashboard">
+              <ArrowLeft size={20} /> Retour
+            </button>
+            <div className="formation-header-info">
+              <div className="formation-title-wrapper">
+                <GraduationCap size={28} color="#059669" />
+                <h1>{cours.title}</h1>
+              </div>
+              <div className="formation-meta">
+                <div className="teacher-info">
+                  <UserIcon size={16} />
+                  <span>Instructeur :</span>
+                  <strong>
+                    {cours.teacher
+                      ? `${cours.teacher.firstName} ${cours.teacher.lastName}`
+                      : "Expert Référent"}
+                  </strong>
+                </div>
+                {cours.categorie && (
+                  <span className="category-badge">{cours.categorie.name}</span>
+                )}
+                <div className="header-actions-student">
+                  <button
+                    onClick={toggleDarkMode}
+                    className="btn-student theme-toggle-btn"
+                  >
+                    {darkMode ? <Sun size={20} /> : <Moon size={20} color="#000000"/>}
+                  </button>
+                </div>
+              </div>
             </div>
-            {cours.categorie && (
-              <span style={{ fontSize: "0.75rem", backgroundColor: "#f3f4f6", padding: "2px 8px", borderRadius: "4px", color: "#4b5563" }}>
-                {cours.categorie.name}
-              </span>
-            )}
-          </div>
-        </div>
-      </header>
+          </header>
 
-      {/* Contenu principal - Layout Sidebar + Content */}
-      <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
-        {/* Sidebar - Liste des leçons */}
-        <aside style={{
-          width: "350px",
-          backgroundColor: "white",
-          borderRight: "1px solid #e5e7eb",
-          display: "flex",
-          flexDirection: "column"
-        }}>
-          <div style={{ padding: "1.5rem", borderBottom: "1px solid #f3f4f6" }}>
-            <h2 style={{ fontSize: "0.95rem", fontWeight: "700", color: "#111827", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+
+
+      {/* Main Content */}
+      <div className="cours-main">
+        {/* Sidebar */}
+        <aside className="cours-sidebar">
+          <div className="sidebar-header">
+            <h2>
               <BookOpen size={18} color="#059669" />
               Contenu du cours
             </h2>
-            <p style={{ fontSize: "0.8rem", color: "#6b7280", marginTop: "0.25rem" }}>{cours.lecons.length} leçons publiées</p>
+            <p>{cours.lecons.length} leçons publiées</p>
           </div>
-
-          <div style={{ flex: 1, overflowY: "auto", padding: "1rem" }}>
+          <div className="sidebar-lecons">
             {cours.lecons.length === 0 ? (
-              <p style={{ color: "#9ca3af", textAlign: "center", marginTop: "2rem" }}>Aucune leçon disponible</p>
+              <p className="no-lecons">Aucune leçon disponible</p>
             ) : (
-              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              <ul>
                 {cours.lecons.map((lecon, index) => (
-                  <li key={lecon.id} style={{ marginBottom: "0.5rem" }}>
+                  <li key={lecon.id}>
                     <button
                       onClick={() => setSelectedLecon(lecon)}
-                      style={{
-                        width: "100%",
-                        padding: "1rem",
-                        textAlign: "left",
-                        border: "1px solid",
-                        borderColor: selectedLecon?.id === lecon.id ? "#d1fae5" : "transparent",
-                        borderRadius: "10px",
-                        cursor: "pointer",
-                        backgroundColor: selectedLecon?.id === lecon.id ? "#f0fdf4" : "transparent",
-                        transition: "all 0.2s"
-                      }}
+                      className={`lecon-button ${selectedLecon?.id === lecon.id ? "active" : ""}`}
                     >
-                      <div style={{ display: "flex", gap: "0.75rem" }}>
-                        <span style={{
-                          fontSize: "0.75rem", fontWeight: "700", color: selectedLecon?.id === lecon.id ? "#059669" : "#9ca3af"
-                        }}>
-                          {(index + 1).toString().padStart(2, '0')}
-                        </span>
-                        <div style={{ flex: 1 }}>
-                          <div style={{ 
-                            fontWeight: "600", 
-                            fontSize: "0.85rem", 
-                            color: selectedLecon?.id === lecon.id ? "#059669" : "#374151",
-                            lineHeight: "1.4"
-                          }}>
-                            {lecon.title}
+                      <span className="lecon-number">{(index + 1).toString().padStart(2, '0')}</span>
+                      <div className="lecon-info">
+                        <div className="lecon-title">{lecon.title}</div>
+                        {lecon.videoUrl && (
+                          <div className="lecon-video">
+                            <PlayCircle size={12} fill="#d1fae5" />
+                            <span>Vidéo incluse</span>
                           </div>
-                          {lecon.videoUrl && (
-                            <div style={{ fontSize: "0.7rem", color: "#059669", display: "flex", alignItems: "center", gap: "0.2rem", marginTop: "0.25rem" }}>
-                              <PlayCircle size={12} fill="#d1fae5" />
-                              <span>Vidéo incluse</span>
-                            </div>
-                          )}
-                        </div>
+                        )}
                       </div>
                     </button>
                   </li>
@@ -203,69 +181,53 @@ export function CoursDetailPage() {
           </div>
         </aside>
 
-        {/* Zone de lecture de la leçon */}
-        <main style={{ flex: 1, overflowY: "auto", backgroundColor: "white" }}>
+        {/* Lesson Content */}
+        <main className="cours-content">
           {selectedLecon ? (
-            <div style={{ maxWidth: "900px", margin: "0 auto", padding: "3rem 2rem" }}>
-              <div style={{ marginBottom: "2rem", borderBottom: "1px solid #f3f4f6", paddingBottom: "1.5rem" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#059669", fontSize: "0.85rem", fontWeight: "600", marginBottom: "0.5rem", textTransform: "uppercase" }}>
-                   <GraduationCap size={16} />
-                   Leçon en cours
+            <div className="selected-lecon">
+              <div className="selected-lecon-header">
+                <div className="selected-lecon-label">
+                  <GraduationCap size={16} />
+                  Leçon en cours
                 </div>
-                <h2 style={{ fontSize: "2rem", fontWeight: "800", color: "#111827", marginBottom: "1rem" }}>
-                  {selectedLecon.title}
-                </h2>
-                {selectedLecon.description && (
-                  <p style={{ color: "#4b5563", fontSize: "1.05rem", lineHeight: "1.6" }}>{selectedLecon.description}</p>
-                )}
+                <h2>{selectedLecon.title}</h2>
+                {selectedLecon.description && <p>{selectedLecon.description}</p>}
                 {selectedLecon.quizId && (
-                  <div style={{ marginTop: "1rem" }}>
-                    <button
-                      onClick={() => setShowQuizModal(true)}
-                      style={{ padding: "10px 14px", backgroundColor: "#059669", color: "white", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: 700 }}
-                    >
+                  <div className="quiz-button-container">
+                    <button onClick={() => setShowQuizModal(true)} className="btn-quiz">
                       Ouvrir le quiz
                     </button>
                   </div>
                 )}
-                
-                {/* Rappel de l'enseignant sous la vidéo/contenu */}
-                <div style={{ marginTop: "1rem", display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.5rem 1rem", backgroundColor: "#f9fafb", borderRadius: "8px", width: "fit-content" }}>
-                   <UserIcon size={14} color="#6b7280" />
-                   <span style={{ fontSize: "0.85rem", color: "#6b7280" }}>
-                      Cours préparé par 
-                      <span style={{ color: "#111827", fontWeight: "600" }}>
-                        {cours.teacher ? `${cours.teacher.firstName} ${cours.teacher.lastName}` : "Expert Référent"}
-                      </span>
-                   </span>
+                <div className="teacher-footer">
+                  <UserIcon size={14} />
+                  <span>
+                    Cours préparé par <strong>{cours.teacher ? `${cours.teacher.firstName} ${cours.teacher.lastName}` : "Expert Référent"}</strong>
+                  </span>
                 </div>
               </div>
-
-              <div className="lecon-content-wrapper shadow-sm" style={{ borderRadius: "12px", overflow: "hidden" }}>
+              <div className="lecon-content-wrapper">
                 <LeconView lecon={selectedLecon} />
               </div>
             </div>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", color: "#9ca3af" }}>
-              <BookOpen size={64} style={{ opacity: 0.2 }} />
-              <p style={{ marginTop: "1rem", fontSize: "1.1rem" }}>Sélectionnez une leçon dans la liste à gauche</p>
+            <div className="no-lecon-selected">
+              <BookOpen size={64} />
+              <p>Sélectionnez une leçon dans la liste à gauche</p>
             </div>
           )}
         </main>
       </div>
 
-      {/* Affichage d'erreur flottant */}
-      {errorMessage && (
-        <div style={{ position: "fixed", bottom: "20px", right: "20px", backgroundColor: "#fee2e2", color: "#b91c1c", padding: "1rem", borderRadius: "8px", boxShadow: "0 4px 12px rgba(0,0,0,0.1)", zIndex: 100, border: "1px solid #fecaca" }}>
-          {errorMessage}
-        </div>
-      )}
+      {/* Floating Error */}
+      {errorMessage && <div className="floating-error">{errorMessage}</div>}
 
+      {/* Quiz Modal */}
       {showQuizModal && selectedLecon && selectedLecon.quizId && (
-        <div className="modal-overlay" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 3000 }}>
-          <div style={{ background: "white", padding: "1rem", borderRadius: "12px", width: "95%", maxWidth: "900px", maxHeight: "90vh", overflow: "auto" }}>
-            <div style={{ display: "flex", justifyContent: "flex-end" }}>
-              <button onClick={() => setShowQuizModal(false)} style={{ background: "none", border: "none", fontSize: "1rem", cursor: "pointer" }}>✕</button>
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-close">
+              <button onClick={() => setShowQuizModal(false)}>✕</button>
             </div>
             <StudentQuiz quizId={selectedLecon.quizId} onClose={() => setShowQuizModal(false)} />
           </div>

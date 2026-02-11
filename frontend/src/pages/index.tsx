@@ -84,33 +84,6 @@ const toggleDarkMode = () => {
       mounted = false;
     };
   }, []);
-
-  // --------------------------
-  // STATIC COMMENTS
-  // --------------------------
-  const comments = [
-    {
-      id: 1,
-      user: 'Alice Bernard',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80',
-      course: 'Introduction à React et TypeScript',
-      comment: 'Excellente formation ! Les explications sont claires.',
-      rating: 5,
-      likes: 24,
-      date: '2 jours',
-    },
-    {
-      id: 2,
-      user: 'Lucas Dupont',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80',
-      course: 'Python pour Data Science',
-      comment: 'Formation complète avec beaucoup d\'exemples concrets.',
-      rating: 5,
-      likes: 32,
-      date: '1 semaine',
-    },
-  ];
-
   // --------------------------
   // RENDER
   // --------------------------
@@ -120,7 +93,7 @@ const toggleDarkMode = () => {
       <header className="header">
         <div className="header-container">
           <div className="logo-container">
-            <img src="/assets/logo.jpg" alt="ApprentisSage" />
+            <img src="/assets/logo.png" alt="ApprentisSage" />
             <span className="logo-text">
               <span className="text-green">Apprentis</span>
               <span className="text-blue">Sage</span>
@@ -207,29 +180,6 @@ const toggleDarkMode = () => {
                     </div>
                   ))
               )}
-          </div>
-        </section>
-
-        {/* COMMENTS */}
-        <section className="section">
-          <h2><MessageSquare /> Avis des étudiants</h2>
-          <div className="grid">
-            {comments.map((c) => (
-              <div key={c.id} className="card comment-card">
-                <div className="comment-header">
-                  <img src={c.avatar} alt={c.user} className="avatar" />
-                  <strong>{c.user}</strong>
-                  <span className="comment-date">{c.date}</span>
-                </div>
-                <p>{c.comment}</p>
-                <div className="meta">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={16} className={i < c.rating ? 'star active' : 'star'} />
-                  ))}
-                  <span><ThumbsUp size={16} /> {c.likes}</span>
-                </div>
-              </div>
-            ))}
           </div>
         </section>
       </main>

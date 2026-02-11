@@ -146,7 +146,7 @@ body {
 
 /* HEADER */
 .dashboard-header-student {
-  background: #047857;
+  background: linear-gradient(to right, rgb(4, 72, 42), rgb(4, 120, 89));
   box-shadow: 0 2px 8px var(--card-shadow);
   padding: 0.75rem 1rem;
   color: white;
@@ -236,6 +236,7 @@ body {
   justify-content: flex-end; /* pin to right */
   width: 100%;
   margin-bottom: 1.5rem;
+  margin-left: 20px;
 }
 
 /****************************** **********************/
