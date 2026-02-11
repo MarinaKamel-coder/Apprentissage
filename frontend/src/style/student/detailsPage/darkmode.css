@@ -1,0 +1,137 @@
+/* Dark Mode Overrides */
+[data-theme="dark"] .formation-container,
+[data-theme="dark"] .cours-detail-container {
+  background-color: #111827; /* dark gray background */
+  color: #f9fafb; /* text default light */
+}
+
+[data-theme="dark"] .formation-header,
+[data-theme="dark"] .cours-header {
+  background-color: #1f2937; /* header dark bg */
+  border-bottom: 1px solid #374151; /* darker border */
+}
+
+[data-theme="dark"] .btn-dashboard {
+  color: #10b981; /* green accent for back button */
+}
+
+[data-theme="dark"] .formation-header-info,
+[data-theme="dark"] .cours-header-info {
+  border-left: 1px solid #374151; /* dark border */
+}
+
+[data-theme="dark"] .formation-title-wrapper h1,
+[data-theme="dark"] .cours-header-info h1 {
+  color: #f0f0f0;
+}
+[data-theme="dark"] .formation-meta,
+[data-theme="dark"] .cours-meta {
+  color: #d1d5db; /* lighter gray for meta text */
+}
+
+[data-theme="dark"] .teacher-info {
+  color: #d1d5db;
+}
+[data-theme="dark"] .teacher-info strong {
+  color: #f9fafb;
+}
+
+[data-theme="dark"] .category-badge {
+  background-color: #065f46; /* darker green bg */
+  color: #a7f3d0; /* light green text */
+  border: 1px solid #047857; /* dark border */
+}
+
+[data-theme="dark"] .formation-description,
+[data-theme="dark"] .cours-sidebar,
+[data-theme="dark"] .cours-content,
+[data-theme="dark"] .cours-card,
+[data-theme="dark"] .no-cours,
+[data-theme="dark"] .no-lecon-selected {
+  background-color: #1f2937;
+  color: #f9fafb;
+  border-color: #374151;
+}
+
+[data-theme="dark"] .cours-card:hover {
+  border-color: #10b981; /* green highlight */
+  box-shadow: 0 10px 20px rgba(16, 185, 129, 0.25);
+}
+
+[data-theme="dark"] .lecon-button {
+  border-color: transparent;
+  background-color: #111827;
+  color: #d1d5db;
+}
+
+[data-theme="dark"] .lecon-button.active {
+  background-color: #065f46;
+  border-color: #10b981;
+}
+
+[data-theme="dark"] .lecon-title,
+[data-theme="dark"] .lecon-number {
+  color: #d1d5db;
+}
+[data-theme="dark"] .lecon-button.active .lecon-title,
+[data-theme="dark"] .lecon-button.active .lecon-number {
+  color: #a7f3d0;
+}
+
+[data-theme="dark"] .btn-quiz {
+  background-color: #10b981;
+  color: #111827;
+}
+
+[data-theme="dark"] .teacher-footer {
+  background-color: #111827;
+  color: #d1d5db;
+}
+[data-theme="dark"] .teacher-footer strong {
+  color: #f9fafb;
+}
+
+[data-theme="dark"] .floating-error {
+  background-color: #7f1d1d;
+  color: #fee2e2;
+  border-color: #b91c1c;
+}
+
+[data-theme="dark"] .modal-content {
+  background-color: #1f2937;
+  color: #f9fafb;
+}
+
+[data-theme="dark"] .sidebar-header,
+[data-theme="dark"] .selected-lecon-header {
+  border-bottom: 1px solid #374151;
+}
+
+[data-theme="dark"] .selected-lecon-label {
+  color: #10b981;
+}
+
+[data-theme="dark"] .selected-lecon-header h2 {
+  color: #f4f8fc;
+}
+
+[data-theme="dark"] .selected-lecon-header p {
+  color: #d1d5db;
+}
+
+[data-theme="dark"] p {
+  color: #f9fafb;
+}
+
+/* Headings inside sections */
+[data-theme="dark"] .formation-description h2,
+[data-theme="dark"] .formation-cours-header h2,
+[data-theme="dark"] .sidebar-header h2 {
+  color: #f9fafb; /* white/light for dark mode */
+}
+
+[data-theme="dark"] .formation-description p,
+[data-theme="dark"] .formation-cours-header span,
+[data-theme="dark"] .sidebar-header p {
+  color: #d1d5db; /* lighter gray text */
+}

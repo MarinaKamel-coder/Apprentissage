@@ -5,7 +5,8 @@ import { LeconView } from "../../components/LeconView";
 import StudentQuiz from "../../components/StudentQuiz";
 import type { Lecon } from "../../types/lecon";
 import "../../style/student/detailsPage/cours.css"
-
+import "../../style/student/detailsPage/darkmode.css"
+import { Sun, Moon } from "lucide-react";
 import { getAuthHeaders } from "../../services/api";
 
 
@@ -25,6 +26,16 @@ interface CoursDetail {
 export function CoursDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+
+  const [darkMode, setDarkMode] = useState(false);
+  const toggleDarkMode = () => {
+  setDarkMode(prev => !prev);
+    if (!darkMode) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  };
 
   const [cours, setCours] = useState<CoursDetail | null>(null);
   const [selectedLecon, setSelectedLecon] = useState<Lecon | null>(null);
@@ -92,29 +103,42 @@ export function CoursDetailPage() {
 
   return (
     <div className="cours-detail-container">
-      {/* Header */}
-      <header className="cours-header">
-        <button
-          type="button"
-          title="navigate to dashboard"
-          onClick={() => navigate("/dashboard")}
-          className="btn-dashboard"
-        >
-          <ArrowLeft size={20} />
-        </button>
-        <div className="cours-header-info">
-          <h1>{cours.title}</h1>
-          <div className="cours-meta">
-            <div className="teacher-info">
-              <UserIcon size={14} />
-              <span>
-                Instructeur : <strong>{cours.teacher ? `${cours.teacher.firstName} ${cours.teacher.lastName}` : "Expert Référent"}</strong>
-              </span>
+        {/* Header */}
+          <header className="formation-header">
+            <button onClick={() => navigate("/dashboard")} className="btn-dashboard">
+              <ArrowLeft size={20} /> Retour
+            </button>
+            <div className="formation-header-info">
+              <div className="formation-title-wrapper">
+                <GraduationCap size={28} color="#059669" />
+                <h1>{cours.title}</h1>
+              </div>
+              <div className="formation-meta">
+                <div className="teacher-info">
+                  <UserIcon size={16} />
+                  <span>Instructeur :</span>
+                  <strong>
+                    {cours.teacher
+                      ? `${cours.teacher.firstName} ${cours.teacher.lastName}`
+                      : "Expert Référent"}
+                  </strong>
+                </div>
+                {cours.categorie && (
+                  <span className="category-badge">{cours.categorie.name}</span>
+                )}
+                <div className="header-actions-student">
+                  <button
+                    onClick={toggleDarkMode}
+                    className="btn-student theme-toggle-btn"
+                  >
+                    {darkMode ? <Sun size={20} /> : <Moon size={20} color="#000000"/>}
+                  </button>
+                </div>
+              </div>
             </div>
-            {cours.categorie && <span className="cours-category">{cours.categorie.name}</span>}
-          </div>
-        </div>
-      </header>
+          </header>
+
+
 
       {/* Main Content */}
       <div className="cours-main">

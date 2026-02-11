@@ -4,7 +4,9 @@ import { ArrowLeft, BookOpen, GraduationCap, Play, User as UserIcon } from "luci
 import type { Cours } from "../../types/cours";
 import type { Categorie } from "../../types/categorie";
 import "../../style/student/detailsPage/formation.css"
+import "../../style/student/detailsPage/darkmode.css"
 import { getAuthHeaders } from "../../services/api";
+import { Sun, Moon } from "lucide-react";
 
 interface FormationDetail {
   id: string;
@@ -20,6 +22,18 @@ interface FormationDetail {
 }
 
 export function FormationDetailPage() {
+  const [darkMode, setDarkMode] = useState(false);
+    const toggleDarkMode = () => {
+    setDarkMode(prev => !prev);
+      if (!darkMode) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      } else {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    };
+
+
+
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -92,6 +106,12 @@ export function FormationDetailPage() {
               {formation.inheritedCategories.map((cat) => (
                 <span key={cat.id} className="category-badge">{cat.name}</span>
               ))}
+            </div>
+            {/* Right: Dark mode button */}
+            <div className="header-actions-student">
+              <button onClick={toggleDarkMode} className="btn-student theme-toggle-btn">
+                {darkMode ? <Sun size={20} /> : <Moon size={20} color="#000000" />}
+              </button>
             </div>
           </div>
         </div>
