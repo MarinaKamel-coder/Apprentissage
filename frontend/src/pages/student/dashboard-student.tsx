@@ -47,9 +47,12 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const [selectedItem, setSelectedItem] = useState<{ type: 'cours' | 'formation'; item: any } | null>(null);
   const [inscriptionLoading, setInscriptionLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  // for searching in cours / formations 
+  // for searching in cours / formations /quiz
   const [myItemsSearch, setMyItemsSearch] = useState("");
   const [myItemsFilter, setMyItemsFilter] = useState("all");
+  const [quizSearch, setQuizSearch] = useState("");
+  const [quizFilter, setQuizFilter] = useState("all");
+
 
   // Pagination individuelle pour Accueil / Cours / Formations
   const [formationsPage, setFormationsPage] = useState(1);
@@ -59,11 +62,30 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const MY_ITEMS_PER_PAGE = 5;
 
   // Quiz states
-  const [quizList, setQuizList] = useState<{ quizId: string; leconTitle: string; coursTitle: string; coursId: string }[]>([]);
+  const [quizList, setQuizList] = useState<{
+    coursImageUrl: any;
+    questions: any; quizId: string; leconTitle: string; coursTitle: string; coursId: string 
+}[]>([]);
   const [selectedQuizId, setSelectedQuizId] = useState<string | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   const getToken = () => localStorage.getItem("token");
+
+  // quiz search
+  const filteredQuizzes = quizList.filter(q => {
+    const query = quizSearch.toLowerCase().trim();
+    if (!query) return true;
+
+    const titleMatch = q.leconTitle.toLowerCase().includes(query);
+    const courseMatch = q.coursTitle.toLowerCase().includes(query);
+
+    switch (quizFilter) {
+      case "title": return titleMatch;
+      case "courses": return courseMatch;
+      default: return titleMatch || courseMatch;
+    }
+  });
+
 
   const avatarSrc = currentUser?.avatarUrl
     ? `http://localhost:3000${currentUser.avatarUrl}`
@@ -104,70 +126,109 @@ export function DashboardStudent({ user, onLogout }: Props) {
 
 
 
-  // Récupération des inscriptions (Mes Cours / Mes Formations + quiz extraction)
-  useEffect(() => {
-    let mounted = true;
-    setLoading(true);
+    // Récupération des inscriptions (Mes Cours / Mes Formations)
+    useEffect(() => {
+      let mounted = true;
+      setLoading(true);
 
-    const fetchInscriptions = () => {
-      const token = getToken();
-      fetch("/api/inscriptions", {
-        headers: { Authorization: `Bearer ${token}` }
-      })
-        .then(async (res) => {
-          if (!res.ok) throw new Error("Erreur lors du chargement des inscriptions");
-          return res.json();
+      const fetchInscriptions = () => {
+        const token = getToken();
+        fetch("/api/inscriptions", {
+          headers: { Authorization: `Bearer ${token}` }
         })
-        .then((data) => {
-          if (!mounted) return;
+          .then(async (res) => {
+            if (!res.ok) throw new Error("Erreur lors du chargement des inscriptions");
+            return res.json();
+          })
+          .then((data) => {
+            if (!mounted) return;
 
-          const coursInscrits = data
-            .filter((i: any) => i.cours)
-            .map((i: any) => ({
-              ...i.cours,
-              teacherName: getTeacherName(i.cours),
-              categorieName: i.cours.categorie?.name || "Sans catégorie",
-              lessonCount: i.cours.lecons?.length || 0,
-            }));
+            const coursInscrits = data
+              .filter((i: any) => i.cours)
+              .map((i: any) => ({
+                ...i.cours,
+                teacherName: getTeacherName(i.cours),
+                categorieName: i.cours.categorie?.name || "Sans catégorie",
+                lessonCount: i.cours.lecons?.length || 0,
+              }));
 
-          const formationsInscrites = data
-            .filter((i: any) => i.formation)
-            .map((i: any) => ({
-              ...i.formation,
-              teacherName: getTeacherName(i.formation)
-            }));
+            const formationsInscrites = data
+              .filter((i: any) => i.formation)
+              .map((i: any) => ({
+                ...i.formation,
+                teacherName: getTeacherName(i.formation)
+              }));
 
-          setCourses(coursInscrits);
-          setFormations(formationsInscrites);
+            setCourses(coursInscrits);
+            setFormations(formationsInscrites);
+          })
+          .catch((err) => mounted && setErrorMessage(err.message))
+          .finally(() => mounted && setLoading(false));
+      };
 
-          // Extraire les quiz disponibles depuis les leçons des cours inscrits
-          const quizzes: { quizId: string; leconTitle: string; coursTitle: string; coursId: string }[] = [];
-          data
-            .filter((inscription: any) => inscription.cours)
-            .forEach((inscription: any) => {
-              const cours = inscription.cours;
-              (cours.lecons || []).forEach((lecon: any) => {
-                if (lecon.quizId) {
-                  quizzes.push({
-                    quizId: lecon.quizId,
-                    leconTitle: lecon.title,
-                    coursTitle: cours.title,
-                    coursId: cours.id,
+      fetchInscriptions();
+      const interval = setInterval(fetchInscriptions, 30000);
+
+      return () => { mounted = false; clearInterval(interval); };
+    }, [refreshTrigger]);
+
+    // Récupération des quiz depuis les leçons des cours inscrits
+      useEffect(() => {
+        let mounted = true;
+        setLoading(true);
+
+        const fetchQuizzes = () => {
+          const token = getToken();
+          fetch("/api/inscriptions", {
+            headers: { Authorization: `Bearer ${token}` }
+          })
+            .then(async (res) => {
+              if (!res.ok) throw new Error("Erreur lors du chargement des quiz");
+              return res.json();
+            })
+            .then((data) => {
+              if (!mounted) return;
+
+              const quizzes: {
+                quizId: string;
+                leconTitle: string;
+                coursTitle: string;
+                coursId: string;
+                coursImageUrl: string | null;
+                questions: any[];
+              }[] = [];
+
+              data
+                .filter((inscription: any) => inscription.cours)
+                .forEach((inscription: any) => {
+                  const cours = inscription.cours;
+                  (cours.lecons || []).forEach((lecon: any) => {
+                    if (lecon.quizId) {
+                      quizzes.push({
+                        quizId: lecon.quizId,
+                        leconTitle: lecon.title,
+                        coursTitle: cours.title,
+                        coursId: cours.id,
+                        coursImageUrl: cours.ImageUrl || null,
+                        questions: lecon.questions || [],
+                      });
+                    }
                   });
-                }
-              });
-            });
-          setQuizList(quizzes);
-        })
-        .catch((err) => mounted && setErrorMessage(err.message))
-        .finally(() => mounted && setLoading(false));
-    };
+                });
 
-    fetchInscriptions();
-    const interval = setInterval(fetchInscriptions, 30000);
+              setQuizList(quizzes);
+            })
+            .catch((err) => mounted && setErrorMessage(err.message))
+            .finally(() => mounted && setLoading(false));
+        };
 
-    return () => { mounted = false; clearInterval(interval); };
-  }, [refreshTrigger]);
+        fetchQuizzes();
+        const interval = setInterval(fetchQuizzes, 30000);
+
+        return () => { mounted = false; clearInterval(interval); };
+      }, [refreshTrigger]);
+
+
 
   // Récupération du catalogue (Accueil)
   useEffect(() => {
@@ -280,6 +341,23 @@ export function DashboardStudent({ user, onLogout }: Props) {
       default: return titleMatch || teacherMatch || categoryMatch || descMatch;
     }
   });
+
+  // quiz searcher
+  // In your component
+  const filteredQuizList = quizList.filter(q => {
+    const query = quizSearch.toLowerCase().trim();
+    if (!query) return true;
+
+    switch (quizFilter) {
+      case "title":
+        return q.leconTitle.toLowerCase().includes(query);
+      case "courses":
+        return q.coursTitle.toLowerCase().includes(query);
+      default:
+        return q.leconTitle.toLowerCase().includes(query) || q.coursTitle.toLowerCase().includes(query);
+    }
+  });
+
 
 
   return (
@@ -572,42 +650,82 @@ export function DashboardStudent({ user, onLogout }: Props) {
     </div>
   )}
 
-  {activeTab === "quiz" && (
-    <div className="quiz-section-student">
-      <h2 className="quiz-title-student">
-        <ClipboardList size={20}/> Mes quiz
-      </h2>
+      {activeTab === "quiz" && (
+        <div className="quiz-section-student">
+          
+          <h2 className="quiz-title-student">
+            <ClipboardList size={20} /> Mes quiz
+          </h2>
+          {/* Search bar - reuses existing CSS */}
+          <div className="search-section-wrapper-student">
+            <div className="search-section-student">
+              <div className="search-bar-container-student">
+                <Search className="search-icon-student" size={18} />
+                <input
+                  type="text"
+                  placeholder="Rechercher dans mes quiz..."
+                  value={quizSearch}
+                  onChange={(e) => setQuizSearch(e.target.value)}
+                  className="search-input-student"
+                />
 
-      {selectedQuizId ? (
-        <StudentQuiz quizId={selectedQuizId} onClose={() => setSelectedQuizId(null)} />
-      ) : (
-        <div className="items-grid quiz-grid-student">
-          {quizList.length === 0 && !loading ? (
-            <p className="empty-text-student">Aucun quiz disponible pour le moment.</p>
-          ) : (
-            quizList.map(q => (
-                <div
-                  key={q.quizId}
-                  className={`card quiz-card-student ${selectedQuizId === q.quizId ? "selected-student" : ""}`}
-                  onClick={() => setSelectedQuizId(q.quizId)}
-                >
-                  <h3 className="quiz-lecon-student">{q.leconTitle}</h3>
-                  <p className="quiz-footer-student">
-                    <BookOpen size={18} color="green" /> 
-                    <span className="course-text-student">{q.coursTitle}</span>
-                  </p>
-                  <div className="quiz-footer-student">
-                    <span className="quiz-questions-student">
-                      <BarChart2 size={18} color="green" /> Quiz interactif
-                    </span>               
-                  </div>
+                <div className="search-filters-dropdown-student">
+                  <select
+                    value={quizFilter}
+                    onChange={(e) => setQuizFilter(e.target.value)}
+                  >
+                    <option value="all">Tous</option>
+                    <option value="title">Titre de la leçon</option>
+                    <option value="courses">Cours</option>
+                  </select>
                 </div>
-            ))
+              </div>
+            </div>
+          </div>
+
+          {selectedQuizId ? (
+            <StudentQuiz quizId={selectedQuizId} onClose={() => setSelectedQuizId(null)} />
+          ) : (
+            <div className="quiz-grid-container">
+              {quizList.length === 0 && !loading ? (
+                <p className="empty-text-student">Aucun quiz disponible pour le moment.</p>
+              ) : (
+                filteredQuizList.map(q => (
+                  <div
+                    key={q.quizId}
+                    className={`card quiz-card-student quiz-card-${q.quizId} ${selectedQuizId === q.quizId ? "quiz-selected-student" : ""}`}
+                    onClick={() => setSelectedQuizId(q.quizId)}
+                  >
+                    <div className="quiz-card-content">
+
+                      {/* Text on the left */}
+                      <div className="quiz-card-text">
+                        <h3 className="quiz-lecon-title">{q.leconTitle}</h3>
+                        <p className="quiz-cours-title">
+                          <BookOpen size={18} color="green" /> {q.coursTitle}
+                        </p>
+                        <p className="quiz-questions-count">
+                          <BarChart2 size={18} color="green" /> {q.questions.length} question{q.questions.length !== 1 ? "s" : ""}
+                        </p>
+                      </div>
+
+                      {/* Image on the right */}
+                      <div className="quiz-course-image">
+                        <img
+                          src={q.coursImageUrl ? `${API_BASE_URL}${q.coursImageUrl}` : "/assets/course-placeholder.png"}
+                          alt={q.coursTitle}
+                        />
+                      </div>
+
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           )}
         </div>
       )}
-    </div>
-  )}
+
   
       {showProfileModal && (
         <ProfileModal 

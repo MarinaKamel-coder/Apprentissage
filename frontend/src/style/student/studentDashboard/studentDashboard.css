@@ -236,6 +236,7 @@ body {
   justify-content: flex-end; /* pin to right */
   width: 100%;
   margin-bottom: 1.5rem;
+  margin-left: 20px;
 }
 
 /****************************** **********************/
