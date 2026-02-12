@@ -133,26 +133,45 @@ export function DashboardTeacher({ user, onLogout }: Props) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // --- LOGIQUE DE FILTRAGE & PAGINATION ---
+  // --- LOGIQUE DE FILTRAGE GLOBALE ---
+
+  // 1. Filtrer les Formations
   const filteredFormations = formations.filter(f => {
-    const matchesSearch = f.title.toLowerCase().includes(searchQuery.toLowerCase());
+    const searchLower = searchQuery.toLowerCase();
+    const matchesSearch = f.title.toLowerCase().includes(searchLower) || 
+                          (f.description && f.description.toLowerCase().includes(searchLower));
+    
     const matchesCategory = !selectedCategory || f.inheritedCategories?.some(c => String(c.id) === String(selectedCategory));
+    
     return matchesSearch && matchesCategory;
   });
+
+  // 2. Filtrer les Cours
+  const filteredCours = cours.filter(c => {
+    const searchLower = searchQuery.toLowerCase();
+    const matchesSearch = c.title.toLowerCase().includes(searchLower) || 
+                          (c.description && c.description.toLowerCase().includes(searchLower));
+    
+    // Optionnel : Filtrer aussi le cours si sa formation parente correspond à la catégorie sélectionnée
+    const parentFormation = formations.find(f => f.id === c.formationId);
+    const matchesCategory = !selectedCategory || parentFormation?.inheritedCategories?.some(cat => String(cat.id) === String(selectedCategory));
+
+    return matchesSearch && matchesCategory;
+  });
+
+  // --- PAGINATION SUR LES RÉSULTATS FILTRÉS ---
   const currentFormations = filteredFormations.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  const currentCours = filteredCours.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
-  // Calcul pour les Cours
-  const currentCours = cours.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
-
-  // Le nombre total de pages est basé sur la liste la plus longue
+  // Calcul du total de pages basé sur le plus grand set de résultats filtrés
   const totalPages = Math.max(
     Math.ceil(filteredFormations.length / itemsPerPage),
-    Math.ceil(cours.length / itemsPerPage)
+    Math.ceil(filteredCours.length / itemsPerPage)
   ) || 1;
 
-const toggleDarkMode = () => {
-  setDarkMode(!darkMode);
-};
+  const toggleDarkMode = () => {
+    setDarkMode(!darkMode);
+  };
 
 
   return (
@@ -283,9 +302,9 @@ const toggleDarkMode = () => {
 
                 {/* SECTION FORMATIONS */}
                 <div className="section-group">
-                  <h2 className="section-title">Mes Formations</h2>
-
-
+                  <h2 className="section-title">
+                    Mes Formations {searchQuery && `(${filteredFormations.length})`}
+                  </h2>
                   <div className="formations-grid">
                   {currentFormations.map((formation) => (
                     <article key={formation.id} className="formation-card">
@@ -318,7 +337,9 @@ const toggleDarkMode = () => {
 
                 {/* SECTION COURS */}
                 <div className="section-group">
-                  <h2 className="section-title">Mes Cours</h2>
+                  <h2 className="section-title">
+                    Mes Cours {searchQuery && `(${filteredCours.length})`}
+                  </h2>
                   <div className="formations-grid">
                     {currentCours.map((item) => (
                         <article key={item.id} className="formation-card course-card">
