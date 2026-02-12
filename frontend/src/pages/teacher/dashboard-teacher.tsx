@@ -45,6 +45,7 @@ export function DashboardTeacher({ user, onLogout }: Props) {
   const [isCoursModalOpen, setIsCoursModalOpen] = useState(false);
   const [isQuizModalOpen, setIsQuizModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchType, setSearchType] = useState('tous'); 
   const [selectedCategory, setSelectedCategory] = useState('');
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [darkMode, setDarkMode] = useState(() => {
@@ -135,30 +136,36 @@ export function DashboardTeacher({ user, onLogout }: Props) {
 
   // --- LOGIQUE DE FILTRAGE GLOBALE ---
 
-  // 1. Filtrer les Formations
+  const searchLower = searchQuery.toLowerCase();
+
+  // Filtrage des Formations
   const filteredFormations = formations.filter(f => {
-    const searchLower = searchQuery.toLowerCase();
+    // On vérifie si on doit afficher les formations
+    const isCorrectType = searchType === 'tous' || searchType === 'formations';
+    if (!isCorrectType) return false;
+
     const matchesSearch = f.title.toLowerCase().includes(searchLower) || 
                           (f.description && f.description.toLowerCase().includes(searchLower));
-    
     const matchesCategory = !selectedCategory || f.inheritedCategories?.some(c => String(c.id) === String(selectedCategory));
     
     return matchesSearch && matchesCategory;
   });
 
-  // 2. Filtrer les Cours
+  // Filtrage des Cours
   const filteredCours = cours.filter(c => {
-    const searchLower = searchQuery.toLowerCase();
+    // On vérifie si on doit afficher les cours
+    const isCorrectType = searchType === 'tous' || searchType === 'cours';
+    if (!isCorrectType) return false;
+
     const matchesSearch = c.title.toLowerCase().includes(searchLower) || 
                           (c.description && c.description.toLowerCase().includes(searchLower));
     
-    // Optionnel : Filtrer aussi le cours si sa formation parente correspond à la catégorie sélectionnée
+    // Note: On peut garder le filtre catégorie si le cours est lié à une formation de cette catégorie
     const parentFormation = formations.find(f => f.id === c.formationId);
     const matchesCategory = !selectedCategory || parentFormation?.inheritedCategories?.some(cat => String(cat.id) === String(selectedCategory));
 
     return matchesSearch && matchesCategory;
   });
-
   // --- PAGINATION SUR LES RÉSULTATS FILTRÉS ---
   const currentFormations = filteredFormations.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
   const currentCours = filteredCours.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
@@ -277,28 +284,30 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                     </button>
                   </div>
                   <div className="search-group">
-                    <div className="search-input-wrapper">
+                    <div className="search-bar-wrapper">
                       <Search className="search-icon" size={18} />
                       <input 
                         type="text" 
-                        placeholder="Rechercher..." 
+                        placeholder="Rechercher dans le catalogue..." 
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="search-field"
+                        className="search-field-modern"
                       />
+                      <select 
+                        className="search-type-select"
+                        aria-label='search-type'
+                        value={searchType}
+                        onChange={(e) => setSearchType(e.target.value)}
+                      >
+                        <option value="tous">Tous</option>
+                        <option value="formations">Formations</option>
+                        <option value="cours">Cours</option>
+                        <option value="categories">Catégories</option>
+                      </select>
                     </div>
-                    <select 
-                      className="category-select"
-                      value={selectedCategory}
-                      aria-label='category'
-                      onChange={(e) => setSelectedCategory(e.target.value)}
-                    >
-                      <option value="">Toutes les catégories</option>
-                      {categories.map(cat => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
-                    </select>
-                  </div>
-                  
+                  </div>         
                 </div>
+
 
                 {/* SECTION FORMATIONS */}
                 <div className="section-group">
