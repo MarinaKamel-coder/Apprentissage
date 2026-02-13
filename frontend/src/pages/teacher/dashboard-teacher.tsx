@@ -285,7 +285,6 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                   </div>
                   <div className="search-group">
                     <div className="search-bar-wrapper">
-                      <Search className="search-icon" size={18} />
                       <input 
                         type="text" 
                         placeholder="Rechercher dans le catalogue..." 
