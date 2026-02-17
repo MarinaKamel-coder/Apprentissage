@@ -20,7 +20,6 @@ export const getAuthHeaders = (): Record<string, string> => {
 
 
 
-
 // =======================
 // --- AUTHENTIFICATION ---
 // =======================
@@ -37,7 +36,7 @@ export async function signUp(data: any): Promise<User> {
 }
 
 export async function signIn(data: any): Promise<User> {
-  const res = await fetch(`${API_BASE_URL}/auth/login`, {
+  const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
