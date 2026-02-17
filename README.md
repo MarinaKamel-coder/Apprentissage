@@ -1,4 +1,95 @@
-# Titre de l'Application
+# ApprentiSsage – Plateforme Web Étudiant / Enseignant
+
+**Slogan** : *« Votre apprentissage nous tient à cœur »*
+
+---
+
+## Démarrage de l’application
+Pour lancer la plateforme :  
+
+1. Clonage : git clone https://github.com/A25-DDS/rouge.git 
+2. Installation : npm install
+
+⚠️ Assurez-vous que toutes les variables d’environnement et la configuration de la base de données sont prêtes avant le lancement.
+(npx prisma generate)
+
+3. Ouvrir deux terminaux séparés (frontend et backend).  
+4. Dans chaque terminal, exécuter :  
+
+```bash
+npm run dev
+```
+
+
+## ✨ Fonctionnalités principales (MVP et actuelles)
+
+### Général
+- **Page d’accueil** : Affiche toutes les formations et cours disponibles sur la plateforme.  
+- **Authentification** : Possibilité de se connecter en tant qu’**enseignant** (créateur de contenu) ou **étudiant** (consommateur de contenu).  
+- **Profil utilisateur** : Chaque utilisateur peut ajouter une **photo de profil**.  
+- **Dark mode** : Thème sombre activable sur tout le site.  
+- **Barre de recherche et filtres** : Présente sur chaque type de contenu pour une navigation facile.
+
+---
+
+### 👨‍🏫 Côté Enseignant
+- **Créer et gérer :**
+  - Formations  
+  - Cours  
+  - Leçons  
+  - Quiz  
+- **Publier et organiser** le contenu pour le rendre accessible aux étudiants.  
+- **Gestion de classe et suivi** des étudiants inscrits à ses cours/formations.
+
+---
+
+### 👨‍🎓 Côté Étudiant
+- **Navigation et découverte :**
+  - Rechercher des formations et cours via la **barre de recherche** et les **filtres**.  
+  - Consulter la liste des formations/cours disponibles.  
+- **Inscription :** S’abonner à des cours ou formations.  
+- **Accès au contenu :**
+  - Consulter les **leçons** incluses dans les cours ou formations.  
+  - Réaliser les **quiz** pendant les leçons ou en dehors pour s’auto-évaluer.  
+
+---
+
+### 🔗 Fonctionnalités transversales
+- **Liaison entre cours, leçons et quiz** pour créer des parcours d’apprentissage complets.  
+- **Interface réactive** avec filtres, recherche et dark mode pour améliorer l’expérience utilisateur.  
+
+
+---
+
+## 🎯 Portée du projet
+
+Le **MVP actuel** se concentre sur :
+- **Gestion des utilisateurs** (étudiants et enseignants).  
+- **Création et publication** de contenu pédagogique (formations, cours, leçons, quiz).  
+- **Consommation du contenu** par les étudiants avec **quiz interactifs**.  
+- **Expérience utilisateur enrichie** :
+  - Recherche avancée  
+  - Filtres  
+  - Dark mode
+
+💡 Les prochaines améliorations possibles incluent : notifications, dashboards avancés, statistiques détaillées, système de discussion ou commentaires sur les cours, et gamification.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- # Titre de l'Application
 Plateforme Web Étudiant / Enseignant (ApprentiSsage)
 
 ## Slogan
@@ -131,4 +222,4 @@ frontend
 
 ## TO-DO Sprint 3 :
 - Tendances DB/CRUD/PERMISSIONS
-- Dashboard Frontend
+- Dashboard Frontend -->

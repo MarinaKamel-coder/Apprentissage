@@ -21,10 +21,24 @@ import { uploadCoursImage } from './controllers/cours.controller';
 const app = express();
 
 // cors configs
-app.use(cors({
-  origin: "http://localhost:5173",
+// app.use(cors({
+//   origin: " http://localhost:4173",
+//   credentials: true
+// }));
+
+// Define your allowed origins with the protocol (http/https) and portconst 
+const allowedOrigins = [
+  'http://localhost:4173',
+  'http://localhost:5173',];
+
+  
+const corsOptions = {
+  origin: allowedOrigins,
   credentials: true
-}));
+};
+
+// Enable CORS
+app.use(cors(corsOptions));
 
 // =======================
 // Middlewares globaux

@@ -3,7 +3,6 @@ import type { Lecon } from "./lecon";
 
 export interface Cours {
   ImageUrl: any;
-  ImageUrl: any;
   cours: any;
   id: string;
   title: string;
