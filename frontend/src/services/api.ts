@@ -26,7 +26,7 @@ export const getAuthHeaders = (): Record<string, string> => {
 // =======================
 
 export async function signUp(data: any): Promise<User> {
-  const res = await fetch(`${API_BASE_URL}/auth/signup`, {
+  const res = await fetch(`${API_BASE_URL}/api/auth/signup`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
@@ -57,7 +57,7 @@ export async function signIn(data: any): Promise<User> {
 // =======================
 
 export async function getAllFormations(): Promise<Formation[]> {
-  const res = await fetch(`${API_BASE_URL}/formations`, { 
+  const res = await fetch(`${API_BASE_URL}/api/formations`, { 
     method: 'GET',
     headers: getAuthHeaders() 
   });
@@ -66,7 +66,7 @@ export async function getAllFormations(): Promise<Formation[]> {
 }
 
 export async function createFormation(data: any): Promise<{ formation: Formation; message: string }> {
-  const res = await fetch(`${API_BASE_URL}/formations`, {
+  const res = await fetch(`${API_BASE_URL}/api/formations`, {
     method: 'POST',
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
@@ -78,7 +78,7 @@ export async function createFormation(data: any): Promise<{ formation: Formation
   return result; 
 }
 export async function updateFormation(id: string, data: any) {
-  const res = await fetch(`${API_BASE_URL}/formations/${id}`, {
+  const res = await fetch(`${API_BASE_URL}/api/formations/${id}`, {
     method: 'PUT',
     headers: getAuthHeaders(), // Utilise ta fonction habituelle pour le Bearer Token
     body: JSON.stringify(data),
@@ -89,7 +89,7 @@ export async function updateFormation(id: string, data: any) {
 }
 
 export async function deleteFormation(id: string) {
-  const res = await fetch(`${API_BASE_URL}/formations/${id}`, {
+  const res = await fetch(`${API_BASE_URL}/api/formations/${id}`, {
     method: 'DELETE',
     headers: getAuthHeaders(),
   });
@@ -112,7 +112,7 @@ export async function getAllCours(): Promise<Cours[]> {
 }
 
 export async function createCours(data: any): Promise<Cours> {
-  const res = await fetch(`${API_BASE_URL}/cours`, {
+  const res = await fetch(`${API_BASE_URL}/api/cours`, {
     method: 'POST',
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
@@ -123,7 +123,7 @@ export async function createCours(data: any): Promise<Cours> {
 }
 
 export async function updateCours(id: string, data: any): Promise<Cours> {
-  const res = await fetch(`${API_BASE_URL}/cours/${id}`, {
+  const res = await fetch(`${API_BASE_URL}/api/cours/${id}`, {
     method: 'PUT', 
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
@@ -155,7 +155,7 @@ export const uploadCoursImage = async (id: string, file: File) => {
 };
 
 export async function deleteCours(id: string): Promise<void> {
-  const res = await fetch(`${API_BASE_URL}/cours/${id}`, {
+  const res = await fetch(`${API_BASE_URL}/api/cours/${id}`, {
     method: 'DELETE',
     headers: getAuthHeaders(),
   });
@@ -171,7 +171,7 @@ export async function deleteCours(id: string): Promise<void> {
 // =======================
 
 export async function createLecon(data: Partial<Lecon>): Promise<Lecon> {
-  const res = await fetch(`${API_BASE_URL}/lecons`, {
+  const res = await fetch(`${API_BASE_URL}/api/lecons`, {
     method: 'POST',
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
@@ -181,7 +181,7 @@ export async function createLecon(data: Partial<Lecon>): Promise<Lecon> {
 }
 
 export async function updateLecon(id: string, data: Partial<Lecon>): Promise<Lecon> {
-  const res = await fetch(`${API_BASE_URL}/lecons/${id}`, {
+  const res = await fetch(`${API_BASE_URL}/api/lecons/${id}`, {
     method: 'PUT',
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
@@ -191,7 +191,7 @@ export async function updateLecon(id: string, data: Partial<Lecon>): Promise<Lec
 }
 
 export async function deleteLecon(id: string): Promise<void> {
-  const res = await fetch(`${API_BASE_URL}/lecons/${id}`, {
+  const res = await fetch(`${API_BASE_URL}/api/lecons/${id}`, {
     method: 'DELETE',
     headers: getAuthHeaders(),
   });
@@ -203,7 +203,7 @@ export async function deleteLecon(id: string): Promise<void> {
 // =======================
 
 export async function getAllQuizzes(): Promise<Quiz[]> {
-  const res = await fetch(`${API_BASE_URL}/quiz`, {
+  const res = await fetch(`${API_BASE_URL}/api/quiz`, {
     method: 'GET',
     headers: getAuthHeaders(),
   });
@@ -212,7 +212,7 @@ export async function getAllQuizzes(): Promise<Quiz[]> {
 }
 
 export async function createQuiz(data: Partial<Quiz>): Promise<{ quiz: Quiz }> {
-  const res = await fetch(`${API_BASE_URL}/quiz`, {
+  const res = await fetch(`${API_BASE_URL}/api/quiz`, {
     method: 'POST',
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
@@ -223,7 +223,7 @@ export async function createQuiz(data: Partial<Quiz>): Promise<{ quiz: Quiz }> {
 }
 
 export async function updateQuiz(id: string, data: Partial<Quiz>): Promise<Quiz> {
-  const res = await fetch(`${API_BASE_URL}/quiz/${id}`, {
+  const res = await fetch(`${API_BASE_URL}/api/quiz/${id}`, {
     method: 'PUT',
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
@@ -234,7 +234,7 @@ export async function updateQuiz(id: string, data: Partial<Quiz>): Promise<Quiz>
 }
 
 export async function deleteQuiz(id: string): Promise<void> {
-  const res = await fetch(`${API_BASE_URL}/quiz/${id}`, {
+  const res = await fetch(`${API_BASE_URL}/api/quiz/${id}`, {
     method: 'DELETE',
     headers: getAuthHeaders(),
   });
@@ -252,7 +252,7 @@ export async function createQuestion(data: {
   quizId: string; 
   responses: { text: string; bonneReponse: boolean }[]
 }): Promise<Question> {
-  const res = await fetch(`${API_BASE_URL}/questions`, {
+  const res = await fetch(`${API_BASE_URL}/api/questions`, {
     method: 'POST',
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
@@ -263,7 +263,7 @@ export async function createQuestion(data: {
 }
 
 export async function updateQuestion(id: string, data: Partial<Question>): Promise<Question> {
-  const res = await fetch(`${API_BASE_URL}/questions/${id}`, {
+  const res = await fetch(`${API_BASE_URL}/api/questions/${id}`, {
     method: 'PUT',
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
@@ -273,7 +273,7 @@ export async function updateQuestion(id: string, data: Partial<Question>): Promi
 }
 
 export async function deleteQuestion(id: string): Promise<void> {
-  const res = await fetch(`${API_BASE_URL}/questions/${id}`, {
+  const res = await fetch(`${API_BASE_URL}/api/questions/${id}`, {
     method: 'DELETE',
     headers: getAuthHeaders(),
   });
@@ -285,7 +285,7 @@ export async function deleteQuestion(id: string): Promise<void> {
 // =======================
 
 export async function createReponse(data: Partial<Reponse>): Promise<Reponse> {
-  const res = await fetch(`${API_BASE_URL}/reponses`, {
+  const res = await fetch(`${API_BASE_URL}/api/reponses`, {
     method: 'POST',
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
@@ -295,7 +295,7 @@ export async function createReponse(data: Partial<Reponse>): Promise<Reponse> {
 }
 
 export async function updateReponse(id: string, data: Partial<Reponse>): Promise<Reponse> {
-  const res = await fetch(`${API_BASE_URL}/reponses/${id}`, {
+  const res = await fetch(`${API_BASE_URL}/api/reponses/${id}`, {
     method: 'PUT',
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
@@ -308,7 +308,7 @@ export async function updateReponse(id: string, data: Partial<Reponse>): Promise
 // =======================
 
 export async function getAllCategories(): Promise<any[]> {
-  const res = await fetch(`${API_BASE_URL}/categories`, {
+  const res = await fetch(`${API_BASE_URL}/api/categories`, {
     headers: getAuthHeaders(),
   });
   if (!res.ok) throw new Error('Erreur chargement catégories');
@@ -316,7 +316,7 @@ export async function getAllCategories(): Promise<any[]> {
 }
 
 export async function createCategorie(name: string): Promise<any> {
-  const res = await fetch(`${API_BASE_URL}/categories`, {
+  const res = await fetch(`${API_BASE_URL}/api/categories`, {
     method: 'POST',
     headers: getAuthHeaders(),
     body: JSON.stringify({ name }),
@@ -331,7 +331,7 @@ export async function createCategorie(name: string): Promise<any> {
 // =======================
 
 export async function updateUser(userId: string, data: Partial<User>): Promise<User> {
-  const res = await fetch(`${API_BASE_URL}/users/${userId}`, {
+  const res = await fetch(`${API_BASE_URL}/api/users/${userId}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",

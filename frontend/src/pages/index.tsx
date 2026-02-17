@@ -51,7 +51,7 @@ const toggleDarkMode = () => {
 
     const fetchCatalogue = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/inscriptions/catalogue`, {
+        const res = await fetch(`${API_BASE_URL}/api/inscriptions/catalogue`, {
           headers: {
             Authorization: `Bearer ${GUEST_JWT}`,
           },
