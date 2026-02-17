@@ -29,9 +29,11 @@ const app = express();
 // Define your allowed origins with the protocol (http/https) and portconst 
 const allowedOrigins = [
   'http://localhost:4173',
-  'http://localhost:5173',];
+  'http://localhost:5173',
+"https://rouge-frontend-end.onrender.com"
+];
 
-  
+
 const corsOptions = {
   origin: allowedOrigins,
   credentials: true
