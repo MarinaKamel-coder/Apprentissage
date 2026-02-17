@@ -24,7 +24,7 @@
   },
   "type": "module",
   "devDependencies": {
-    "@prisma/client": "^7.1.0",
+    "@prisma/client": "^7.4.0",
     "@types/bcrypt": "^6.0.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
