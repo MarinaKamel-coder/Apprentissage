@@ -7,6 +7,7 @@ import "../../style/student/detailsPage/formation.css";
 import "../../style/student/detailsPage/darkmode.css";
 import { getAuthHeaders } from "../../services/api";
 import { Sun, Moon } from "lucide-react";
+import { API_BASE_URL } from "../../config";
 
 interface FormationDetail {
   id: string;
@@ -53,7 +54,7 @@ export function FormationDetailPage() {
       .then((inscriptions) => {
         const estInscrit = inscriptions.some((insc: any) => insc.formationId === id);
         if (!estInscrit) throw new Error("Vous n'êtes pas inscrit à cette formation");
-        return fetch(`/api/formations/${id}`, { headers: getAuthHeaders() });
+        return fetch(`${API_BASE_URL}/api/formations/${id}`, { headers: getAuthHeaders() });
       })
       .then((res) => {
         if (!res.ok) throw new Error("Formation introuvable");

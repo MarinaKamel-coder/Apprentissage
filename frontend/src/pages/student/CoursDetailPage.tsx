@@ -9,6 +9,7 @@ import "../../style/student/detailsPage/cours.css"
 import "../../style/student/detailsPage/darkmode.css"
 import { Sun, Moon } from "lucide-react";
 import { getAuthHeaders } from "../../services/api";
+import { API_BASE_URL } from "../../config";
 
 
 interface CoursDetail {
@@ -50,7 +51,7 @@ export function CoursDetailPage() {
     const fetchCours = async () => {
       setLoading(true);
       try {
-        const resIns = await fetch("/api/inscriptions", { headers: getAuthHeaders() });
+        const resIns = await fetch(`${API_BASE_URL}/api/inscriptions`, { headers: getAuthHeaders() });
         if (!resIns.ok) throw new Error("Erreur de vérification des droits");
         const inscriptions = await resIns.json();
 
