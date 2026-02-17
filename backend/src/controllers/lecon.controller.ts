@@ -40,7 +40,7 @@ export async function getLeconById(req: Request, res: Response) {
 
   try {
     const lecon = await prisma.lecon.findUnique({
-      where: { id },
+      where: { id : id as string },
       include: { cours: true, quiz: true, 
         teacher: { 
           select: {
@@ -97,13 +97,13 @@ export async function updateLecon(req: Request, res: Response) {
     return res.status(403).json({ message: "Accès refusé — rôle non autorisé." });
 
   try {
-    const leconExist = await prisma.lecon.findUnique({ where: { id } });
+    const leconExist = await prisma.lecon.findUnique({ where: { id : id as string } });
     if (!leconExist) return res.status(404).json({ message: "Leçon introuvable." });
     if (req.user.role === "enseignant" && leconExist.teacherId !== req.user.id)
       return res.status(403).json({ message: "Accès refusé — vous n’êtes pas le créateur." });
 
     const lecon = await prisma.lecon.update({
-      where: { id },
+      where: { id : id as string },
       data: {
         title,
         description,
@@ -132,12 +132,12 @@ export async function deleteLecon(req: Request, res: Response) {
     return res.status(403).json({ message: "Accès refusé — rôle non autorisé." });
 
   try {
-    const leconExist = await prisma.lecon.findUnique({ where: { id } });
+    const leconExist = await prisma.lecon.findUnique({ where: { id :  id as string } });
     if (!leconExist) return res.status(404).json({ message: "Leçon introuvable." });
     if (req.user.role === "enseignant" && leconExist.teacherId !== req.user.id)
       return res.status(403).json({ message: "Accès refusé — vous n’êtes pas le créateur." });
 
-    await prisma.lecon.delete({ where: { id } });
+    await prisma.lecon.delete({ where: { id : id as string } });
     res.status(200).json({ message: "Leçon supprimée avec succès." });
   } catch (error) {
     console.error(error);

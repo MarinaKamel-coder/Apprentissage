@@ -42,7 +42,7 @@ export async function getCoursById(req: Request, res: Response) {
 
   try {
     const cours = await prisma.cours.findUnique({
-      where: { id },
+      where: { id : id as string },
       include: { lecons: true, formation: true, categorie: true, inscriptions: true,
         teacher: { 
           select: {
@@ -121,7 +121,7 @@ export async function updateCours(req: Request, res: Response) {
 
   try {
     // Optionnel : vérifier que l’enseignant est propriétaire ou admin
-    const coursExist = await prisma.cours.findUnique({ where: { id } });
+    const coursExist = await prisma.cours.findUnique({ where: { id : id as string } });
     if (!coursExist) {
       return res.status(404).json({ message: "Cours introuvable — impossible de mettre à jour." });
     }
@@ -131,7 +131,7 @@ export async function updateCours(req: Request, res: Response) {
     }
 
     const cours = await prisma.cours.update({
-      where: { id },
+      where: { id : id as string },
       data: {
         title,
         description,
@@ -169,7 +169,7 @@ export async function deleteCours(req: Request, res: Response) {
   }
 
   try {
-    const coursExist = await prisma.cours.findUnique({ where: { id } });
+    const coursExist = await prisma.cours.findUnique({ where: { id : id as string } });
     if (!coursExist) {
       return res.status(404).json({ message: "Cours introuvable — impossible de supprimer." });
     }
@@ -178,7 +178,7 @@ export async function deleteCours(req: Request, res: Response) {
       return res.status(403).json({ message: "Accès refusé — vous n’êtes pas le créateur de ce cours." });
     }
 
-    await prisma.cours.delete({ where: { id } });
+    await prisma.cours.delete({ where: { id : id as string  } });
     res.status(200).json({ message: "Cours supprimé avec succès." });
   } catch (error) {
     console.error(error);

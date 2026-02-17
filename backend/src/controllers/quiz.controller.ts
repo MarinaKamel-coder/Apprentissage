@@ -78,7 +78,7 @@ export async function getQuizById(req: Request, res: Response) {
 
   try {
     const quiz = await prisma.quiz.findUnique({
-      where: { id },
+      where: { id : id as string },
       include: { lecon: true, questions: true, teacher: true },
     });
 
@@ -103,7 +103,7 @@ export async function updateQuiz(req: Request, res: Response) {
 
   try {
     const quiz = await prisma.quiz.findUnique({
-      where: { id },
+      where: { id : id as string },
       include: { lecon: true },
     });
 
@@ -117,7 +117,7 @@ export async function updateQuiz(req: Request, res: Response) {
     }
 
     const updatedQuiz = await prisma.quiz.update({
-      where: { id },
+      where: { id : id as string },
       data: {
         title: title ?? quiz.title,
         description: description ?? quiz.description,
@@ -143,7 +143,7 @@ export async function deleteQuiz(req: Request, res: Response) {
 
   try {
     const quiz = await prisma.quiz.findUnique({
-      where: { id },
+      where: { id : id as string },
       include: { lecon: true },
     });
 
@@ -156,7 +156,7 @@ export async function deleteQuiz(req: Request, res: Response) {
         return res.status(403).json({ message: "Accès refusé — vous n’êtes pas le créateur." });
     }
 
-    await prisma.quiz.delete({ where: { id } });
+    await prisma.quiz.delete({ where: { id :  id as string } });
     return res.status(200).json({ message: "Quiz supprimé avec succès." });
   } catch (error) {
     console.error(error);

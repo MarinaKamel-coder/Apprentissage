@@ -36,7 +36,7 @@ export async function getFormationById(req: Request, res: Response) {
 
  try {
     const formation = await prisma.formation.findUnique({
-      where: { id },
+      where: { id : id as string },
       include: { 
         inheritedCategories: true,
         inscriptions: true, 
@@ -108,13 +108,13 @@ export async function updateFormation(req: Request, res: Response) {
     return res.status(403).json({ message: "Accès refusé — rôle non autorisé." });
 
   try {
-    const formationExist = await prisma.formation.findUnique({ where: { id } });
+    const formationExist = await prisma.formation.findUnique({ where: { id : id as string } });
     if (!formationExist) return res.status(404).json({ message: "Formation introuvable." });
     if (req.user.role === "enseignant" && formationExist.teacherId !== req.user.id)
       return res.status(403).json({ message: "Accès refusé — vous n’êtes pas le créateur." });
 
     const formation = await prisma.formation.update({
-      where: { id },
+      where: { id : id as string },
       data: {
         title,
         description,
@@ -139,12 +139,12 @@ export async function deleteFormation(req: Request, res: Response) {
     return res.status(403).json({ message: "Accès refusé — rôle non autorisé." });
 
   try {
-    const formationExist = await prisma.formation.findUnique({ where: { id } });
+    const formationExist = await prisma.formation.findUnique({ where: { id : id as string } });
     if (!formationExist) return res.status(404).json({ message: "Formation introuvable." });
     if (req.user.role === "enseignant" && formationExist.teacherId !== req.user.id)
       return res.status(403).json({ message: "Accès refusé — vous n’êtes pas le créateur." });
 
-    await prisma.formation.delete({ where: { id } });
+    await prisma.formation.delete({ where: { id : id as string } });
     res.status(200).json({ message: "Formation supprimée avec succès." });
   } catch (error) {
     console.error(error);

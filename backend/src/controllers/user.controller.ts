@@ -30,7 +30,7 @@ export async function getUserById(req: Request, res: Response) {
     }
 
     const user = await prisma.user.findUnique({
-      where: { id },
+      where: { id : id as string },
       select: { id: true, email: true, firstName: true, lastName: true, role: true }
     });
 
@@ -57,7 +57,7 @@ export async function updateUser(req: Request, res: Response) {
 
   try {
     const updated = await prisma.user.update({
-      where: { id },
+      where: { id :   id as string },
       data: req.body,
       select: { id: true, email: true, firstName: true, lastName: true, role: true, avatarUrl: true }
     });
@@ -77,7 +77,7 @@ export async function deleteUser(req: Request, res: Response) {
   if (!id) return res.status(400).json({ message: "ID requis" });
 
   try {
-    await prisma.user.delete({ where: { id } });
+    await prisma.user.delete({ where: { id : id as string } });
     res.status(200).json({ message: "Utilisateur supprimé avec succès" });
   } catch (err) {
     console.error(err);
