@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Edit2, X } from "lucide-react";
 import type { User } from "../types/user";
 import styles from '../style/ProfileModal.module.css';
+import { API_BASE_URL } from "../config";
 
 interface ProfileModalProps {
   user: User;
@@ -17,14 +18,14 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
 
   const [preview, setPreview] = useState(
-    user.avatarUrl ? `http://localhost:3000${user.avatarUrl}` : "/assets/avatar-placeholder.png"
+    user.avatarUrl ? `${API_BASE_URL}${user.avatarUrl}` : "/assets/avatar-placeholder.png"
   );
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
   const displayedAvatar = preview // local preview first
     ? preview
     : user.avatarUrl
-    ? `http://localhost:3000${user.avatarUrl}` // backend avatar
+    ? `${API_BASE_URL}/${user.avatarUrl}` // backend avatar
     : "/assets/avatar-placeholder.png"; // frontend placeholder
 
 
@@ -59,7 +60,7 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
     return user.avatarUrl || "/assets/avatar-placeholder.png";
   }
 
-  const res = await fetch(`http://localhost:3000/users/${user.id}/avatar`, {
+  const res = await fetch(`${API_BASE_URL}/users/${user.id}/avatar`, {
     method: "POST",
     body: formData,
     headers: { Authorization: `Bearer ${token}` },
@@ -87,7 +88,7 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
 
     const token = localStorage.getItem("token");
 
-    const res = await fetch(`http://localhost:3000/users/${user.id}`, {
+    const res = await fetch(`${API_BASE_URL}/users/${user.id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -108,7 +109,7 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
     localStorage.setItem("user", JSON.stringify(updatedUser));
 
     // Update preview for display only
-    setPreview(updatedUser.avatarUrl ? `http://localhost:3000${updatedUser.avatarUrl}` : "/assets/avatar-placeholder.png");
+    setPreview(updatedUser.avatarUrl ? `${API_BASE_URL}${updatedUser.avatarUrl}` : "/assets/avatar-placeholder.png");
 
     setEditing(false); // disable inputs
     onClose();
@@ -157,7 +158,7 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
                 setFirstName(user.firstName);
                 setLastName(user.lastName);
                 setEmail(user.email);
-                setPreview(user.avatarUrl ? `http://localhost:3000${user.avatarUrl}` : "/assets/avatar-placeholder.png");
+                setPreview(user.avatarUrl ? `${API_BASE_URL}${user.avatarUrl}` : "/assets/avatar-placeholder.png");
               }}
               disabled={!editing}
             >

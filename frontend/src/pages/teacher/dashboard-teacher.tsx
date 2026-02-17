@@ -63,7 +63,7 @@ export function DashboardTeacher({ user, onLogout }: Props) {
   const [ errorMessage , setErrorMessage ] = useState<string | null>(null);
   
   const avatarSrc = currentUser?.avatarUrl
-      ? `http://localhost:3000${currentUser.avatarUrl}`
+      ? `${API_BASE_URL}${currentUser.avatarUrl}`
       : "/assets/avatar-placeholder.png"; // frontend placeholder
   
 

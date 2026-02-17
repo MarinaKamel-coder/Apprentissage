@@ -88,7 +88,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
 
 
   const avatarSrc = currentUser?.avatarUrl
-    ? `http://localhost:3000${currentUser.avatarUrl}`
+    ? `${API_BASE_URL}/${currentUser.avatarUrl}`
     : "/assets/avatar-placeholder.png";
 
   //Cherche le prof dans toutes les structures possibles
