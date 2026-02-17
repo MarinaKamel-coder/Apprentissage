@@ -61,7 +61,7 @@ router.delete(
       // 2. On effectue la suppression
       // L'id est maintenant garanti d'être une string (non undefined)
       await prisma.categorie.delete({
-        where: { id: id } // Ou simplement { id }
+        where: { id: id as string } // Ou simplement { id }
       });
 
       res.status(200).json({ message: "Catégorie supprimée avec succès" });
