@@ -61,27 +61,21 @@ app.post('/formations/:id/image', upload.single('image'), uploadFormationImage);
 app.post('/cours/:id/image', upload.single('image'), uploadCoursImage);
 
 
-// =======================
-// Routes publiques
-// =======================
-app.use('/auth', authRoutes); 
-app.use('/test', testRoutes);  
-
+app.use('/api/auth', authRoutes); 
+app.use('/api/test', testRoutes);  
 
 // =======================
 // Routes protégées → JWT requis
 // =======================
-app.use('/users', authMiddleware, userRoutes);
-app.use('/formations', authMiddleware, formationRoutes);
-app.use('/lecons', authMiddleware, leconRoutes);
-app.use('/cours', authMiddleware, coursRoutes);
-app.use("/categories", authMiddleware, categorieRoutes);
-// Quiz, questions, reponses
-app.use("/quiz", authMiddleware, quizRoutes);
-app.use('/questions', authMiddleware, questionRoutes);
-app.use('/reponses', authMiddleware, reponseRoutes);
-// Inscriptions (étudiants)
-app.use('/inscriptions', authMiddleware, inscriptionRoutes);
+app.use('/api/users', authMiddleware, userRoutes);
+app.use('/api/formations', authMiddleware, formationRoutes);
+app.use('/api/lecons', authMiddleware, leconRoutes);
+app.use('/api/cours', authMiddleware, coursRoutes);
+app.use('/api/categories', authMiddleware, categorieRoutes);
+app.use('/api/quiz', authMiddleware, quizRoutes);
+app.use('/api/questions', authMiddleware, questionRoutes);
+app.use('/api/reponses', authMiddleware, reponseRoutes);
+app.use('/api/inscriptions', authMiddleware, inscriptionRoutes);
 
 // =======================
 // Middleware pour gérer les routes non trouvées

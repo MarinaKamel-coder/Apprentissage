@@ -88,7 +88,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
 
 
   const avatarSrc = currentUser?.avatarUrl
-    ? `${API_BASE_URL}/${currentUser.avatarUrl}`
+    ? `${API_BASE_URL}${currentUser.avatarUrl}`
     : "/assets/avatar-placeholder.png";
 
   //Cherche le prof dans toutes les structures possibles
@@ -133,7 +133,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
 
       const fetchInscriptions = () => {
         const token = getToken();
-        fetch("/api/inscriptions", {
+        fetch(`${API_BASE_URL}/api/inscriptions`, {
           headers: { Authorization: `Bearer ${token}` }
         })
           .then(async (res) => {
@@ -179,7 +179,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
 
         const fetchQuizzes = () => {
           const token = getToken();
-          fetch("/api/inscriptions", {
+          fetch(`${API_BASE_URL}/api/inscriptions`, {
             headers: { Authorization: `Bearer ${token}` }
           })
             .then(async (res) => {
@@ -234,7 +234,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
   useEffect(() => {
     if (activeTab !== "accueil") return;
     const token = getToken();
-    fetch("/api/inscriptions/catalogue", {
+    fetch(`${API_BASE_URL}/api/inscriptions/catalogue`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then((res) => res.json())
@@ -248,7 +248,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
   const handleInscription = async (type: 'cours' | 'formation', id: string) => {
     setInscriptionLoading(true);
     try {
-      const res = await fetch(`/api/inscriptions/${type}`, {
+      const res = await fetch(`${API_BASE_URL}/api/inscriptions/${type}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
         body: JSON.stringify(type === 'cours' ? { coursId: id } : { formationId: id })
