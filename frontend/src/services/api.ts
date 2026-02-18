@@ -102,7 +102,7 @@ export async function deleteFormation(id: string) {
 // =======================
 
 export async function getAllCours(): Promise<Cours[]> {
-  const res = await fetch(`${API_BASE_URL}/cours`, { 
+  const res = await fetch(`${API_BASE_URL}/api/cours`, { 
     method: 'GET',
     headers: getAuthHeaders() 
   });
@@ -137,7 +137,7 @@ export const uploadCoursImage = async (id: string, file: File) => {
   const formData = new FormData();
   formData.append("image", file);
 
-  const res = await fetch(`${API_BASE_URL}/cours/${id}/image`, {
+  const res = await fetch(`${API_BASE_URL}/api/cours/${id}/image`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
