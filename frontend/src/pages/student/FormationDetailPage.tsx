@@ -46,7 +46,7 @@ export function FormationDetailPage() {
     if (!id) return;
     setLoading(true);
 
-    fetch("/api/inscriptions", { headers: getAuthHeaders() })
+    fetch(`${API_BASE_URL}/api/inscriptions`, { headers: getAuthHeaders() })
       .then((res) => {
         if (!res.ok) throw new Error("Erreur de vérification des inscriptions");
         return res.json();

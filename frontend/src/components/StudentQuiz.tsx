@@ -27,7 +27,7 @@ export const StudentQuiz: React.FC<StudentQuizProps> = ({ quizId, onClose }) => 
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE_URL}/quiz/${quizId}`, {
+      const res = await fetch(`${API_BASE_URL}/api/quiz/${quizId}`, {
         headers: getAuthHeaders(),
       });
       if (!res.ok) {
@@ -40,7 +40,7 @@ export const StudentQuiz: React.FC<StudentQuizProps> = ({ quizId, onClose }) => 
       const missingOptions = Array.isArray(data.questions) && data.questions.length > 0 && !(Array.isArray((data.questions[0] as any).options) || Array.isArray((data.questions[0] as any).responses));
       if (missingOptions) {
         try {
-          const allRes = await fetch(`${API_BASE_URL}/quiz`, { headers: getAuthHeaders() });
+          const allRes = await fetch(`${API_BASE_URL}/api/quiz`, { headers: getAuthHeaders() });
           if (allRes.ok) {
             const all = await allRes.json();
             const found = Array.isArray(all) ? all.find((q: any) => q.id === data.id) : null;

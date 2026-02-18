@@ -58,7 +58,7 @@ export function CoursDetailPage() {
         const estInscrit = inscriptions.some((insc: any) => insc.coursId === id);
         if (!estInscrit) throw new Error("Vous n'êtes pas inscrit à ce cours");
 
-        const resCours = await fetch(`/api/cours/${id}`, { headers: getAuthHeaders() });
+        const resCours = await fetch(`${API_BASE_URL}/api/cours/${id}`, { headers: getAuthHeaders() });
         if (!resCours.ok) throw new Error("Cours introuvable");
 
         const data = await resCours.json();

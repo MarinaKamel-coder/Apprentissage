@@ -60,7 +60,7 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
     return user.avatarUrl || "/assets/avatar-placeholder.png";
   }
 
-  const res = await fetch(`${API_BASE_URL}/users/${user.id}/avatar`, {
+  const res = await fetch(`${API_BASE_URL}/api/users/${user.id}/avatar`, {
     method: "POST",
     body: formData,
     headers: { Authorization: `Bearer ${token}` },
@@ -88,7 +88,7 @@ export function ProfileModal({ user, onClose, onUpdate }: ProfileModalProps) {
 
     const token = localStorage.getItem("token");
 
-    const res = await fetch(`${API_BASE_URL}/users/${user.id}`, {
+    const res = await fetch(`${API_BASE_URL}/api/users/${user.id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
