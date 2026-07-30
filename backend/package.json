@@ -8,7 +8,8 @@
     "build": "tsc",
     "dev": "tsx --watch src/index.ts",
     "start": "prisma migrate deploy && node --import tsx src/index.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "seed": "node --import tsx prisma/seed.ts"
   },
   "keywords": [],
   "author": "",
