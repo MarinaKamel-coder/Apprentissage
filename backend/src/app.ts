@@ -22,7 +22,7 @@ const app = express();
 
 // Origines autorisées: CORS_ORIGIN (séparées par des virgules) en prod,
 // sinon les ports de dev Vite par défaut.
-const envOrigins = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim()).filter(Boolean);
+const envOrigins = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean);
 const allowedOrigins = envOrigins && envOrigins.length > 0
   ? envOrigins
   : ['http://localhost:4173', 'http://localhost:5173'];
