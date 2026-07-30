@@ -23,7 +23,7 @@ import { getAllFormations, getAllCategories,getAllCours } from '../../services/a
 // Styles
 import '../../style/teacher/DashboardTecher.css'; 
 import '../../style/teacher/QuizPage.css';
-import { API_BASE_URL } from '../../config';
+import { API_BASE_URL, resolveImageUrl } from '../../config';
 
 interface Props {
   user: User;
@@ -318,9 +318,9 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                     <article key={formation.id} className="formation-card">
                       <div className="card-media">
                           {formation.ImageUrl ? (
-                            <img 
-                              src={`${API_BASE_URL}${formation.ImageUrl}`} 
-                              alt={formation.title} 
+                            <img
+                              src={resolveImageUrl(formation.ImageUrl)}
+                              alt={formation.title}
                               className="formation-cover"
                             />
                           ) : (
@@ -353,9 +353,9 @@ export function DashboardTeacher({ user, onLogout }: Props) {
                         <article key={item.id} className="formation-card course-card">
                           <div className="card-media">
                             {item.ImageUrl ? (
-                              <img 
-                                src={`${API_BASE_URL}${item.ImageUrl}`} 
-                                alt={item.title} 
+                              <img
+                                src={resolveImageUrl(item.ImageUrl)}
+                                alt={item.title}
                                 className="formation-cover"
                               />
                             ) : (

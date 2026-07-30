@@ -4,13 +4,8 @@ import { Moon, Sun, Globe, TrendingUp, Search, Clock, Users, MessageSquare, Thum
 import { SignInForm } from '../components/SignInForm';
 import { SignUpForm } from '../components/SignUpForm';
 import type { User } from '../types/user';
-import { API_BASE_URL } from '../config';
+import { API_BASE_URL, resolveImageUrl } from '../config';
 import '../style/index.css';
-
-function resolveImageUrl(imageUrl?: string | null): string {
-  if (!imageUrl) return '/assets/default-course.svg';
-  return imageUrl.startsWith('http') ? imageUrl : `${API_BASE_URL}${imageUrl}`;
-}
 
 interface IndexProps {
   onLoginSuccess: (user: User | null) => void;

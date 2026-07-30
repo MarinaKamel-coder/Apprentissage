@@ -5,7 +5,7 @@ import type { User } from '../../types/user';
 import type { Formation } from '../../types/formation';
 import type { DashboardStudentProps as Props } from '../../types/dashboard';
 import { Support } from '../Support';
-import { API_BASE_URL } from '../../config';
+import { API_BASE_URL, resolveImageUrl } from '../../config';
 import { ProfileModal } from '../../components/ProfileModal';
 import StudentQuiz from '../../components/StudentQuiz';
 
@@ -462,7 +462,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
                   <div key={f.id} className="card catalogue-card-student" onClick={() => setSelectedItem({ type: 'formation', item: f })}>
                     <div className="card-image-student">
                       {f.ImageUrl ? (
-                        <img src={`${API_BASE_URL}${f.ImageUrl}`} alt={f.title} />
+                        <img src={resolveImageUrl(f.ImageUrl)} alt={f.title} />
                       ) : (
                         <div className="card-icon-student"><GraduationCap size={36} /></div>
                       )}
@@ -499,7 +499,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
                   <div key={c.id} className="card catalogue-card-student" onClick={() => setSelectedItem({ type: 'cours', item: c })}>
                     <div className="card-image-student">
                       {c.ImageUrl ? (
-                        <img src={`${API_BASE_URL}${c.ImageUrl}`} alt={c.title} />
+                        <img src={resolveImageUrl(c.ImageUrl)} alt={c.title} />
                       ) : (
                         <div className="card-icon-student"><BookOpen size={36} /></div>
                       )}
@@ -567,7 +567,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
             <div key={item.id} className="card my-card-student" onClick={() => navigate(`/dashboard/${activeTab}/${item.id}`)}>
               <div className="card-image-student">
                 {item.ImageUrl ? (
-                  <img src={`${API_BASE_URL}${item.ImageUrl}`} alt={item.title} />
+                  <img src={resolveImageUrl(item.ImageUrl)} alt={item.title} />
                 ) : (
                   <div className="card-icon-student">
                     {activeTab === "cours" ? <BookOpen size={36}/> : <GraduationCap size={36} />}
@@ -629,7 +629,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
 
         <div className="modal-center-image-student">
           <img
-            src={selectedItem.item.ImageUrl ? `${API_BASE_URL}${selectedItem.item.ImageUrl}` : "/assets/course-placeholder.png"}
+            src={resolveImageUrl(selectedItem.item.ImageUrl)}
             alt={selectedItem.item.title}
           />
         </div>
@@ -718,7 +718,7 @@ export function DashboardStudent({ user, onLogout }: Props) {
                       {/* Image on the right */}
                       <div className="quiz-course-image">
                         <img
-                          src={q.coursImageUrl ? `${API_BASE_URL}${q.coursImageUrl}` : "/assets/course-placeholder.png"}
+                          src={resolveImageUrl(q.coursImageUrl)}
                           alt={q.coursTitle}
                         />
                       </div>
