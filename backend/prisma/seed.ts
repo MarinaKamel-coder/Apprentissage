@@ -1,6 +1,12 @@
 import prisma from "../src/prisma/client";
 import { hashPassword } from "../src/utils/passwords";
 
+// Image placeholder déterministe (même image à chaque reseed pour un même titre)
+function imageFor(seed: string): string {
+  const slug = seed.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  return `https://picsum.photos/seed/${slug}/600/400`;
+}
+
 async function main() {
   console.log("Seeding...");
 
@@ -66,6 +72,7 @@ async function main() {
       title: "Développeur Web Full-Stack",
       description: "Maîtrisez le développement web de A à Z, du frontend au backend.",
       teacherId: teacher1.id,
+      ImageUrl: imageFor("Développeur Web Full-Stack"),
       inheritedCategories: { connect: [{ id: devWeb.id }] },
     },
   });
@@ -75,6 +82,7 @@ async function main() {
       title: "Introduction à la Data Science",
       description: "Analysez et visualisez des données avec Python et les librairies clés.",
       teacherId: teacher2.id,
+      ImageUrl: imageFor("Introduction à la Data Science"),
       inheritedCategories: { connect: [{ id: dataScience.id }] },
     },
   });
@@ -84,6 +92,7 @@ async function main() {
       title: "UI/UX Design pour développeurs",
       description: "Les fondamentaux du design d'interface pour créer des produits soignés.",
       teacherId: teacher1.id,
+      ImageUrl: imageFor("UI/UX Design pour développeurs"),
       inheritedCategories: { connect: [{ id: design.id }] },
     },
   });
@@ -96,6 +105,7 @@ async function main() {
       teacherId: teacher1.id,
       formationId: formationFullStack.id,
       categorieId: devWeb.id,
+      ImageUrl: imageFor("HTML CSS Fondamentaux"),
     },
   });
 
@@ -106,6 +116,7 @@ async function main() {
       teacherId: teacher1.id,
       formationId: formationFullStack.id,
       categorieId: devWeb.id,
+      ImageUrl: imageFor("JavaScript Moderne"),
     },
   });
 
@@ -116,6 +127,7 @@ async function main() {
       teacherId: teacher2.id,
       formationId: formationData.id,
       categorieId: dataScience.id,
+      ImageUrl: imageFor("Python pour la Data Science"),
     },
   });
 
@@ -126,6 +138,7 @@ async function main() {
       teacherId: teacher1.id,
       formationId: formationDesign.id,
       categorieId: design.id,
+      ImageUrl: imageFor("Créer un Design System"),
     },
   });
 
@@ -134,6 +147,7 @@ async function main() {
       title: "Les bases de l'entrepreneuriat",
       description: "Cours indépendant, non rattaché à une formation.",
       teacherId: teacher2.id,
+      ImageUrl: imageFor("Les bases de l'entrepreneuriat"),
       categorieId: business.id,
     },
   });

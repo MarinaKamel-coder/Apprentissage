@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import prisma from "../prisma/client.js";
 import "../middlewares/auth.middleware.js";
+import { verifyToken } from "../utils/jwt.js";
 
 // Inscrire un étudiant à un cours
 export async function inscrireCours(req: Request, res: Response) {
@@ -156,24 +157,28 @@ export async function getMesInscriptions(req: Request, res: Response) {
   }
 }
 
-// Récupérer le catalogue 
+// Récupérer le catalogue (public: un utilisateur non authentifié voit tout,
+// un utilisateur connecté voit tout sauf ce à quoi il est déjà inscrit)
 export async function getCatalogue(req: Request, res: Response) {
-  if (!req.user) {
-    return res.status(401).json({ message: "Non authentifié." });
-  }
-
   try {
-    const inscriptions = await prisma.inscription.findMany({
-      where: { userId: req.user.id },
-      select: { coursId: true, formationId: true }
-    });
+    let coursInscrits: string[] = [];
+    let formationsInscrites: string[] = [];
 
-    const coursInscrits = inscriptions
-      .filter(i => i.coursId)
-      .map(i => i.coursId as string);
-    const formationsInscrites = inscriptions
-      .filter(i => i.formationId)
-      .map(i => i.formationId as string);
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.split(' ')[1];
+    if (token) {
+      try {
+        const payload = verifyToken(token) as { id: string };
+        const inscriptions = await prisma.inscription.findMany({
+          where: { userId: payload.id },
+          select: { coursId: true, formationId: true }
+        });
+        coursInscrits = inscriptions.filter(i => i.coursId).map(i => i.coursId as string);
+        formationsInscrites = inscriptions.filter(i => i.formationId).map(i => i.formationId as string);
+      } catch {
+        // Token absent/invalide: on affiche simplement le catalogue complet.
+      }
+    }
 
     // Récupérer les cours non inscrits
     const cours = await prisma.cours.findMany({

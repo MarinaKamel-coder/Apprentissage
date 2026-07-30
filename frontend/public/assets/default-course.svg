@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg)" />
+  <g transform="translate(300,180)" fill="#ffffff" opacity="0.92">
+    <path d="M-90 -8 L0 -48 L90 -8 L0 32 Z" />
+    <path d="M-60 6 L-60 46 C-60 60 -20 70 0 70 C20 70 60 60 60 46 L60 6 L0 34 Z" opacity="0.85" />
+    <line x1="90" y1="-8" x2="90" y2="34" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+  </g>
+  <text x="300" y="330" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="600" fill="#ffffff">
+    ApprentisSage
+  </text>
+</svg>

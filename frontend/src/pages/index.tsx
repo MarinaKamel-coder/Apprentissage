@@ -4,8 +4,13 @@ import { Moon, Sun, Globe, TrendingUp, Search, Clock, Users, MessageSquare, Thum
 import { SignInForm } from '../components/SignInForm';
 import { SignUpForm } from '../components/SignUpForm';
 import type { User } from '../types/user';
-import { API_BASE_URL, GUEST_JWT } from '../config';
+import { API_BASE_URL } from '../config';
 import '../style/index.css';
+
+function resolveImageUrl(imageUrl?: string | null): string {
+  if (!imageUrl) return '/assets/default-course.svg';
+  return imageUrl.startsWith('http') ? imageUrl : `${API_BASE_URL}${imageUrl}`;
+}
 
 interface IndexProps {
   onLoginSuccess: (user: User | null) => void;
@@ -51,11 +56,7 @@ const toggleDarkMode = () => {
 
     const fetchCatalogue = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/inscriptions/catalogue`, {
-          headers: {
-            Authorization: `Bearer ${GUEST_JWT}`,
-          },
-        });
+        const res = await fetch(`${API_BASE_URL}/api/inscriptions/catalogue`);
 
         if (!res.ok) throw new Error('Erreur lors du chargement du catalogue');
 
@@ -135,7 +136,7 @@ const toggleDarkMode = () => {
                   .map((c) => (
                     <div key={c.id} className="card">
                     <img
-                      src={c.ImageUrl ? `${API_BASE_URL}${c.ImageUrl}` : '/assets/default-course.jpg'}
+                      src={resolveImageUrl(c.ImageUrl)}
                       alt={c.title}
                       className="card-image"
                     />
@@ -167,7 +168,7 @@ const toggleDarkMode = () => {
                   .map((f) => (
                     <div key={f.id} className="card">
                       <img
-                        src={f.ImageUrl ? `${API_BASE_URL}${f.ImageUrl}` : '/assets/default-course.jpg'}
+                        src={resolveImageUrl(f.ImageUrl)}
                         alt={f.title}
                         className="card-image"
                       />

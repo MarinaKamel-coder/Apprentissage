@@ -68,7 +68,9 @@ app.use('/api/categories', authMiddleware, categorieRoutes);
 app.use('/api/quiz', authMiddleware, quizRoutes);
 app.use('/api/questions', authMiddleware, questionRoutes);
 app.use('/api/reponses', authMiddleware, reponseRoutes);
-app.use('/api/inscriptions', authMiddleware, inscriptionRoutes);
+// Pas d'authMiddleware ici: /api/inscriptions/catalogue doit rester public
+// (page d'accueil). Le reste des routes du router est protégé en interne.
+app.use('/api/inscriptions', inscriptionRoutes);
 
 // =======================
 // Middleware pour gérer les routes non trouvées

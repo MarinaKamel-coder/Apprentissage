@@ -11,11 +11,12 @@ import { authMiddleware } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
-// Toutes les routes nécessitent une authentification
-router.use(authMiddleware);
-
-// Récupérer le catalogue (cours/formations non inscrits)
+// Catalogue public: accessible sans authentification (page d'accueil).
+// Si un token valide est fourni, les cours/formations déjà suivis sont exclus.
 router.get("/catalogue", getCatalogue);
+
+// Le reste nécessite une authentification
+router.use(authMiddleware);
 
 // Récupérer mes inscriptions
 router.get("/", getMesInscriptions);
