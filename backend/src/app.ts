@@ -20,19 +20,12 @@ import { uploadCoursImage } from './controllers/cours.controller';
 
 const app = express();
 
-// cors configs
-// app.use(cors({
-//   origin: " http://localhost:4173",
-//   credentials: true
-// }));
-
-// Define your allowed origins with the protocol (http/https) and portconst 
-const allowedOrigins = [
-  'http://localhost:4173',
-  'http://localhost:5173',
-"https://rouge-frontend-end.onrender.com"
-];
-
+// Origines autorisées: CORS_ORIGIN (séparées par des virgules) en prod,
+// sinon les ports de dev Vite par défaut.
+const envOrigins = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim()).filter(Boolean);
+const allowedOrigins = envOrigins && envOrigins.length > 0
+  ? envOrigins
+  : ['http://localhost:4173', 'http://localhost:5173'];
 
 const corsOptions = {
   origin: allowedOrigins,
